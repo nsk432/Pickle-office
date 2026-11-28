@@ -480,7 +480,7 @@
           <span class="leaf b" aria-hidden="true">🌿</span>
         </button>
       </div>
-      <p class="map-foot">방을 누르면 그 방의 기록으로 들어갑니다 · 알렉은 지휘실 지시를 기다리고 있어요</p>
+      <p class="map-foot">방을 누르면 그 방의 기록으로 들어갑니다</p>
     </div>
 
     <div class="sec-head">
@@ -780,7 +780,8 @@
     $("updated").textContent = DATA.meta.updatedLabel + " 업데이트";
     $("footUpdated").textContent = DATA.meta.updatedLabel;
     renderOffice();
-    showTab("office");
+    var h = (location.hash || "").replace("#", "");
+    showTab(["office", "missions", "schedule", "memo"].indexOf(h) >= 0 ? h : "office");
   }
 
   fetch("data/missions.json", { cache: "no-store" })
