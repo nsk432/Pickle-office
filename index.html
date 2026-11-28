@@ -268,6 +268,12 @@
     background:#FFFDF7;border:1px solid #D9C6A4;
     box-shadow:0 1px 2px rgba(90,60,20,.18);
   }
+  .boxcraft--sm{
+    right:88px;bottom:16px;width:36px;height:30px;
+    background:linear-gradient(180deg,#E7C79C,#D3AC78);border-color:#B98A55;
+  }
+  .boxcraft--sm::before{width:9px;background:linear-gradient(180deg,#F6E8CF,#E4D0AE)}
+  .boxcraft--sm::after{display:none}
 
   /* meeting room */
   .table{
@@ -665,6 +671,7 @@
         <button class="room room--boxpick" data-go="boxpick" aria-label="박스픽 전용실 — 박스픽 탭으로 이동">
           <span class="room-tag">📦 박스픽 전용실</span>
           <span class="room-sub on" id="roomBoxpickSub"><span class="dot pulse"></span>스토어 운영 중</span>
+          <span class="furn boxcraft boxcraft--sm" aria-hidden="true"></span>
           <span class="furn boxcraft" aria-hidden="true"></span>
           <span class="leaf a" aria-hidden="true">🌿</span>
           <span class="leaf b" aria-hidden="true">🌿</span>
