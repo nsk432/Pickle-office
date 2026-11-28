@@ -251,24 +251,22 @@
       linear-gradient(165deg,#FFFDF5,#F5EBD7);
   }
   .boxcraft{
-    right:16px;bottom:14px;width:56px;height:44px;border-radius:5px;
-    background:linear-gradient(180deg,#DFB783,#C08F55);
+    right:18px;bottom:16px;width:60px;height:46px;border-radius:4px;
+    background:
+      linear-gradient(90deg, rgba(255,255,255,.14), rgba(255,255,255,0) 42%),
+      linear-gradient(180deg,#E0B98A,#C08F55);
     border:1px solid #A9753C;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.5), 0 8px 12px -10px rgba(90,60,20,.9);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.45), 0 8px 12px -10px rgba(90,60,20,.9);
   }
   .boxcraft::before{
-    content:"";position:absolute;left:50%;top:-1px;bottom:-1px;width:13px;transform:translateX(-50%);
-    background:linear-gradient(180deg,#F5E6CB,#E0CBA8);
-    border-left:1px solid rgba(150,110,60,.35);border-right:1px solid rgba(150,110,60,.35);
+    content:"";position:absolute;left:50%;top:-1px;bottom:-1px;width:14px;transform:translateX(-50%);
+    background:linear-gradient(180deg,#F3E3C6,#DFC9A4);
+    border-left:1px solid rgba(150,110,60,.3);border-right:1px solid rgba(150,110,60,.3);
   }
-  .boxlabel{
-    right:44px;bottom:42px;width:28px;height:15px;border-radius:3px;z-index:2;
-    background:#FFFDF6;border:1px solid #DCC7A4;
-    box-shadow:0 1px 3px rgba(90,60,20,.22);
-  }
-  .boxlabel::after{
-    content:"";position:absolute;left:5px;top:4px;width:12px;height:2px;border-radius:2px;
-    background:#CDB38C;box-shadow:0 4px 0 #DDC9A8;
+  .boxcraft::after{
+    content:"";position:absolute;left:6px;top:8px;width:22px;height:13px;border-radius:2px;
+    background:#FFFDF7;border:1px solid #D9C6A4;
+    box-shadow:0 1px 2px rgba(90,60,20,.18);
   }
 
   /* meeting room */
@@ -668,7 +666,6 @@
           <span class="room-tag">📦 박스픽 전용실</span>
           <span class="room-sub on" id="roomBoxpickSub"><span class="dot pulse"></span>스토어 운영 중</span>
           <span class="furn boxcraft" aria-hidden="true"></span>
-          <span class="boxlabel" aria-hidden="true"></span>
           <span class="leaf a" aria-hidden="true">🌿</span>
           <span class="leaf b" aria-hidden="true">🌿</span>
         </button>
