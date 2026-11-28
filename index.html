@@ -864,11 +864,10 @@
     $("footUpdated").textContent = DATA.meta.updatedLabel;
     renderOffice();
     showTab(["office", "missions", "schedule", "memo"].indexOf(h) >= 0 ? h : "office");
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", function () {
-        navigator.serviceWorker.register("sw.js").catch(function () {});
-      });
-    }
+  }
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
   }
 
   fetch("data/missions.json", { cache: "no-store" })
