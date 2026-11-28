@@ -1,11 +1,13 @@
 /* 승규 님 비서실 — 오프라인에서도 열리는 앱 셸 */
-var CACHE = "pickle-office-v1";
+var CACHE = "pickle-office-v2";
 var SHELL = [
   "./",
   "./index.html",
   "./manifest.json",
   "./icons/icon-192.png",
-  "./icons/icon-512.png"
+  "./icons/icon-512.png",
+  "./data/missions.json",
+  "./data/boxpick.json"
 ];
 
 self.addEventListener("install", function (e) {
@@ -36,7 +38,7 @@ self.addEventListener("fetch", function (e) {
 
   // 화면·데이터는 항상 새로 받고, 실패하면 캐시로
   var networkFirst = req.mode === "navigate" ||
-    url.pathname.indexOf("/data/missions.json") >= 0 ||
+    url.pathname.indexOf("/data/") >= 0 ||
     url.pathname.indexOf("/manifest.json") >= 0;
 
   if (networkFirst) {
