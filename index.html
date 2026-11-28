@@ -589,7 +589,7 @@
   .toast.show{opacity:1;transform:translate(-50%,0)}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
   @media (max-width:430px){
-    .tab{flex-direction:column;gap:2px;font-size:11px;padding:8px 1px;white-space:nowrap;letter-spacing:-0.045em}
+    .tab{flex-direction:column;gap:2px;font-size:10.5px;padding:8px 1px;white-space:nowrap;letter-spacing:-0.05em}
     .tab span.ico{font-size:15px}
     .head{padding:18px 0 14px}
     .crest{width:46px;height:46px;flex:0 0 46px;border-radius:16px;font-size:23px}
@@ -707,7 +707,7 @@
     <div class="bp-hero">
       <span class="bp-tag">📦 박스픽 전용실</span>
       <h2>박스픽 스마트스토어 · SNS 운영</h2>
-      <p>생활 미션과 분리한 박스픽 전담 공간입니다. 스토어·체널 현황, 홍보 스케줄, 정부 지원금을 한곳에 모았습니다.</p>
+      <p>생활 미션과 분리한 박스픽 전담 공간입니다. 스토어·채널 현황, 홍보 스케줄, 정부 지원금을 한곳에 모았습니다.</p>
       <div class="bp-stats" id="bpStats"></div>
     </div>
 
@@ -1145,8 +1145,8 @@
       '<article class="bp-card">' +
         '<div class="bp-head">' +
           '<div class="bp-logo" aria-hidden="true">🗓️</div>' +
-          '<div class="bp-head-main"><h3>' + esc(r.title) + ' · 홍보 스케줄</h3>' +
-            '<p class="meta">' + esc(r.nextRunNote) + '</p></div>' +
+          '<div class="bp-head-main"><h3>SNS 홍보 스케줄</h3>' +
+            '<p class="meta">' + esc(r.title) + ' · ' + esc(r.nextRunNote) + '</p></div>' +
         '</div>' +
         '<div class="rt-steps">' + r.steps.map(function (st) {
           return '<div class="rt-step"><span class="rt-time">' + esc(st.time) + '</span>' +
@@ -1166,7 +1166,7 @@
         return '<div class="dn">' +
           '<span class="dn-mark" aria-hidden="true">✓</span>' +
           '<div class="dn-main">' +
-            '<h4>' + esc(d.title) + '<span class="dn-when">' + esc(d.when) + '</span></h4>' +
+            '<h4>' + esc(d.title) + ' <span class="dn-when">' + esc(d.when) + '</span></h4>' +
             '<p>' + esc(d.detail) + '</p>' +
             bpCopy("done" + i, "피클에 이어 말하기 문구 복사", "m-copy--sm") +
           '</div>' +
