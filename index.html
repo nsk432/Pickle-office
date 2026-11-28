@@ -776,11 +776,11 @@
         showTab(go, f || null);
       });
     });
+    var h = (location.hash || "").replace("#", "");
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
     $("updated").textContent = DATA.meta.updatedLabel + " 업데이트";
     $("footUpdated").textContent = DATA.meta.updatedLabel;
     renderOffice();
-    var h = (location.hash || "").replace("#", "");
     showTab(["office", "missions", "schedule", "memo"].indexOf(h) >= 0 ? h : "office");
   }
 
