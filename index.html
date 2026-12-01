@@ -839,8 +839,8 @@
   <section class="screen" id="screen-reels" role="tabpanel">
     <div class="bp-hero">
       <span class="bp-tag">🎬 릴스 자동화 전용실</span>
-      <h2>꿀템공략 릴스 · 스레드 자동화</h2>
-      <p>레퍼런스 링크 하나로 릴스 편집 → 쿠팡 파트너스 링크 → 링크 페이지 번호 등록 → 인스타·스레드 업로드까지 이어서 처리하는 방입니다.</p>
+      <h2>꿀템공략 릴스 · 스레드 · 틱톡 자동화</h2>
+      <p>레퍼런스 링크 하나로 릴스 편집(무음이면 무료 BGM 자동 삽입) → 쿠팡 파트너스 링크 → 링크 페이지 번호 등록 → 인스타·스레드·틱톡 3곳 동시 업로드까지 이어서 처리하는 방입니다.</p>
       <div class="bp-stats" id="rlStats"></div>
     </div>
 
@@ -1396,7 +1396,7 @@
         '<p class="bp-hint" style="margin:7px 0 0">' + esc(s.linkNote) + '</p>' +
       '</article>';
 
-    /* 인스타 · 스레드 · 링크 페이지 */
+    /* 링크 페이지 · 인스타 · 스레드 · 틱톡 */
     $("rlChannelCount").textContent = RL.channels.length + "개";
     $("rlChannels").innerHTML = RL.channels.map(function (c, i) {
       copyMap["ch" + i] = c.copy;
