@@ -958,7 +958,11 @@
     if (RL) {
       $("chipReels").textContent = "🎬 릴스 " + RL.products.length + "편";
       var rlSub = $("roomReelsSub");
-      if (rlSub) rlSub.innerHTML = '<span class="dot pulse"></span>상품 ' + RL.products.length + "개 등록";
+      if (rlSub) {
+        var rlUp = RL.products.filter(function (pr) { return pr.posts && pr.posts.length; }).length;
+        rlSub.innerHTML = '<span class="dot pulse"></span>' +
+          (rlUp ? rlUp + "편 업로드 완료" : "상품 " + RL.products.length + "개 등록");
+      }
     }
     $("heroTitle").textContent = "오늘 미션 " + done + "건을 마쳤어요";
     $("heroText").innerHTML =
@@ -1452,6 +1456,10 @@
           '<div class="kv-row"><b>상태</b><span>' + esc(pr.stateNote) + '</span></div>' +
           '<div class="kv-row"><b>주소</b><span>' + esc(pr.url) + '</span></div>' +
         '</div>' +
+        (pr.posts && pr.posts.length ?
+          '<div class="ch-links">' + pr.posts.map(function (po) {
+            return '<a href="' + esc(po.url) + '" target="_blank" rel="noopener noreferrer">' + esc(po.label) + '</a>';
+          }).join("") + '</div>' : '') +
         '<a class="bp-open" href="' + esc(pr.url) + '" target="_blank" rel="noopener noreferrer">🔗 ' + esc(pr.no) + '번 페이지 열기</a>' +
         bpCopy("pr" + i, "피클에 이어 말하기 문구 복사") +
       '</article>';
