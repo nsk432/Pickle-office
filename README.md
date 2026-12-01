@@ -9,6 +9,7 @@
 - `manifest.json` + `icons/` — 홈 화면에 앱처럼 설치하기 위한 PWA 설정과 아이콘
 - `sw.js` — 앱 셸 캐시(비행기 모드에서도 열림). 화면 · 데이터는 항상 새로 받아옴
 - `tools/make_icons.py` — 아이콘 PNG를 다시 만들 때 쓰는 생성 스크립트
+- `tools/mobile-preview.html` — 390px·360px 폭에서 화면이 어떻게 보이는지 확인하는 미리보기 페이지
 
 ## 앱처럼 설치하기 (안드로이드 크롬)
 
