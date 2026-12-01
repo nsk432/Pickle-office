@@ -94,7 +94,7 @@
   /* ---------- tabs ---------- */
   .tabbar{
     position:sticky;top:0;z-index:30;
-    display:grid;grid-template-columns:repeat(5,1fr);gap:3px;
+    display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;
     padding:6px;margin:0 -2px 18px;
     background:rgba(255,252,246,.92);
     border:1px solid var(--line);border-radius:999px;
@@ -118,6 +118,10 @@
   .tab--boxpick[aria-selected="true"]{
     background:linear-gradient(160deg,#2F6B4B,#1F4C33);
     box-shadow:0 8px 16px -10px rgba(24,66,46,.9), inset 0 1px 0 rgba(255,255,255,.16)
+  }
+  .tab--reels[aria-selected="true"]{
+    background:linear-gradient(160deg,#8A3F62,#5C2440);
+    box-shadow:0 8px 16px -10px rgba(70,20,44,.9), inset 0 1px 0 rgba(255,255,255,.16)
   }
 
   /* ---------- screens ---------- */
@@ -274,6 +278,29 @@
   }
   .boxcraft--sm::before{width:9px;background:linear-gradient(180deg,#F6E8CF,#E4D0AE)}
   .boxcraft--sm::after{display:none}
+
+  /* reels room */
+  .room--reels{
+    grid-column:1/-1;min-height:116px;border-color:#E2C6D5;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(170,110,140,.14) 1px, transparent 0) 0 0/11px 11px,
+      linear-gradient(165deg,#FFFAF8,#F7EAF1);
+  }
+  .reelcraft{
+    right:20px;bottom:16px;width:34px;height:56px;border-radius:8px;
+    background:linear-gradient(180deg,#FBEDF4,#E7C9D8);
+    border:1px solid #C9A2B8;
+    box-shadow:inset 0 1px 0 #fff, 0 8px 12px -10px rgba(90,30,60,.8);
+  }
+  .reelcraft::before{
+    content:"▶";position:absolute;inset:0;display:grid;place-items:center;
+    font-size:10px;color:#8A3F62;
+  }
+  .reelcraft--sm{
+    right:62px;bottom:16px;width:26px;height:42px;border-radius:6px;
+    background:linear-gradient(180deg,#F8E6EF,#EBD2DE);border-color:#D3B0C1;
+  }
+  .reelcraft--sm::before{font-size:8px;color:#9A5476}
 
   /* meeting room */
   .table{
@@ -578,6 +605,60 @@
   .tip h4{margin:0;font-size:13px;font-weight:800;letter-spacing:-0.03em;line-height:1.4}
   .tip p{font-size:11.5px;color:var(--ink-2);line-height:1.55;margin-top:4px}
 
+  /* ---------- 릴스 자동화 전용실 ---------- */
+  #screen-reels .bp-hero{
+    background:
+      radial-gradient(120% 120% at 100% 0%, #F8EAF1 0%, rgba(248,234,241,0) 60%),
+      linear-gradient(150deg,#FFFDF7,#FBF0F5);
+    border-color:#E6D0DC;
+  }
+  #screen-reels .bp-hero::after{background:radial-gradient(circle at 35% 35%, rgba(160,90,125,.18), rgba(160,90,125,0) 70%)}
+  #screen-reels .bp-tag{color:#7B3555;border-color:#E2C9D7}
+  #screen-reels .bp-stat{color:#7B3555;background:#FAEEF4;border-color:#EDD5E1}
+  #screen-reels .bp-stat b{color:#5C2440}
+  #screen-reels .bp-stat.plum{color:#5C2440;background:#F3E3EC;border-color:#E2C6D5}
+  #screen-reels .bp-logo,#screen-reels .ch-ico{background:linear-gradient(160deg,#FBEDF4,#F0DAE6);border-color:#E5CDD9}
+  #screen-reels .bp-open{color:#7B3555;background:#FAEEF4;border-color:#E7D0DC}
+  #screen-reels .ch-links a{color:#7B3555;background:#FAEEF4;border-color:#E7D0DC}
+
+  .pl{display:grid;gap:2px;margin-top:12px;border-top:1px dashed #EADCC8;padding-top:12px}
+  .pl-step{position:relative;display:flex;gap:10px;align-items:flex-start;padding:8px 0}
+  .pl-step::after{content:"";position:absolute;left:13px;top:37px;bottom:-2px;width:1px;background:#EDDFCD}
+  .pl-step:last-child::after{display:none}
+  .pl-n{
+    position:relative;z-index:2;flex:0 0 27px;width:27px;height:27px;border-radius:50%;
+    display:grid;place-items:center;font-size:11.5px;font-weight:900;
+  }
+  .pl-step.done .pl-n{background:#F3E3EC;color:#8A3F62;box-shadow:inset 0 0 0 1px #E2C6D5}
+  .pl-step.now .pl-n{background:linear-gradient(160deg,#8A3F62,#5C2440);color:#FFF6FA;box-shadow:0 6px 12px -8px rgba(90,26,58,.9)}
+  .pl-step.next .pl-n{background:#F7F0E4;color:#BCAA93;border:1px dashed #E3D3BC}
+  .pl-main{flex:1 1 auto;min-width:0}
+  .pl-main h4{margin:0;font-size:13px;font-weight:800;letter-spacing:-0.03em;line-height:1.35}
+  .pl-main p{font-size:11.5px;color:var(--ink-2);line-height:1.5;margin-top:3px}
+  .pl-state{display:inline-flex;margin-top:5px;font-size:9.5px;font-weight:900;border-radius:999px;padding:2px 7px;background:#F7EFE1;color:#A08A70}
+  .pl-state.done{background:#F3E3EC;color:#8A3F62}
+  .pl-state.now{background:#FCEBDD;color:#B25A22}
+
+  .pd-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .pd-no{
+    font-size:11px;font-weight:900;color:#FFF6FA;letter-spacing:.02em;
+    background:linear-gradient(160deg,#8A3F62,#5C2440);border-radius:7px;padding:3px 8px;
+  }
+  .pd-cat{font-size:10.5px;font-weight:800;color:#8A6A45;background:#F7EFE1;border-radius:999px;padding:3px 8px}
+  .pd-state{margin-left:auto;font-size:10px;font-weight:900;border-radius:999px;padding:3px 8px;background:#DCF1E4;color:#1B7A4F}
+  .pd-name{margin:9px 0 0;font-size:14.5px;font-weight:800;letter-spacing:-0.035em;line-height:1.35}
+  .pd-name span{display:block;font-size:11.5px;font-weight:700;color:var(--ink-3);margin-top:3px}
+  .pd-detail{font-size:11.5px;color:var(--ink-2);line-height:1.55;margin-top:6px}
+  .pd-next{border-style:dashed;border-color:#E3D3BC;background:linear-gradient(180deg,#FFFDF8,#FBF6EC)}
+  .pd-next .pd-no{background:linear-gradient(160deg,#B99A76,#8F6E4A)}
+  .pd-next h4{margin:9px 0 0;font-size:13.5px;font-weight:800;color:#8A5A34}
+  .pd-next p{font-size:11.5px;color:var(--ink-2);line-height:1.55;margin-top:5px}
+
+  .qc{padding:11px 0;border-top:1px dashed #EADCC8}
+  .qc:first-child{border-top:0;padding-top:0}
+  .q-label{display:block;font-size:10.5px;font-weight:900;color:#8A3F62;letter-spacing:-0.02em;margin-bottom:5px}
+  .qc p{font-size:12px;color:#5B4A3D;line-height:1.55;background:#FBF4E8;border:1px solid #EFE2CE;border-radius:10px;padding:9px 10px}
+
   /* ---------- footer ---------- */
   .foot{
     margin-top:26px;padding-top:16px;border-top:1px solid rgba(229,211,184,.7);
@@ -593,13 +674,13 @@
   .toast.show{opacity:1;transform:translate(-50%,0)}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
   @media (max-width:430px){
-    .tab{flex-direction:column;gap:2px;font-size:10.5px;padding:8px 1px;white-space:nowrap;letter-spacing:-0.05em}
+    .tab{flex-direction:column;gap:2px;font-size:10px;padding:8px 1px;white-space:nowrap;letter-spacing:-0.06em}
     .tab span.ico{font-size:15px}
     .head{padding:18px 0 14px}
     .crest{width:46px;height:46px;flex:0 0 46px;border-radius:16px;font-size:23px}
   }
   @media (max-width:340px){
-    .tab{font-size:11px;gap:3px;padding:10px 2px}
+    .tab{font-size:9px;gap:2px;padding:8px 0}
     .tab span.ico{font-size:12px}
   }
 </style>
@@ -623,6 +704,7 @@
     <button class="tab" role="tab" aria-selected="true" data-tab="office"><span class="ico">🗺️</span>오피스 맵</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="missions"><span class="ico">📋</span>미션 작업실</button>
     <button class="tab tab--boxpick" role="tab" aria-selected="false" data-tab="boxpick"><span class="ico">📦</span>박스픽</button>
+    <button class="tab tab--reels" role="tab" aria-selected="false" data-tab="reels"><span class="ico">🎬</span>릴스</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="schedule"><span class="ico">⏰</span>예약 작업</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="memo"><span class="ico">📝</span>메모</button>
   </nav>
@@ -640,6 +722,7 @@
       <span class="chip" id="chipMissions">미션 14건</span>
       <span class="chip" id="chipSchedule">예약 6건</span>
       <span class="chip" id="chipBoxpick">📦 박스픽</span>
+      <span class="chip" id="chipReels">🎬 릴스</span>
     </div>
 
     <div class="map-card">
@@ -675,6 +758,14 @@
           <span class="furn boxcraft" aria-hidden="true"></span>
           <span class="leaf a" aria-hidden="true">🌿</span>
           <span class="leaf b" aria-hidden="true">🌿</span>
+        </button>
+
+        <button class="room room--reels" data-go="reels" aria-label="릴스 자동화 전용실 — 릴스 탭으로 이동">
+          <span class="room-tag">🎬 릴스 자동화 전용실</span>
+          <span class="room-sub on" id="roomReelsSub"><span class="dot pulse"></span>릴스 제작 중</span>
+          <span class="furn reelcraft reelcraft--sm" aria-hidden="true"></span>
+          <span class="furn reelcraft" aria-hidden="true"></span>
+          <span class="leaf a" aria-hidden="true">🌿</span>
         </button>
 
         <button class="room room--lounge" data-go="memo" aria-label="라운지 — 메모로 이동">
@@ -744,6 +835,48 @@
     <div id="bpTips"></div>
   </section>
 
+  <!-- 릴스 자동화 전용실 -->
+  <section class="screen" id="screen-reels" role="tabpanel">
+    <div class="bp-hero">
+      <span class="bp-tag">🎬 릴스 자동화 전용실</span>
+      <h2>꿀템공략 릴스 · 스레드 자동화</h2>
+      <p>레퍼런스 링크 하나로 릴스 편집 → 쿠팡 파트너스 링크 → 링크 페이지 번호 등록 → 인스타·스레드 업로드까지 이어서 처리하는 방입니다.</p>
+      <div class="bp-stats" id="rlStats"></div>
+    </div>
+
+    <div class="sec-head">
+      <h2>계정 &amp; 링크 페이지</h2>
+      <span class="count" id="rlChannelCount"></span>
+    </div>
+    <div id="rlChannel"></div>
+    <div class="bp-card" id="rlChannels"></div>
+
+    <div class="sec-head">
+      <h2>자동화 파이프라인</h2>
+      <span class="count" id="rlPipelineCount"></span>
+    </div>
+    <div id="rlPipeline"></div>
+
+    <div class="sec-head">
+      <h2>등록 상품</h2>
+      <span class="count" id="rlProductCount"></span>
+    </div>
+    <div id="rlProducts"></div>
+
+    <div class="sec-head">
+      <h2>빠른 지시 문구</h2>
+      <span class="count">📋 눌러서 복사</span>
+    </div>
+    <p class="bp-hint">복사한 문구를 피클 채팅창에 붙여넣으면 이어서 진행합니다.</p>
+    <div class="bp-card" id="rlQuick"></div>
+
+    <div class="sec-head">
+      <h2>운영 규칙</h2>
+      <span class="count" id="rlRuleCount"></span>
+    </div>
+    <div id="rlRules"></div>
+  </section>
+
   <!-- 예약 작업 -->
   <section class="screen" id="screen-schedule" role="tabpanel">
     <div class="sec-head" style="margin-top:4px">
@@ -774,6 +907,7 @@
   "use strict";
   var DATA = null;
   var BP = null;
+  var RL = null;
   var copyMap = {};
   var state = { tab: "office", filter: "all" };
 
@@ -820,6 +954,11 @@
       $("chipBoxpick").textContent = "📦 박스픽 지원금 " + bpOpen + "건";
       var bpSub = $("roomBoxpickSub");
       if (bpSub) bpSub.innerHTML = '<span class="dot pulse"></span>지원금 ' + bpOpen + "건 신청 가능";
+    }
+    if (RL) {
+      $("chipReels").textContent = "🎬 릴스 " + RL.products.length + "편";
+      var rlSub = $("roomReelsSub");
+      if (rlSub) rlSub.innerHTML = '<span class="dot pulse"></span>상품 ' + RL.products.length + "개 등록";
     }
     $("heroTitle").textContent = "오늘 미션 " + done + "건을 마쳤어요";
     $("heroText").innerHTML =
@@ -1217,11 +1356,144 @@
       '<span class="bp-stat">신청 가능 지원사업 <b>' + openCount + '건</b></span>' +
       '<span class="bp-stat amber">다음 초안 <b>' + esc(nextPromoLabel()) + '</b></span>';
 
-    bindBoxpickCopies();
+    bindCopies("screen-boxpick");
   }
 
-  function bindBoxpickCopies() {
-    var btns = document.querySelectorAll("#screen-boxpick [data-copy]");
+  /* ---------- render: 릴스 자동화 전용실 ---------- */
+  var PL_STATE = { done: "완료", now: "진행 중", next: "다음" };
+
+  function renderReels() {
+    if (!RL) {
+      $("rlChannel").innerHTML = '<div class="empty">릴스 데이터를 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.</div>';
+      return;
+    }
+    copyMap = {};
+    var s = RL.channel;
+
+    /* 채널 & 링크 페이지 */
+    copyMap.linkPage = s.url;
+    $("rlChannel").innerHTML =
+      '<article class="bp-card">' +
+        '<div class="bp-head">' +
+          '<div class="bp-logo" aria-hidden="true">' + esc(s.logo) + '</div>' +
+          '<div class="bp-head-main">' +
+            '<h3>' + esc(s.name) + ' <span style="font-size:11.5px;font-weight:700;color:var(--ink-2)">' + esc(s.handle) + '</span></h3>' +
+            '<p class="meta">' + esc(s.tagline) + '</p>' +
+          '</div>' +
+        '</div>' +
+        '<a class="bp-open" href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.openLabel) + '</a>' +
+        '<div class="kv">' + s.facts.map(function (f) {
+          return '<div class="kv-row"><b>' + esc(f.k) + '</b><span>' + esc(f.v) + '</span></div>';
+        }).join("") + '</div>' +
+        '<div class="linkbox">' +
+          '<span class="url">' + esc(s.url.replace(/^https?:\/\//, "")) + '</span>' +
+          '<button class="copy-mini" type="button" data-copy="linkPage">🔗 링크 복사</button>' +
+        '</div>' +
+        '<p class="bp-hint" style="margin:7px 0 0">' + esc(s.linkNote) + '</p>' +
+      '</article>';
+
+    /* 인스타 · 스레드 · 링크 페이지 */
+    $("rlChannelCount").textContent = RL.channels.length + "개";
+    $("rlChannels").innerHTML = RL.channels.map(function (c, i) {
+      copyMap["ch" + i] = c.copy;
+      copyMap["chu" + i] = c.url;
+      return '<div class="ch">' +
+        '<div class="ch-ico" aria-hidden="true">' + esc(c.icon) + '</div>' +
+        '<div class="ch-main">' +
+          '<h4>' + esc(c.name) + ' <span class="hd">' + esc(c.handle) + '</span></h4>' +
+          '<p class="st">' + esc(c.status) + '</p>' +
+          '<div class="ch-links">' +
+            '<a href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer">' + esc(c.urlLabel) + '</a>' +
+            '<button type="button" data-copy="chu' + i + '">🔗 주소 복사</button>' +
+            '<button type="button" data-copy="ch' + i + '">📋 다음 요청</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+
+    /* 파이프라인 */
+    var p = RL.pipeline;
+    copyMap.pipeline = p.copy;
+    var pDone = p.steps.filter(function (st) { return st.state === "done"; }).length;
+    $("rlPipelineCount").textContent = p.steps.length + "단계 · " + pDone + "단계 완료";
+    $("rlPipeline").innerHTML =
+      '<article class="bp-card">' +
+        '<div class="bp-head">' +
+          '<div class="bp-logo" aria-hidden="true">🛠️</div>' +
+          '<div class="bp-head-main"><h3>' + esc(p.title) + '</h3>' +
+            '<p class="meta">' + esc(p.note) + '</p></div>' +
+        '</div>' +
+        '<div class="pl">' + p.steps.map(function (st) {
+          return '<div class="pl-step ' + esc(st.state) + '">' +
+            '<span class="pl-n" aria-hidden="true">' + esc(st.n) + '</span>' +
+            '<div class="pl-main"><h4>' + esc(st.title) + '</h4>' +
+              '<p>' + esc(st.detail) + '</p>' +
+              '<span class="pl-state ' + esc(st.state) + '">' + esc(PL_STATE[st.state] || "") + '</span>' +
+            '</div>' +
+          '</div>';
+        }).join("") + '</div>' +
+        bpCopy("pipeline", "피클에 이어 말하기 문구 복사") +
+      '</article>';
+
+    /* 등록 상품 */
+    $("rlProductCount").textContent = RL.products.length + "건 · 다음 " + RL.nextProduct.no + "번";
+    copyMap.next = RL.nextProduct.copy;
+    $("rlProducts").innerHTML = RL.products.map(function (pr, i) {
+      copyMap["pr" + i] = pr.copy;
+      return '<article class="bp-card">' +
+        '<div class="pd-top">' +
+          '<span class="pd-no">' + esc(pr.no) + '번</span>' +
+          '<span class="pd-cat">' + esc(pr.category) + '</span>' +
+          '<span class="pd-state">' + esc(pr.state) + '</span>' +
+        '</div>' +
+        '<h3 class="pd-name">' + esc(pr.name) + '<span>' + esc(pr.spec) + ' · ' + esc(pr.price) + '</span></h3>' +
+        '<p class="pd-detail">' + esc(pr.detail) + '</p>' +
+        '<div class="kv">' +
+          '<div class="kv-row"><b>상태</b><span>' + esc(pr.stateNote) + '</span></div>' +
+          '<div class="kv-row"><b>주소</b><span>' + esc(pr.url) + '</span></div>' +
+        '</div>' +
+        '<a class="bp-open" href="' + esc(pr.url) + '" target="_blank" rel="noopener noreferrer">🔗 ' + esc(pr.no) + '번 페이지 열기</a>' +
+        bpCopy("pr" + i, "피클에 이어 말하기 문구 복사") +
+      '</article>';
+    }).join("") +
+      '<article class="bp-card pd-next">' +
+        '<div class="pd-top"><span class="pd-no">' + esc(RL.nextProduct.no) + '번</span><span class="pd-cat">순차 추가</span></div>' +
+        '<h4>' + esc(RL.nextProduct.title) + '</h4>' +
+        '<p>' + esc(RL.nextProduct.detail) + '</p>' +
+        bpCopy("next", "다음 편 시작 문구 복사", "m-copy--sm") +
+      '</article>';
+
+    /* 빠른 지시 */
+    $("rlQuick").innerHTML = RL.quick.map(function (q, i) {
+      copyMap["q" + i] = q.text;
+      return '<div class="qc"><span class="q-label">' + esc(q.label) + '</span>' +
+        '<p>' + esc(q.text) + '</p>' +
+        bpCopy("q" + i, "이 문구 복사", "m-copy--sm") +
+      '</div>';
+    }).join("");
+
+    /* 운영 규칙 */
+    var ruleNo = 0;
+    $("rlRuleCount").textContent = RL.rules.length + "건";
+    $("rlRules").innerHTML = RL.rules.map(function (t) {
+      var mark = t.kind === "warn" ? "!" : String(++ruleNo);
+      return '<article class="tip' + (t.kind === "warn" ? " warn" : "") + '">' +
+        '<span class="tip-n" aria-hidden="true">' + mark + '</span>' +
+        '<div><h4>' + esc(t.title) + '</h4><p>' + esc(t.body) + '</p></div>' +
+      '</article>';
+    }).join("");
+
+    /* 상단 요약 */
+    $("rlStats").innerHTML =
+      '<span class="bp-stat">등록 상품 <b>' + RL.products.length + '개</b></span>' +
+      '<span class="bp-stat">파이프라인 <b>' + p.steps.length + '단계</b></span>' +
+      '<span class="bp-stat plum">다음 번호 <b>' + esc(RL.nextProduct.no) + '번</b></span>';
+
+    bindCopies("screen-reels");
+  }
+
+  function bindCopies(screenId) {
+    var btns = document.querySelectorAll("#" + screenId + " [data-copy]");
     for (var i = 0; i < btns.length; i++) {
       (function (btn) {
         btn.addEventListener("click", function (e) {
@@ -1255,6 +1527,7 @@
     }
     if (name === "missions") { renderFilters(); renderMissions(); }
     if (name === "boxpick") renderBoxpick();
+    if (name === "reels") renderReels();
     if (name === "schedule") renderSchedule();
     if (name === "memo") renderMemo();
     if (name === "office") renderOffice();
@@ -1290,7 +1563,7 @@
     $("updated").textContent = DATA.meta.updatedLabel + " 업데이트";
     $("footUpdated").textContent = DATA.meta.updatedLabel;
     renderOffice();
-    showTab(["office", "missions", "boxpick", "schedule", "memo"].indexOf(h) >= 0 ? h : "office");
+    showTab(["office", "missions", "boxpick", "reels", "schedule", "memo"].indexOf(h) >= 0 ? h : "office");
   }
 
   if ("serviceWorker" in navigator) {
@@ -1308,7 +1581,13 @@
         .then(function (r) { return r.ok ? r.json() : null; })
         .catch(function () { return null; });
     })
-    .then(function (bp) { BP = bp; boot(); })
+    .then(function (bp) {
+      BP = bp;
+      return fetch("data/reels.json", { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; });
+    })
+    .then(function (rl) { RL = rl; boot(); })
     .catch(function (err) {
       document.getElementById("heroTitle").textContent = "미션 데이터를 불러오지 못했어요";
       document.getElementById("heroText").textContent = "잠시 뒤 새로고침해 주세요. (" + err.message + ")";
