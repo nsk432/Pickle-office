@@ -4,7 +4,7 @@
     "basis": "인스타그램·스레드·틱톡 @honeytem_target · GoatCounter 기준 · 2026-12-02 22:50 확인"
   },
   "report": {
-    "title": "SNS 성과 & 유입 일일 보고서",
+    "title": "꿀템공략 SNS 성과 & 유입 보고서",
     "updatedLabel": "12/2 22:50 최신",
     "defaultOpen": true,
     "kpis": [
@@ -22,11 +22,6 @@
         "label": "링크 클릭(쿠팡)",
         "value": "1건",
         "sub": "GoatCounter 첫 측정 성공"
-      },
-      {
-        "label": "박스픽 스레드",
-        "value": "76회",
-        "sub": "2회차 42 · 1회차 34 (+2)"
       }
     ],
     "channels": [
@@ -45,10 +40,6 @@
       {
         "name": "유입 & 쿠팡 링크",
         "text": "GoatCounter 연동 완료 · click-001 상품 클릭 1건 실시간 기록 확인"
-      },
-      {
-        "name": "박스픽 (@boxpick_01)",
-        "text": "스레드 2회차 42회(+1) · 1회차 34회(+1) 꾸준한 유입 유지"
       }
     ],
     "history": [

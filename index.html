@@ -739,6 +739,14 @@
   .m-table tr:last-child td{border-bottom:0}
   .m-table .t-latest{font-weight:800;color:#8A3F62}
 
+  /* 박스픽 성과 보고서 — 박스픽 방 초록 톤으로 맞춤 */
+  #screen-boxpick .rl-report-fold{background:linear-gradient(160deg,#FFFDF8,#F1F6EC)}
+  #screen-boxpick .rl-report-badge{color:#1B4A31;background:#DCF1E4;border:1px solid #C6E7D4}
+  #screen-boxpick .rl-kpi{background:#FCFFF8;border-color:#E2EBD9}
+  #screen-boxpick .rl-kpi .k-val{color:#2C6244}
+  #screen-boxpick .m-table th{background:#EEF4E9;color:#3F6046}
+  #screen-boxpick .m-table .t-latest{color:#1B4A31}
+
   /* ---------- footer ---------- */
   .foot{
     margin-top:26px;padding-top:16px;border-top:1px solid rgba(229,211,184,.7);
@@ -892,6 +900,12 @@
     </div>
     <div id="bpStore"></div>
     <div class="bp-card" id="bpChannels"></div>
+
+    <div class="sec-head">
+      <h2>박스픽 SNS 성과 &amp; 보고서</h2>
+      <span class="count" id="bpReportBadge"></span>
+    </div>
+    <div id="bpReport"></div>
 
     <div class="sec-head">
       <h2>박스픽 전담 업무 &amp; 자동 스케줄</h2>
@@ -1371,6 +1385,9 @@
       '</div>';
     }).join("");
 
+    /* 박스픽 SNS 성과 & 보고서 (접이식) */
+    renderReportInto("bpReport", "bpReportBadge", BP.report);
+
     /* 홍보 스케줄 */
     var r = BP.routine;
     copyMap.routine = r.copy;
@@ -1444,9 +1461,79 @@
     $("bpStats").innerHTML =
       '<span class="bp-stat">상품 <b>11개</b></span>' +
       '<span class="bp-stat">신청 가능 지원사업 <b>' + openCount + '건</b></span>' +
+      (BP.report && BP.report.kpis && BP.report.kpis[0] ? '<span class="bp-stat">스레드 조회 <b>' + esc(BP.report.kpis[0].value) + '</b></span>' : '') +
       '<span class="bp-stat amber">다음 초안 <b>' + esc(nextPromoLabel()) + '</b></span>';
 
     bindCopies("screen-boxpick");
+  }
+
+  /* ---------- 공통: 성과 보고서(접이식) ---------- */
+  function reportTableHTML(rp) {
+    if (!rp.history || !rp.history.length) return "";
+    var cols = rp.columns || ["일시", "인스타 릴스", "스레드", "틱톡", "유입·클릭"];
+    return '<div class="m-hist" style="margin-top:12px">' +
+      '<span class="m-hist-title">📅 날짜별 성과 변화 추이</span>' +
+      '<table class="m-table">' +
+        '<thead><tr>' + cols.map(function (c) {
+          return '<th>' + esc(c) + '</th>';
+        }).join("") + '</tr></thead>' +
+        '<tbody>' + rp.history.map(function (h, idx) {
+          var cells = h.cells || [h.insta, h.threads, h.tiktok, h.traffic];
+          return '<tr class="' + (idx === 0 ? 't-latest' : '') + '">' +
+            '<td><b>' + esc(h.time) + '</b></td>' +
+            cells.map(function (c) {
+              return '<td>' + esc(c == null || c === "" ? "-" : c) + '</td>';
+            }).join("") +
+          '</tr>';
+        }).join("") + '</tbody>' +
+      '</table>' +
+    '</div>';
+  }
+
+  function reportHTML(rp) {
+    return '<article class="rl-report">' +
+      '<details class="rl-report-toggle"' + (rp.defaultOpen ? ' open' : '') + '>' +
+        '<summary class="rl-report-fold">' +
+          '<div class="rl-report-title">' +
+            '<span>📊 <b>' + esc(rp.title || "SNS 성과 & 유입 보고") + '</b></span>' +
+            '<span class="rl-report-badge">' + esc(rp.updatedLabel || "최신") + '</span>' +
+          '</div>' +
+          '<span class="rl-report-arrow" aria-hidden="true">▾</span>' +
+        '</summary>' +
+        '<div class="rl-report-body">' +
+          (rp.kpis ?
+            '<div class="rl-kpis">' + rp.kpis.map(function (k) {
+              return '<div class="rl-kpi">' +
+                '<span class="k-lbl">' + esc(k.label) + '</span>' +
+                '<span class="k-val">' + esc(k.value) + '</span>' +
+                '<span class="k-sub">' + esc(k.sub) + '</span>' +
+              '</div>';
+            }).join("") + '</div>' : '') +
+          (rp.channels ?
+            '<div class="kv" style="margin-top:10px">' + rp.channels.map(function (c) {
+              return '<div class="kv-row"><b>' + esc(c.name) + '</b><span>' + esc(c.text) + '</span></div>';
+            }).join("") + '</div>' : '') +
+          reportTableHTML(rp) +
+          (rp.links && rp.links.length ?
+            '<div class="ch-links" style="margin-top:11px">' + rp.links.map(function (l) {
+              return '<a href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + '</a>';
+            }).join("") + '</div>' : '') +
+          (rp.note ? '<p class="bp-hint" style="margin:10px 0 0">' + esc(rp.note) + '</p>' : '') +
+        '</div>' +
+      '</details>' +
+    '</article>';
+  }
+
+  function renderReportInto(bodyId, badgeId, rp) {
+    var body = $(bodyId);
+    if (!body) return;
+    if (rp) {
+      body.innerHTML = reportHTML(rp);
+      if ($(badgeId)) $(badgeId).textContent = rp.updatedLabel || "최신";
+    } else {
+      body.innerHTML = "";
+      if ($(badgeId)) $(badgeId).textContent = "";
+    }
   }
 
   /* ---------- render: 릴스 자동화 전용실 ---------- */
@@ -1502,56 +1589,7 @@
     }).join("");
 
     /* 종합 성과 보고서 (접이식) */
-    if (RL.report) {
-      var rp = RL.report;
-      $("rlReportBadge").textContent = rp.updatedLabel || "최신";
-      $("rlReport").innerHTML =
-        '<article class="rl-report">' +
-          '<details class="rl-report-toggle"' + (rp.defaultOpen ? ' open' : '') + '>' +
-            '<summary class="rl-report-fold">' +
-              '<div class="rl-report-title">' +
-                '<span>📊 <b>' + esc(rp.title || "SNS 성과 & 유입 보고") + '</b></span>' +
-                '<span class="rl-report-badge">' + esc(rp.updatedLabel) + '</span>' +
-              '</div>' +
-              '<span class="rl-report-arrow" aria-hidden="true">▾</span>' +
-            '</summary>' +
-            '<div class="rl-report-body">' +
-              (rp.kpis ?
-                '<div class="rl-kpis">' + rp.kpis.map(function (k) {
-                  return '<div class="rl-kpi">' +
-                    '<span class="k-lbl">' + esc(k.label) + '</span>' +
-                    '<span class="k-val">' + esc(k.value) + '</span>' +
-                    '<span class="k-sub">' + esc(k.sub) + '</span>' +
-                  '</div>';
-                }).join("") + '</div>' : '') +
-              (rp.channels ?
-                '<div class="kv" style="margin-top:10px">' + rp.channels.map(function (c) {
-                  return '<div class="kv-row"><b>' + esc(c.name) + '</b><span>' + esc(c.text) + '</span></div>';
-                }).join("") + '</div>' : '') +
-              (rp.history && rp.history.length ?
-                '<div class="m-hist" style="margin-top:12px">' +
-                  '<span class="m-hist-title">📅 날짜별 성과 변화 추이</span>' +
-                  '<table class="m-table">' +
-                    '<thead><tr><th>일시</th><th>인스타 릴스</th><th>스레드</th><th>틱톡</th><th>유입·클릭</th></tr></thead>' +
-                    '<tbody>' + rp.history.map(function (h, idx) {
-                      return '<tr class="' + (idx === 0 ? 't-latest' : '') + '">' +
-                        '<td><b>' + esc(h.time) + '</b></td>' +
-                        '<td>' + esc(h.insta) + '</td>' +
-                        '<td>' + esc(h.threads) + '</td>' +
-                        '<td>' + esc(h.tiktok) + '</td>' +
-                        '<td>' + esc(h.traffic) + '</td>' +
-                      '</tr>';
-                    }).join("") + '</tbody>' +
-                  '</table>' +
-                '</div>' : '') +
-              (rp.note ? '<p class="bp-hint" style="margin:10px 0 0">' + esc(rp.note) + '</p>' : '') +
-            '</div>' +
-          '</details>' +
-        '</article>';
-    } else {
-      $("rlReport").innerHTML = "";
-      $("rlReportBadge").textContent = "";
-    }
+    renderReportInto("rlReport", "rlReportBadge", RL.report);
 
     /* 파이프라인 */
     var p = RL.pipeline;
