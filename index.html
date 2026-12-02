@@ -667,21 +667,23 @@
   .rl-report-fold{
     width:100%;background:linear-gradient(160deg,#FFFDF8,#FAF3E8);
     border:0;outline:none;cursor:pointer;list-style:none;
-    padding:13px 15px;display:flex;align-items:center;justify-content:space-between;
+    padding:13px 15px;display:flex;align-items:center;justify-content:space-between;gap:10px;
     user-select:none;
   }
   .rl-report-fold::-webkit-details-marker{display:none}
   .rl-report-title{
-    display:flex;align-items:center;gap:7px;
+    display:flex;align-items:center;gap:7px;flex-wrap:wrap;row-gap:4px;
+    flex:1 1 auto;min-width:0;
     font-size:13.5px;font-weight:800;letter-spacing:-0.03em;color:#2D231E;
   }
   .rl-report-badge{
     font-size:10px;font-weight:800;color:#1B7A4F;background:#DCF1E4;
-    border-radius:999px;padding:2px 7px;
+    border-radius:999px;padding:2px 7px;white-space:nowrap;
   }
-  .rl-report-arrow{font-size:11px;font-weight:700;color:var(--ink-3);transition:transform .2s ease}
+  .rl-report-arrow{flex:0 0 auto;font-size:11px;font-weight:700;color:var(--ink-3);transition:transform .2s ease}
   details[open] > summary .rl-report-arrow{transform:rotate(180deg)}
   .rl-report-body{padding:0 15px 15px;border-top:1px solid var(--line);background:#FFFDF9}
+  .rl-report-body .kv-row b{flex:0 0 88px}
   .rl-kpis{
     display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0;
   }
@@ -738,6 +740,11 @@
   .m-table td{padding:5px 6px;border-bottom:1px solid #F0E6D8;color:#332B25}
   .m-table tr:last-child td{border-bottom:0}
   .m-table .t-latest{font-weight:800;color:#8A3F62}
+  @media(max-width:460px){
+    .m-table{font-size:9.5px}
+    .m-table th,.m-table td{padding:5px 4px;word-break:break-word;vertical-align:top}
+    .rl-report-body .kv-row b{flex:0 0 80px}
+  }
 
   /* 박스픽 성과 보고서 — 박스픽 방 초록 톤으로 맞춤 */
   #screen-boxpick .rl-report-fold{background:linear-gradient(160deg,#FFFDF8,#F1F6EC)}
@@ -946,7 +953,7 @@
     <div class="bp-card" id="rlChannels"></div>
 
     <div class="sec-head">
-      <h2>SNS 성과 &amp; 유입 일일 보고서</h2>
+      <h2>꿀템공략 SNS 성과 &amp; 유입 보고서</h2>
       <span class="count" id="rlReportBadge"></span>
     </div>
     <div id="rlReport"></div>
