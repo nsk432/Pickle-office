@@ -12,6 +12,7 @@
     "urlLabel": "smartstore.naver.com/boxpick",
     "mktLink": "https://mkt.shopping.naver.com/link/6aec2c95bfb9f872001934d0",
     "mktNote": "SNS·QR 유입은 전부 이 링크로 — 유입 수수료 절감",
+    "visitorCopy": "지금 시간 기준으로 박스픽 스마트스토어(nsk432) 방문자수·관심고객 최신 수치 확인해서 비서실에 반영해 줘.",
     "facts": [
       { "k": "상품", "v": "11개 · 40~200매 묶음 · 전 상품 무료배송" },
       { "k": "강점", "v": "KLB 표면지 + 골심지 150g 이상(B·K급) 고강도" },
@@ -21,6 +22,7 @@
   },
   "report": {
     "title": "박스픽 SNS 성과 & 보고서",
+    "refreshCopy": "지금 시간 기준으로 박스픽(@boxpick_01) 인스타·스레드 성과랑 스마트스토어 방문자수 확인해서 비서실 박스픽 보고서 업데이트해 줘.",
     "updatedLabel": "12/2 22:50 최신",
     "defaultOpen": false,
     "basis": "인스타그램·스레드 @boxpick_01 · 2026-12-02 22:50 확인",

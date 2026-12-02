@@ -696,6 +696,26 @@
   .rl-kpi .k-lbl{font-size:10.5px;font-weight:750;color:var(--ink-2)}
   .rl-kpi .k-val{font-size:16px;font-weight:900;color:#8A3F62;margin:3px 0 1px;letter-spacing:-0.03em}
   .rl-kpi .k-sub{font-size:10px;color:var(--ink-3)}
+  .rl-refresh{
+    display:flex;flex-wrap:wrap;align-items:center;gap:6px;
+    margin-top:12px;padding-top:11px;border-top:1px dashed #EADCC8;
+  }
+  .rl-refresh-btn{
+    flex:1 1 100%;display:flex;align-items:center;justify-content:center;gap:6px;
+    padding:9px 11px;border-radius:10px;font-size:11.5px;font-weight:800;letter-spacing:-0.02em;
+    color:#5C3517;background:#FFFDF6;border:1px solid #DCC7A4;line-height:1.35;
+    transition:transform .14s ease,background .2s ease,border-color .2s ease,color .2s ease;
+  }
+  .rl-refresh-btn:active{transform:scale(.99)}
+  .rl-refresh-btn.done{color:var(--green-ink);background:#EAF7EF;border-color:#CDEBD9}
+  .rl-refresh-hint{flex:1 1 100%;font-size:10.5px;color:var(--ink-3);line-height:1.45;text-align:center}
+  .bp-visitor{
+    display:flex;align-items:center;justify-content:center;gap:5px;width:100%;margin-top:8px;
+    padding:9px 10px;font-size:11.5px;font-weight:800;letter-spacing:-0.02em;line-height:1.35;
+    color:#2C5D3F;background:#FCFFF8;border:1px solid #CFE1C4;border-radius:10px;
+    transition:background .2s ease,border-color .2s ease,color .2s ease;
+  }
+  .bp-visitor.done{color:var(--green-ink);background:#EAF7EF;border-color:#CDEBD9}
 
   .pd-metrics-fold{
     margin-top:10px;background:#FDF9F2;border:1px solid #EFE2CE;
@@ -769,6 +789,9 @@
   #screen-boxpick .rl-report-badge{color:#1B4A31;background:#DCF1E4;border:1px solid #C6E7D4}
   #screen-boxpick .rl-kpi{background:#FCFFF8;border-color:#E2EBD9}
   #screen-boxpick .rl-kpi .k-val{color:#2C6244}
+  #screen-boxpick .rl-refresh{border-top-color:#DCE8D3}
+  #screen-boxpick .rl-refresh-btn{color:#2C5D3F;background:#FCFFF8;border-color:#CFE1C4}
+  #screen-boxpick .rl-refresh-btn.done{color:var(--green-ink);background:#EAF7EF;border-color:#CDEBD9}
   #screen-boxpick .m-table th{background:#EEF4E9;color:#3F6046}
   #screen-boxpick .m-table .t-latest{color:#1B4A31}
   #screen-boxpick .m-card.t-latest{background:#FBFDF7;border-color:#CFE1C4}
@@ -1391,6 +1414,9 @@
           '<span class="url">' + esc(s.mktLink.replace(/^https?:\/\//, "")) + '</span>' +
           '<button class="copy-mini" type="button" data-copy="mkt">🔗 링크 복사</button>' +
         '</div>' +
+        (s.visitorCopy ?
+          '<button class="bp-visitor" type="button" data-refresh="1" data-text="' + esc(s.visitorCopy) + '">' +
+            '📋 방문자수 최신화 요청</button>' : '') +
         '<p class="bp-hint" style="margin:7px 0 0">' + esc(s.mktNote) + '</p>' +
       '</article>';
 
@@ -1560,6 +1586,12 @@
               return '<a href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + '</a>';
             }).join("") + '</div>' : '') +
           (rp.note ? '<p class="bp-hint" style="margin:10px 0 0">' + esc(rp.note) + '</p>' : '') +
+          (rp.refreshCopy ?
+            '<div class="rl-refresh">' +
+              '<button class="rl-refresh-btn" type="button" data-refresh="1" data-text="' + esc(rp.refreshCopy) + '">' +
+                '📋 현재 시간 기준 최신 수치 요청 복사</button>' +
+              '<span class="rl-refresh-hint">누르면 지금 기준 최신 수치로 보고서를 다시 정리해 달라는 문구가 복사됩니다</span>' +
+            '</div>' : '') +
         '</div>' +
       '</details>' +
     '</article>';
@@ -1754,17 +1786,20 @@
   }
 
   function bindCopies(screenId) {
-    var btns = document.querySelectorAll("#" + screenId + " [data-copy]");
+    var btns = document.querySelectorAll("#" + screenId + " [data-copy], #" + screenId + " [data-refresh]");
     for (var i = 0; i < btns.length; i++) {
       (function (btn) {
         btn.addEventListener("click", function (e) {
           e.preventDefault();
           e.stopPropagation();
-          var text = copyMap[btn.getAttribute("data-copy")];
+          var isRefresh = btn.hasAttribute("data-refresh");
+          var text = isRefresh ? btn.getAttribute("data-text") : copyMap[btn.getAttribute("data-copy")];
           if (!text) return;
           copyToClipboard(text).then(function () {
             btn.classList.add("done");
-            toast("복사됐어요! 피클 채팅창에 붙여넣어 주세요");
+            toast(isRefresh ?
+              "최신 수치 요청 문구를 복사했어요! 피클 채팅창에 붙여넣어 주세요" :
+              "복사됐어요! 피클 채팅창에 붙여넣어 주세요");
             setTimeout(function () { btn.classList.remove("done"); }, 1600);
           }).catch(function () {
             toast("복사가 안 됐어요. 버튼을 길게 눌러 직접 복사해 주세요");
