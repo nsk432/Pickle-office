@@ -676,6 +676,7 @@
     flex:1 1 auto;min-width:0;
     font-size:13.5px;font-weight:800;letter-spacing:-0.03em;color:#2D231E;
   }
+  .rl-report-title > span:first-child{flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
   .rl-report-badge{
     font-size:10px;font-weight:800;color:#1B7A4F;background:#DCF1E4;
     border-radius:999px;padding:2px 7px;white-space:nowrap;
@@ -741,9 +742,15 @@
   .m-table tr:last-child td{border-bottom:0}
   .m-table .t-latest{font-weight:800;color:#8A3F62}
   @media(max-width:460px){
+    .rl-report{ }
+    .rl-report-fold{padding:12px 13px}
+    .rl-report-title{font-size:12.5px;gap:6px}
+    .rl-report-badge{font-size:9.5px;padding:2px 6px}
+    .rl-kpi{padding:8px 8px}
     .m-table{font-size:9.5px}
     .m-table th,.m-table td{padding:5px 4px;word-break:break-word;vertical-align:top}
-    .rl-report-body .kv-row b{flex:0 0 80px}
+    .rl-report-body .kv-row{font-size:11.5px}
+    .rl-report-body .kv-row b{flex:0 0 74px}
   }
 
   /* 박스픽 성과 보고서 — 박스픽 방 초록 톤으로 맞춤 */
