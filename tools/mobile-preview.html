@@ -22,5 +22,14 @@
   <div class="col"><b>박스픽 · 390px</b><iframe id="b390" src="../index.html#boxpick" width="390" height="3400"></iframe></div>
   <div class="col"><b>박스픽 · 360px</b><iframe id="b360" src="../index.html#boxpick" width="360" height="3400"></iframe></div>
 </div>
+<script>
+  // 앱 HTML·CSS가 항상 최신으로 보이도록 iframe 주소에 매번 다른 꼬리표를 붙입니다
+  var stamp = "m=" + Date.now();
+  Array.prototype.forEach.call(document.querySelectorAll("iframe"), function (f) {
+    var src = f.getAttribute("src");
+    if (src.indexOf("?") >= 0) return;
+    f.setAttribute("src", src.replace("#", "?" + stamp + "#"));
+  });
+</script>
 </body>
 </html>
