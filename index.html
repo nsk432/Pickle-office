@@ -741,7 +741,18 @@
   .m-table td{padding:5px 6px;border-bottom:1px solid #F0E6D8;color:#332B25}
   .m-table tr:last-child td{border-bottom:0}
   .m-table .t-latest{font-weight:800;color:#8A3F62}
+  .m-cards{display:none}
   @media(max-width:460px){
+    .m-table-wrap{display:none}
+    .m-cards{display:grid;gap:8px;margin-top:6px}
+    .m-card{background:#FFFDF7;border:1px solid #EFE4D2;border-radius:10px;padding:9px 10px}
+    .m-card.t-latest{background:#FFFBF2;border-color:#DCC7A4}
+    .m-card-time{font-size:11px;font-weight:800;color:#5B4A3D;margin-bottom:4px}
+    .m-card.t-latest .m-card-time{color:#8A3F62}
+    .m-card-time em{font-style:normal;font-size:9px;font-weight:800;color:#1B7A4F;background:#DCF1E4;border-radius:999px;padding:1px 5px;margin-left:3px}
+    .m-card-row{display:flex;gap:8px;font-size:11px;line-height:1.5;padding:2px 0}
+    .m-card-row span{flex:0 0 74px;color:var(--ink-2);font-weight:700}
+    .m-card-row b{flex:1 1 auto;color:#332B25;font-weight:700}
     .rl-report{ }
     .rl-report-fold{padding:12px 13px}
     .rl-report-title{font-size:12.5px;gap:6px}
@@ -760,6 +771,8 @@
   #screen-boxpick .rl-kpi .k-val{color:#2C6244}
   #screen-boxpick .m-table th{background:#EEF4E9;color:#3F6046}
   #screen-boxpick .m-table .t-latest{color:#1B4A31}
+  #screen-boxpick .m-card.t-latest{background:#FBFDF7;border-color:#CFE1C4}
+  #screen-boxpick .m-card.t-latest .m-card-time{color:#1B4A31}
 
   /* ---------- footer ---------- */
   .foot{
@@ -1485,22 +1498,36 @@
   function reportTableHTML(rp) {
     if (!rp.history || !rp.history.length) return "";
     var cols = rp.columns || ["일시", "인스타 릴스", "스레드", "틱톡", "유입·클릭"];
+    var table =
+      '<div class="m-table-wrap">' +
+        '<table class="m-table">' +
+          '<thead><tr>' + cols.map(function (c) {
+            return '<th>' + esc(c) + '</th>';
+          }).join("") + '</tr></thead>' +
+          '<tbody>' + rp.history.map(function (h, idx) {
+            var cells = h.cells || [h.insta, h.threads, h.tiktok, h.traffic];
+            return '<tr class="' + (idx === 0 ? 't-latest' : '') + '">' +
+              '<td><b>' + esc(h.time) + '</b></td>' +
+              cells.map(function (c) {
+                return '<td>' + esc(c == null || c === "" ? "-" : c) + '</td>';
+              }).join("") +
+            '</tr>';
+          }).join("") + '</tbody>' +
+        '</table>' +
+      '</div>';
+    var cards = '<div class="m-cards">' + rp.history.map(function (h, idx) {
+      var cells = h.cells || [h.insta, h.threads, h.tiktok, h.traffic];
+      return '<div class="m-card' + (idx === 0 ? ' t-latest' : '') + '">' +
+        '<div class="m-card-time">' + esc(h.time) + (idx === 0 ? ' <em>최신</em>' : '') + '</div>' +
+        cells.map(function (c, ci) {
+          return '<div class="m-card-row"><span>' + esc(cols[ci + 1] || "") + '</span><b>' +
+            esc(c == null || c === "" ? "-" : c) + '</b></div>';
+        }).join("") +
+      '</div>';
+    }).join("") + '</div>';
     return '<div class="m-hist" style="margin-top:12px">' +
       '<span class="m-hist-title">📅 날짜별 성과 변화 추이</span>' +
-      '<table class="m-table">' +
-        '<thead><tr>' + cols.map(function (c) {
-          return '<th>' + esc(c) + '</th>';
-        }).join("") + '</tr></thead>' +
-        '<tbody>' + rp.history.map(function (h, idx) {
-          var cells = h.cells || [h.insta, h.threads, h.tiktok, h.traffic];
-          return '<tr class="' + (idx === 0 ? 't-latest' : '') + '">' +
-            '<td><b>' + esc(h.time) + '</b></td>' +
-            cells.map(function (c) {
-              return '<td>' + esc(c == null || c === "" ? "-" : c) + '</td>';
-            }).join("") +
-          '</tr>';
-        }).join("") + '</tbody>' +
-      '</table>' +
+      table + cards +
     '</div>';
   }
 
