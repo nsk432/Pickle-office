@@ -659,6 +659,86 @@
   .q-label{display:block;font-size:10.5px;font-weight:900;color:#8A3F62;letter-spacing:-0.02em;margin-bottom:5px}
   .qc p{font-size:12px;color:#5B4A3D;line-height:1.55;background:#FBF4E8;border:1px solid #EFE2CE;border-radius:10px;padding:9px 10px}
 
+  /* ---------- 릴스 성과 지표 & 보고서 ---------- */
+  .rl-report{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);
+    margin-bottom:12px;box-shadow:0 8px 20px -20px rgba(96,60,26,.9);overflow:hidden;
+  }
+  .rl-report-fold{
+    width:100%;background:linear-gradient(160deg,#FFFDF8,#FAF3E8);
+    border:0;outline:none;cursor:pointer;list-style:none;
+    padding:13px 15px;display:flex;align-items:center;justify-content:space-between;
+    user-select:none;
+  }
+  .rl-report-fold::-webkit-details-marker{display:none}
+  .rl-report-title{
+    display:flex;align-items:center;gap:7px;
+    font-size:13.5px;font-weight:800;letter-spacing:-0.03em;color:#2D231E;
+  }
+  .rl-report-badge{
+    font-size:10px;font-weight:800;color:#1B7A4F;background:#DCF1E4;
+    border-radius:999px;padding:2px 7px;
+  }
+  .rl-report-arrow{font-size:11px;font-weight:700;color:var(--ink-3);transition:transform .2s ease}
+  details[open] > summary .rl-report-arrow{transform:rotate(180deg)}
+  .rl-report-body{padding:0 15px 15px;border-top:1px solid var(--line);background:#FFFDF9}
+  .rl-kpis{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0;
+  }
+  @media(max-width:460px){.rl-kpis{grid-template-columns:repeat(2,1fr)}}
+  .rl-kpi{
+    background:#FFFDF7;border:1px solid #EFE4D2;border-radius:10px;padding:9px 10px;
+    display:flex;flex-direction:column;
+  }
+  .rl-kpi .k-lbl{font-size:10.5px;font-weight:750;color:var(--ink-2)}
+  .rl-kpi .k-val{font-size:16px;font-weight:900;color:#8A3F62;margin:3px 0 1px;letter-spacing:-0.03em}
+  .rl-kpi .k-sub{font-size:10px;color:var(--ink-3)}
+
+  .pd-metrics-fold{
+    margin-top:10px;background:#FDF9F2;border:1px solid #EFE2CE;
+    border-radius:11px;overflow:hidden;transition:all .2s ease;
+  }
+  .pd-metrics-fold[open]{
+    background:#FFFDF9;border-color:#DFCFB7;box-shadow:0 4px 14px -6px rgba(100,60,20,.12);
+  }
+  .pd-metrics-sum{
+    padding:10px 12px;cursor:pointer;list-style:none;
+    display:flex;flex-direction:column;gap:3px;user-select:none;
+  }
+  .pd-metrics-sum::-webkit-details-marker{display:none}
+  .pd-metrics-sum-head{
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .pd-metrics-sum-head .title{
+    font-size:12px;font-weight:800;color:#5C2440;display:inline-flex;align-items:center;gap:5px;
+  }
+  .pd-metrics-sum-head .badge{
+    font-size:9.5px;font-weight:800;color:#1B7A4F;background:#DCF1E4;border-radius:999px;padding:2px 6px;
+  }
+  .pd-metrics-sum .preview{
+    font-size:11px;color:var(--ink-2);font-weight:600;margin-top:1px;
+  }
+  .pd-metrics-body{
+    padding:0 12px 12px;border-top:1px dashed #EADCC8;margin-top:3px;
+  }
+  .m-grid{
+    display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:10px;
+  }
+  .m-box{
+    background:#FFFDF7;border:1px solid #EFE4D2;border-radius:9px;padding:8px 9px;
+    display:flex;flex-direction:column;
+  }
+  .m-box .m-ch{font-size:10.5px;font-weight:800;color:var(--ink-2)}
+  .m-box .m-val{font-size:15px;font-weight:900;color:#2D231E;margin:2px 0 1px;letter-spacing:-0.02em}
+  .m-box .m-sub{font-size:10px;color:var(--ink-3);line-height:1.3}
+  .m-hist{margin-top:10px}
+  .m-hist-title{display:block;font-size:11px;font-weight:800;color:var(--ink-2);margin-bottom:5px}
+  .m-table{width:100%;border-collapse:collapse;font-size:10.5px;text-align:left}
+  .m-table th{background:#F4ECE1;color:var(--ink-2);font-weight:800;padding:5px 6px;border-radius:4px}
+  .m-table td{padding:5px 6px;border-bottom:1px solid #F0E6D8;color:#332B25}
+  .m-table tr:last-child td{border-bottom:0}
+  .m-table .t-latest{font-weight:800;color:#8A3F62}
+
   /* ---------- footer ---------- */
   .foot{
     margin-top:26px;padding-top:16px;border-top:1px solid rgba(229,211,184,.7);
@@ -850,6 +930,12 @@
     </div>
     <div id="rlChannel"></div>
     <div class="bp-card" id="rlChannels"></div>
+
+    <div class="sec-head">
+      <h2>SNS 성과 &amp; 유입 일일 보고서</h2>
+      <span class="count" id="rlReportBadge"></span>
+    </div>
+    <div id="rlReport"></div>
 
     <div class="sec-head">
       <h2>자동화 파이프라인</h2>
@@ -1415,6 +1501,58 @@
       '</div>';
     }).join("");
 
+    /* 종합 성과 보고서 (접이식) */
+    if (RL.report) {
+      var rp = RL.report;
+      $("rlReportBadge").textContent = rp.updatedLabel || "최신";
+      $("rlReport").innerHTML =
+        '<article class="rl-report">' +
+          '<details class="rl-report-toggle"' + (rp.defaultOpen ? ' open' : '') + '>' +
+            '<summary class="rl-report-fold">' +
+              '<div class="rl-report-title">' +
+                '<span>📊 <b>' + esc(rp.title || "SNS 성과 & 유입 보고") + '</b></span>' +
+                '<span class="rl-report-badge">' + esc(rp.updatedLabel) + '</span>' +
+              '</div>' +
+              '<span class="rl-report-arrow" aria-hidden="true">▾</span>' +
+            '</summary>' +
+            '<div class="rl-report-body">' +
+              (rp.kpis ?
+                '<div class="rl-kpis">' + rp.kpis.map(function (k) {
+                  return '<div class="rl-kpi">' +
+                    '<span class="k-lbl">' + esc(k.label) + '</span>' +
+                    '<span class="k-val">' + esc(k.value) + '</span>' +
+                    '<span class="k-sub">' + esc(k.sub) + '</span>' +
+                  '</div>';
+                }).join("") + '</div>' : '') +
+              (rp.channels ?
+                '<div class="kv" style="margin-top:10px">' + rp.channels.map(function (c) {
+                  return '<div class="kv-row"><b>' + esc(c.name) + '</b><span>' + esc(c.text) + '</span></div>';
+                }).join("") + '</div>' : '') +
+              (rp.history && rp.history.length ?
+                '<div class="m-hist" style="margin-top:12px">' +
+                  '<span class="m-hist-title">📅 날짜별 성과 변화 추이</span>' +
+                  '<table class="m-table">' +
+                    '<thead><tr><th>일시</th><th>인스타 릴스</th><th>스레드</th><th>틱톡</th><th>유입·클릭</th></tr></thead>' +
+                    '<tbody>' + rp.history.map(function (h, idx) {
+                      return '<tr class="' + (idx === 0 ? 't-latest' : '') + '">' +
+                        '<td><b>' + esc(h.time) + '</b></td>' +
+                        '<td>' + esc(h.insta) + '</td>' +
+                        '<td>' + esc(h.threads) + '</td>' +
+                        '<td>' + esc(h.tiktok) + '</td>' +
+                        '<td>' + esc(h.traffic) + '</td>' +
+                      '</tr>';
+                    }).join("") + '</tbody>' +
+                  '</table>' +
+                '</div>' : '') +
+              (rp.note ? '<p class="bp-hint" style="margin:10px 0 0">' + esc(rp.note) + '</p>' : '') +
+            '</div>' +
+          '</details>' +
+        '</article>';
+    } else {
+      $("rlReport").innerHTML = "";
+      $("rlReportBadge").textContent = "";
+    }
+
     /* 파이프라인 */
     var p = RL.pipeline;
     copyMap.pipeline = p.copy;
@@ -1460,6 +1598,42 @@
           '<div class="ch-links">' + pr.posts.map(function (po) {
             return '<a href="' + esc(po.url) + '" target="_blank" rel="noopener noreferrer">' + esc(po.label) + '</a>';
           }).join("") + '</div>' : '') +
+        (pr.metrics ?
+          '<details class="pd-metrics-fold"' + (pr.metrics.defaultOpen ? ' open' : '') + '>' +
+            '<summary class="pd-metrics-sum">' +
+              '<div class="pd-metrics-sum-head">' +
+                '<span class="title">📈 <b>실시간 성과 지표 (조회·좋아요)</b></span>' +
+                '<span class="badge">' + esc(pr.metrics.updatedLabel || "최신") + '</span>' +
+              '</div>' +
+              '<span class="preview">' + esc(pr.metrics.preview) + ' <span style="font-size:10px;color:var(--ink-3);margin-left:4px">펼치기 ▾</span></span>' +
+            '</summary>' +
+            '<div class="pd-metrics-body">' +
+              (pr.metrics.cards ?
+                '<div class="m-grid">' + pr.metrics.cards.map(function (mc) {
+                  return '<div class="m-box">' +
+                    '<span class="m-ch">' + esc(mc.ch) + '</span>' +
+                    '<span class="m-val">' + esc(mc.val) + '</span>' +
+                    '<span class="m-sub">' + esc(mc.sub) + '</span>' +
+                  '</div>';
+                }).join("") + '</div>' : '') +
+              (pr.metrics.history && pr.metrics.history.length ?
+                '<div class="m-hist">' +
+                  '<span class="m-hist-title">📅 날짜별 변화 기록</span>' +
+                  '<table class="m-table">' +
+                    '<thead><tr><th>확인 일시</th><th>인스타 릴스</th><th>스레드</th><th>틱톡</th><th>링크 클릭</th></tr></thead>' +
+                    '<tbody>' + pr.metrics.history.map(function (mh, midx) {
+                      return '<tr class="' + (midx === 0 ? 't-latest' : '') + '">' +
+                        '<td><b>' + esc(mh.time) + '</b></td>' +
+                        '<td>' + esc(mh.insta) + '</td>' +
+                        '<td>' + esc(mh.threads) + '</td>' +
+                        '<td>' + esc(mh.tiktok) + '</td>' +
+                        '<td>' + esc(mh.clicks || "-") + '</td>' +
+                      '</tr>';
+                    }).join("") + '</tbody>' +
+                  '</table>' +
+                '</div>' : '') +
+            '</div>' +
+          '</details>' : '') +
         '<a class="bp-open" href="' + esc(pr.url) + '" target="_blank" rel="noopener noreferrer">🔗 ' + esc(pr.no) + '번 페이지 열기</a>' +
         bpCopy("pr" + i, "피클에 이어 말하기 문구 복사") +
       '</article>';
