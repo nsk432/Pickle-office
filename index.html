@@ -2705,6 +2705,11 @@
     });
     var h = (location.hash || "").replace("#", "");
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+    /* 주소의 #reels · #blog 만 바뀌는 경우(같은 페이지 안에서 링크·뒤로가기)에도 그 방을 열어 준다 */
+    window.addEventListener("hashchange", function () {
+      var hh = (location.hash || "").replace("#", "");
+      if (["office", "missions", "boxpick", "sidejob", "reels", "blog", "schedule", "memo"].indexOf(hh) >= 0) showTab(hh);
+    });
     $("updated").textContent = DATA.meta.updatedLabel + " 업데이트";
     $("footUpdated").textContent = DATA.meta.updatedLabel;
     bindBench();
