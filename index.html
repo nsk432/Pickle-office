@@ -621,6 +621,88 @@
   #screen-reels .bp-open{color:#7B3555;background:#FAEEF4;border-color:#E7D0DC}
   #screen-reels .ch-links a{color:#7B3555;background:#FAEEF4;border-color:#E7D0DC}
 
+  /* ---------- 새 릴스 제작 요청 폼 ---------- */
+  .rf{
+    background:var(--card);border:1px solid #E6D0DC;border-radius:var(--r-md);
+    margin-bottom:12px;overflow:hidden;
+    box-shadow:0 8px 20px -20px rgba(96,60,26,.9);
+  }
+  .rf-sum{
+    display:flex;align-items:center;gap:10px;
+    padding:13px 14px;cursor:pointer;list-style:none;user-select:none;
+    background:linear-gradient(160deg,#FFFDF8,#FBF0F5);
+    border-bottom:1px solid transparent;
+  }
+  .rf-sum::-webkit-details-marker{display:none}
+  .rf[open] .rf-sum{border-bottom-color:#EFDCE5}
+  .rf-ico{
+    flex:0 0 32px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:15px;
+    background:linear-gradient(160deg,#FBEDF4,#F0DAE6);border:1px solid #E5CDD9;
+  }
+  .rf-sum-text{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .rf-sum-text b{font-size:14px;font-weight:800;letter-spacing:-0.04em;color:#5C2440;line-height:1.3}
+  .rf-sum-text small{font-size:10.5px;font-weight:600;color:var(--ink-3);line-height:1.4}
+  .rf-arrow{flex:0 0 auto;font-size:11px;color:#B08CA0;transition:transform .2s ease}
+  .rf[open] .rf-arrow{transform:rotate(180deg)}
+  .rf-body{padding:2px 14px 14px;background:#FFFDF9}
+  .rf-field{display:block;margin-top:11px}
+  .rf-label{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:#7B3555;letter-spacing:-0.02em;margin-bottom:5px}
+  .rf-label i{
+    flex:0 0 16px;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;
+    font-style:normal;font-size:9.5px;font-weight:900;color:#FFF6FA;
+    background:linear-gradient(160deg,#8A3F62,#5C2440);
+  }
+  .rf-input{
+    display:block;width:100%;min-width:0;
+    font-family:inherit;font-size:14px;color:var(--ink);line-height:1.45;
+    background:#FFFDF7;border:1px solid #E3D1BC;border-radius:10px;padding:11px 12px;
+    outline:none;transition:border-color .18s ease,box-shadow .18s ease;
+  }
+  .rf-input::placeholder{color:#B9A794;font-size:12.5px}
+  .rf-input:focus{border-color:#C88AA8;box-shadow:0 0 0 3px rgba(138,63,98,.12);background:#FFFCFA}
+  .rf-area{min-height:104px;resize:vertical}
+  .rf-row{display:flex;align-items:flex-end;gap:10px;margin-top:12px}
+  .rf-field--no{margin-top:0;flex:0 0 96px}
+  .rf-no{text-align:center;font-weight:800;letter-spacing:.06em;padding-left:6px;padding-right:6px}
+  .rf-check{
+    flex:1 1 auto;display:flex;align-items:center;gap:8px;
+    background:#FCF5F8;border:1px solid #EFDCE5;border-radius:10px;padding:10px 11px;
+    font-size:12px;font-weight:700;color:#6B4558;line-height:1.4;cursor:pointer;
+  }
+  .rf-check input{
+    flex:0 0 18px;width:18px;height:18px;margin:0;cursor:pointer;
+    accent-color:#8A3F62;
+  }
+  .rf-actions{display:flex;align-items:stretch;gap:8px;margin-top:14px}
+  .rf-copy{
+    flex:1 1 auto;min-height:46px;display:flex;align-items:center;justify-content:center;gap:6px;
+    font-size:13.5px;font-weight:800;letter-spacing:-0.03em;color:#FFF6FA;
+    background:linear-gradient(160deg,#8A3F62,#5C2440);border-radius:12px;padding:0 12px;line-height:1.3;
+    box-shadow:0 8px 16px -12px rgba(92,36,64,.9);
+    transition:transform .14s ease,background .2s ease,box-shadow .2s ease;
+  }
+  .rf-copy:active{transform:scale(.99)}
+  .rf-copy.done{background:linear-gradient(160deg,#2FAF6E,#1E7A50);box-shadow:0 8px 16px -12px rgba(30,122,80,.9)}
+  .rf-reset{
+    flex:0 0 auto;min-height:46px;padding:0 14px;
+    font-size:12px;font-weight:800;color:var(--ink-2);
+    background:#FFFDF6;border:1px solid #E5D3B8;border-radius:12px;
+  }
+  .rf-reset:active{transform:scale(.99)}
+  .rf-hint{font-size:10.5px;color:var(--ink-3);line-height:1.5;margin-top:9px}
+  @media(max-width:460px){
+    .rf-sum{padding:12px 13px;gap:9px}
+    .rf-sum-text b{font-size:13.5px}
+    .rf-sum-text small{font-size:10px}
+    .rf-body{padding:2px 13px 13px}
+    .rf-input{font-size:16px;padding:11px 11px}
+    .rf-input::placeholder{font-size:13px}
+    .rf-row{flex-direction:column;align-items:stretch;gap:10px}
+    .rf-field--no{flex:0 0 auto;width:96px}
+    .rf-check{font-size:12.5px;padding:11px}
+    .rf-reset{padding:0 12px;font-size:11.5px}
+  }
+
   .pl{display:grid;gap:2px;margin-top:12px;border-top:1px dashed #EADCC8;padding-top:12px}
   .pl-step{position:relative;display:flex;gap:10px;align-items:flex-start;padding:8px 0}
   .pl-step::after{content:"";position:absolute;left:13px;top:37px;bottom:-2px;width:1px;background:#EDDFCD}
@@ -987,6 +1069,47 @@
       <p>레퍼런스 링크 하나로 릴스 편집(무음이면 무료 BGM 자동 삽입) → 쿠팡 파트너스 링크 → 링크 페이지 번호 등록 → 인스타·스레드·틱톡 3곳 동시 업로드까지 이어서 처리하는 방입니다.</p>
       <div class="bp-stats" id="rlStats"></div>
     </div>
+
+    <!-- 새 릴스 제작 요청 폼 -->
+    <details class="rf" id="rfBox" open>
+      <summary class="rf-sum">
+        <span class="rf-ico" aria-hidden="true">🎬</span>
+        <span class="rf-sum-text">
+          <b>새 릴스 제작 요청</b>
+          <small>벤치마킹 릴스·타오바오 영상 주소만 넣으면 요청 문구가 완성돼요</small>
+        </span>
+        <span class="rf-arrow" aria-hidden="true">▾</span>
+      </summary>
+      <div class="rf-body">
+        <label class="rf-field" for="rfBench">
+          <span class="rf-label"><i aria-hidden="true">1</i> 벤치마킹 릴스 영상 주소</span>
+          <input class="rf-input" id="rfBench" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://www.instagram.com/reel/...">
+        </label>
+        <label class="rf-field" for="rfTaobao">
+          <span class="rf-label"><i aria-hidden="true">2</i> 타오바오 영상 주소</span>
+          <input class="rf-input" id="rfTaobao" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://cloud.video.taobao.com/...mp4">
+        </label>
+        <label class="rf-field" for="rfCaption">
+          <span class="rf-label"><i aria-hidden="true">3</i> 벤치마킹 릴스 게시물 내용</span>
+          <textarea class="rf-input rf-area" id="rfCaption" rows="5" placeholder="릴스 설명·캡션·해시태그를 통째로 붙여넣어 주세요"></textarea>
+        </label>
+        <div class="rf-row">
+          <label class="rf-field rf-field--no" for="rfNo">
+            <span class="rf-label">상품 번호</span>
+            <input class="rf-input rf-no" id="rfNo" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="003">
+          </label>
+          <label class="rf-check" for="rfPreview">
+            <input type="checkbox" id="rfPreview" checked>
+            <span>업로드 전 편집 영상 먼저 확인하기</span>
+          </label>
+        </div>
+        <div class="rf-actions">
+          <button class="rf-copy" id="rfCopy" type="button">📋 제작 요청 복사</button>
+          <button class="rf-reset" id="rfReset" type="button">초기화</button>
+        </div>
+        <p class="rf-hint">복사한 문구를 피클 채팅에 그대로 붙여넣으면 릴스 편집부터 3채널 업로드까지 이어서 진행해요.</p>
+      </div>
+    </details>
 
     <div class="sec-head">
       <h2>계정 &amp; 링크 페이지</h2>
@@ -1809,6 +1932,108 @@
     }
   }
 
+  /* ---------- 새 릴스 제작 요청 폼 ---------- */
+  function rfVal(id) {
+    var node = $(id);
+    return node && typeof node.value === "string" ? node.value.trim() : "";
+  }
+
+  function rfProductNo() {
+    var raw = rfVal("rfNo").replace(/[^0-9]/g, "");
+    if (raw) {
+      while (raw.length < 3) raw = "0" + raw;
+      return raw;
+    }
+    return (RL && RL.nextProduct && RL.nextProduct.no) ? RL.nextProduct.no : "003";
+  }
+
+  function rfRequestBody() {
+    var no = rfProductNo();
+    var preview = $("rfPreview").checked;
+    return [
+      "🎬 새 릴스 제작 요청 (" + no + "번)",
+      "",
+      "· 상품 번호: " + no + "번",
+      "· 벤치마킹 릴스: " + rfVal("rfBench"),
+      "· 타오바오 원본 영상: " + rfVal("rfTaobao"),
+      "",
+      "[벤치마킹 릴스 게시물 내용]",
+      rfVal("rfCaption"),
+      "",
+      "이대로 " + no + "번 릴스 진행해줘:",
+      "1) 벤치마킹 릴스의 후킹·컷 호흡·자막 톤을 분석해 템플릿으로 정리하고, 타오바오 원본 영상으로 새로 편집 (벤치마킹 계정 영상은 그대로 쓰지 않기).",
+      "2) 9:16 · Pretendard 자막 · 우측 상단 '광고' · @꿀템공략 워터마크 유지, 원본이 무음이면 무료 BGM 자동 삽입.",
+      "3) 쿠팡 파트너스 링크 발급 후 링크 페이지 " + no + "번으로 등록.",
+      preview
+        ? "4) 편집 영상 먼저 보여주고 내 확인을 받은 뒤 인스타·스레드·틱톡 3채널에 동시 업로드 (캡션에 대가성 문구 포함)."
+        : "4) 확인 없이 인스타·스레드·틱톡 3채널에 바로 동시 업로드 (캡션에 대가성 문구 포함)."
+    ].join("\n");
+  }
+
+  function rfValidate() {
+    if (!rfVal("rfBench")) {
+      $("rfBench").focus();
+      toast("벤치마킹 릴스 영상 주소를 넣어 주세요");
+      return false;
+    }
+    if (!rfVal("rfTaobao")) {
+      $("rfTaobao").focus();
+      toast("타오바오 영상 주소를 넣어 주세요");
+      return false;
+    }
+    if (!rfVal("rfCaption")) {
+      $("rfCaption").focus();
+      toast("벤치마킹 릴스 게시물 내용을 붙여넣어 주세요");
+      return false;
+    }
+    return true;
+  }
+
+  function rfReset() {
+    ["rfBench", "rfTaobao", "rfCaption"].forEach(function (id) { $(id).value = ""; });
+    $("rfNo").value = (RL && RL.nextProduct && RL.nextProduct.no) ? RL.nextProduct.no : "";
+    $("rfPreview").checked = true;
+    var btn = $("rfCopy");
+    btn.classList.remove("done");
+    btn.textContent = "📋 제작 요청 복사";
+  }
+
+  function bindReelsForm() {
+    if (!$("rfCopy")) return;
+    if (!$("rfNo").value && RL && RL.nextProduct && RL.nextProduct.no) {
+      $("rfNo").value = RL.nextProduct.no;
+    }
+
+    $("rfCopy").addEventListener("click", function () {
+      if (!rfValidate()) return;
+      var btn = $("rfCopy");
+      copyToClipboard(rfRequestBody()).then(function () {
+        btn.classList.add("done");
+        btn.textContent = "✅ 복사 완료";
+        toast("복사했어요! 피클 채팅에 그대로 붙여넣어 주세요");
+        setTimeout(function () {
+          btn.classList.remove("done");
+          btn.textContent = "📋 제작 요청 복사";
+        }, 1800);
+      }).catch(function () {
+        toast("복사가 안 됐어요. 입력칸을 길게 눌러 직접 복사해 주세요");
+      });
+    });
+
+    $("rfReset").addEventListener("click", function () {
+      rfReset();
+      toast("입력칸을 비웠어요");
+    });
+
+    var box = $("rfBox");
+    try {
+      if (localStorage.getItem("rfOpen") === "0") box.open = false;
+      box.addEventListener("toggle", function () {
+        try { localStorage.setItem("rfOpen", box.open ? "1" : "0"); } catch (e) {}
+      });
+    } catch (e) {}
+  }
+
   /* ---------- tabs ---------- */
   function showTab(name, filter) {
     state.tab = name;
@@ -1858,6 +2083,7 @@
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
     $("updated").textContent = DATA.meta.updatedLabel + " 업데이트";
     $("footUpdated").textContent = DATA.meta.updatedLabel;
+    bindReelsForm();
     renderOffice();
     showTab(["office", "missions", "boxpick", "reels", "schedule", "memo"].indexOf(h) >= 0 ? h : "office");
   }
