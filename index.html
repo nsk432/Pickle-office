@@ -2202,7 +2202,7 @@
     $("bgStats").innerHTML =
       '<span class="bp-stat">기존 글 <b>' + b.postCount + '개</b></span>' +
       '<span class="bp-stat">목표 <b>' + esc(b.goal) + '</b></span>' +
-      '<span class="bp-stat wait">상태 <b>' + esc(b.status) + '</b></span>';
+      '<span class="bp-stat' + (b.statusKind === "ready" ? "" : " wait") + '">상태 <b>' + esc(b.status) + '</b></span>';
 
     /* 블로그 현황 */
     $("bgProfileBadge").textContent = b.platform;
