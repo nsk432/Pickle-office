@@ -703,6 +703,86 @@
     .rf-reset{padding:0 12px;font-size:11.5px}
   }
 
+  /* ---------- 벤치마킹 인스타 계정 ---------- */
+  .bm{
+    background:var(--card);border:1px solid #E6D0DC;border-radius:var(--r-md);
+    margin-bottom:12px;overflow:hidden;
+    box-shadow:0 8px 20px -20px rgba(96,60,26,.9);
+  }
+  .bm-sum{
+    display:flex;align-items:center;gap:10px;
+    padding:13px 14px;cursor:pointer;list-style:none;user-select:none;
+    background:linear-gradient(160deg,#FFFDF8,#FAEFF5);border-bottom:1px solid transparent;
+  }
+  .bm-sum::-webkit-details-marker{display:none}
+  .bm[open] .bm-sum{border-bottom-color:#EFDCE5}
+  .bm-sum-text{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .bm-sum-text b{font-size:14px;font-weight:800;letter-spacing:-0.04em;color:#5C2440;line-height:1.3}
+  .bm-sum-text small{font-size:10.5px;font-weight:600;color:var(--ink-3);line-height:1.4}
+  .bm-count{
+    flex:0 0 auto;font-size:10.5px;font-weight:800;letter-spacing:-0.01em;
+    color:#7B3555;background:#FAEEF4;border:1px solid #EDD5E1;border-radius:999px;padding:3px 8px;
+  }
+  .bm-body{padding:12px 14px 13px;background:#FFFDF9}
+  .bm-body .rf-field{margin-top:0}
+  .bm-body .rf-field + .rf-field{margin-top:10px}
+  .bm-add{
+    width:100%;min-height:44px;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:6px;
+    font-size:13px;font-weight:800;letter-spacing:-0.03em;color:#FFF6FA;
+    background:linear-gradient(160deg,#8A3F62,#5C2440);border:0;border-radius:12px;
+    box-shadow:0 8px 16px -12px rgba(92,36,64,.9);
+    transition:transform .14s ease,background .2s ease,box-shadow .2s ease;
+  }
+  .bm-add:active{transform:scale(.99)}
+  .bm-add.done{background:linear-gradient(160deg,#2FAF6E,#1E7A50);box-shadow:0 8px 16px -12px rgba(30,122,80,.9)}
+  .bm-list{display:grid;gap:8px;margin-top:12px}
+  .bm-empty{
+    font-size:11.5px;color:var(--ink-2);line-height:1.6;text-align:center;
+    background:#FCF6F9;border:1px dashed #EAD6E1;border-radius:12px;padding:14px 12px;
+  }
+  .bm-item{
+    display:flex;align-items:center;gap:10px;
+    background:#FFFDF7;border:1px solid #EDDCE6;border-radius:12px;padding:9px 10px;
+  }
+  .bm-av{
+    flex:0 0 30px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+    font-size:13px;font-weight:900;color:#7B3555;
+    background:linear-gradient(160deg,#FBEDF4,#F0DAE6);border:1px solid #E5CDD9;
+  }
+  .bm-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+  .bm-hd{
+    font-size:12.5px;font-weight:800;letter-spacing:-0.03em;color:#5C2440;line-height:1.35;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .bm-memo{
+    font-size:10.5px;font-weight:600;color:var(--ink-3);line-height:1.4;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .bm-acts{display:flex;align-items:center;gap:5px;flex:0 0 auto}
+  .bm-open{
+    display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 10px;
+    font-size:11.5px;font-weight:800;letter-spacing:-0.02em;color:#7B3555;text-decoration:none;
+    background:#FAEEF4;border:1px solid #E7D0DC;border-radius:9px;white-space:nowrap;
+  }
+  .bm-del{
+    flex:0 0 auto;width:32px;height:32px;display:grid;place-items:center;
+    font-size:13px;font-weight:800;color:#A87D8F;line-height:1;
+    background:#FFFCF6;border:1px solid #EAD8E1;border-radius:9px;
+  }
+  .bm-del:active{transform:scale(.95)}
+  .bm-hint{font-size:10.5px;color:var(--ink-3);line-height:1.5;margin-top:10px}
+  @media(max-width:460px){
+    .bm-sum{padding:12px 13px;gap:9px}
+    .bm-sum-text b{font-size:13.5px}
+    .bm-sum-text small{font-size:10px}
+    .bm-body{padding:11px 13px 13px}
+    .bm-item{flex-wrap:wrap;gap:8px;padding:10px}
+    .bm-main{flex:1 1 60%}
+    .bm-acts{width:100%;justify-content:flex-end}
+    .bm-open{flex:1 1 auto;justify-content:center;min-height:36px;font-size:12px}
+    .bm-del{width:36px;height:36px}
+  }
+
   .pl{display:grid;gap:2px;margin-top:12px;border-top:1px dashed #EADCC8;padding-top:12px}
   .pl-step{position:relative;display:flex;gap:10px;align-items:flex-start;padding:8px 0}
   .pl-step::after{content:"";position:absolute;left:13px;top:37px;bottom:-2px;width:1px;background:#EDDFCD}
@@ -1108,6 +1188,34 @@
           <button class="rf-reset" id="rfReset" type="button">초기화</button>
         </div>
         <p class="rf-hint">복사한 문구를 피클 채팅에 그대로 붙여넣으면 릴스 편집부터 3채널 업로드까지 이어서 진행해요.</p>
+      </div>
+    </details>
+
+    <!-- 벤치마킹 인스타 계정 저장 -->
+    <details class="bm" id="bmBox" open>
+      <summary class="bm-sum">
+        <span class="rf-ico" aria-hidden="true">📌</span>
+        <span class="bm-sum-text">
+          <b>벤치마킹 인스타 계정</b>
+          <small>자주 보는 계정을 저장해 두고 한 번에 열어 보세요</small>
+        </span>
+        <span class="bm-count" id="bmCount">0개</span>
+        <span class="rf-arrow" aria-hidden="true">▾</span>
+      </summary>
+      <div class="bm-body">
+        <form class="bm-form" id="bmForm" novalidate>
+          <label class="rf-field" for="bmUrl">
+            <span class="rf-label">인스타 프로필 주소 · @아이디</span>
+            <input class="rf-input" id="bmUrl" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@hometem_honeytem 또는 instagram.com/hometem_honeytem">
+          </label>
+          <label class="rf-field" for="bmMemo">
+            <span class="rf-label">메모 · 채널명 <span style="font-weight:600;color:var(--ink-3)">(선택)</span></span>
+            <input class="rf-input" id="bmMemo" type="text" maxlength="40" autocomplete="off" placeholder="예: 살림·육아 꿀템 1.6만">
+          </label>
+          <button class="bm-add" id="bmAdd" type="submit">➕ 저장</button>
+        </form>
+        <div class="bm-list" id="bmList" aria-live="polite"></div>
+        <p class="bm-hint">저장한 계정은 이 기기 브라우저에만 보관돼요. 🔗 채널 열기를 누르면 새 탭에서 그 계정의 릴스 피드가 열립니다.</p>
       </div>
     </details>
 
@@ -2034,6 +2142,175 @@
     } catch (e) {}
   }
 
+  /* ---------- 벤치마킹 인스타 계정 ---------- */
+  var BM_KEY = "pickle_office_bench_ig_accounts";
+  var BM_SEED = [{ handle: "hometem_honeytem", memo: "살림·육아 꿀템 1.6만" }];
+  var BM_RESERVED = {
+    reels: 1, reel: 1, p: 1, tv: 1, explore: 1, stories: 1, accounts: 1, direct: 1,
+    about: 1, developer: 1, api: 1, legal: 1, web: 1, session: 1, challenge: 1
+  };
+  var BENCH = null;
+
+  function bmNewId() {
+    return "ig" + new Date().getTime().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+
+  function bmUrl(handle) {
+    return "https://www.instagram.com/" + encodeURIComponent(handle) + "/reels/";
+  }
+
+  /* 프로필 주소·@아이디·아이디를 모두 받아 아이디만 뽑아 낸다 */
+  function bmParse(raw) {
+    var v = String(raw == null ? "" : raw).trim();
+    if (!v) return { err: "empty" };
+    v = v.replace(/\s+/g, "");
+    v = v.replace(/^https?:\/\//i, "").replace(/^www\./i, "");
+    v = v.replace(/^(m\.|mobile\.)/i, "");
+    v = v.replace(/^instagram\.com/i, "");
+    v = v.replace(/^\/+/, "");
+    var seg = v.split(/[/?#]/)[0] || "";
+    try { seg = decodeURIComponent(seg); } catch (e) {}
+    seg = seg.replace(/^@+/, "");
+    if (!seg || BM_RESERVED[seg.toLowerCase()]) return { err: "handle" };
+    if (!/^[A-Za-z0-9._]{1,30}$/.test(seg)) return { err: "handle" };
+    if (/^\.|\.$/.test(seg)) return { err: "handle" };
+    return { handle: seg };
+  }
+
+  function bmClean(list) {
+    var out = [], seen = {};
+    (Array.isArray(list) ? list : []).forEach(function (a) {
+      if (!a) return;
+      var handle = typeof a.handle === "string" ? a.handle.replace(/^@+/, "").trim() : "";
+      if (!/^[A-Za-z0-9._]{1,30}$/.test(handle)) return;
+      var key = handle.toLowerCase();
+      if (seen[key]) return;
+      seen[key] = 1;
+      out.push({
+        id: typeof a.id === "string" && a.id ? a.id : bmNewId(),
+        handle: handle,
+        memo: typeof a.memo === "string" ? a.memo.slice(0, 40) : "",
+        added: typeof a.added === "string" ? a.added : ""
+      });
+    });
+    return out;
+  }
+
+  function bmSave() {
+    try { localStorage.setItem(BM_KEY, JSON.stringify(BENCH)); } catch (e) {}
+  }
+
+  function bmLoad() {
+    var raw = null;
+    try { raw = localStorage.getItem(BM_KEY); } catch (e) { raw = null; }
+    if (raw === null || raw === undefined) {
+      /* 저장된 적이 없을 때만 기본 계정 1개를 시드 */
+      BENCH = bmClean(BM_SEED.map(function (s) {
+        return { id: bmNewId(), handle: s.handle, memo: s.memo, added: new Date().toISOString() };
+      }));
+      bmSave();
+      return;
+    }
+    try {
+      BENCH = bmClean(JSON.parse(raw));
+    } catch (e) {
+      BENCH = [];
+    }
+  }
+
+  function bmRender() {
+    var list = $("bmList");
+    if (!list) return;
+    $("bmCount").textContent = BENCH.length + "개";
+    if (!BENCH.length) {
+      list.innerHTML = '<div class="bm-empty">아직 저장한 계정이 없어요.<br>위 칸에 인스타 아이디를 넣고 ➕ 저장을 눌러 주세요.</div>';
+      return;
+    }
+    list.innerHTML = BENCH.map(function (a) {
+      return '<div class="bm-item" data-id="' + esc(a.id) + '">' +
+        '<span class="bm-av" aria-hidden="true">📷</span>' +
+        '<div class="bm-main">' +
+          '<span class="bm-hd">@' + esc(a.handle) + '</span>' +
+          '<span class="bm-memo">' + esc(a.memo || "메모 없음") + '</span>' +
+        '</div>' +
+        '<div class="bm-acts">' +
+          '<a class="bm-open" href="' + esc(bmUrl(a.handle)) + '" target="_blank" rel="noopener noreferrer" aria-label="@' + esc(a.handle) + ' 릴스 피드 새 탭으로 열기">🔗 채널 열기</a>' +
+          '<button class="bm-del" type="button" data-act="del" aria-label="@' + esc(a.handle) + ' 삭제" title="삭제">✕</button>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  function bmAdd(raw, memo) {
+    var parsed = bmParse(raw);
+    if (parsed.err === "empty") {
+      $("bmUrl").focus();
+      toast("인스타 아이디나 프로필 주소를 넣어 주세요");
+      return false;
+    }
+    if (parsed.err) {
+      $("bmUrl").focus();
+      $("bmUrl").select();
+      toast("인스타 아이디를 찾지 못했어요. @아이디나 프로필 주소로 넣어 주세요");
+      return false;
+    }
+    var key = parsed.handle.toLowerCase();
+    var dup = BENCH.filter(function (a) { return a.handle.toLowerCase() === key; })[0];
+    if (dup) {
+      $("bmUrl").focus();
+      $("bmUrl").select();
+      toast("이미 저장된 계정이에요 (@" + dup.handle + ")");
+      return false;
+    }
+    BENCH.unshift({
+      id: bmNewId(),
+      handle: parsed.handle,
+      memo: String(memo || "").replace(/\s+/g, " ").trim().slice(0, 40),
+      added: new Date().toISOString()
+    });
+    bmSave();
+    bmRender();
+    return true;
+  }
+
+  function bindBench() {
+    if (!$("bmForm")) return;
+    bmLoad();
+    bmRender();
+
+    $("bmForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!bmAdd($("bmUrl").value, $("bmMemo").value)) return;
+      var added = BENCH[0];
+      $("bmUrl").value = "";
+      $("bmMemo").value = "";
+      $("bmUrl").focus();
+      var btn = $("bmAdd");
+      btn.classList.add("done");
+      btn.textContent = "✅ 저장 완료";
+      toast("저장했어요 — @" + added.handle);
+      setTimeout(function () {
+        btn.classList.remove("done");
+        btn.textContent = "➕ 저장";
+      }, 1700);
+    });
+
+    $("bmList").addEventListener("click", function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest("[data-act='del']") : null;
+      if (!btn) return;
+      var row = btn.closest(".bm-item");
+      var id = row ? row.getAttribute("data-id") : "";
+      var idx = -1;
+      for (var i = 0; i < BENCH.length; i++) { if (BENCH[i].id === id) { idx = i; break; } }
+      if (idx < 0) return;
+      var gone = BENCH[idx];
+      BENCH.splice(idx, 1);
+      bmSave();
+      bmRender();
+      toast("삭제했어요 — @" + gone.handle);
+    });
+  }
+
   /* ---------- tabs ---------- */
   function showTab(name, filter) {
     state.tab = name;
@@ -2083,6 +2360,7 @@
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
     $("updated").textContent = DATA.meta.updatedLabel + " 업데이트";
     $("footUpdated").textContent = DATA.meta.updatedLabel;
+    bindBench();
     bindReelsForm();
     renderOffice();
     showTab(["office", "missions", "boxpick", "reels", "schedule", "memo"].indexOf(h) >= 0 ? h : "office");
