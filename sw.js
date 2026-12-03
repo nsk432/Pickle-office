@@ -1,5 +1,5 @@
 /* 승규 님 비서실 — 오프라인에서도 열리는 앱 셸 */
-var CACHE = "pickle-office-v13";
+var CACHE = "pickle-office-v14";
 var SHELL = [
   "./",
   "./index.html",
@@ -8,7 +8,8 @@ var SHELL = [
   "./icons/icon-512.png",
   "./data/missions.json",
   "./data/boxpick.json",
-  "./data/reels.json"
+  "./data/reels.json",
+  "./data/blog.json"
 ];
 
 self.addEventListener("install", function (e) {

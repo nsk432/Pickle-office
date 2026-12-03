@@ -119,7 +119,7 @@
     background:linear-gradient(160deg,#2F6B4B,#1F4C33);
     box-shadow:0 8px 16px -10px rgba(24,66,46,.9), inset 0 1px 0 rgba(255,255,255,.16)
   }
-  .tab--reels[aria-selected="true"]{
+  .tab--sidejob[aria-selected="true"]{
     background:linear-gradient(160deg,#8A3F62,#5C2440);
     box-shadow:0 8px 16px -10px rgba(70,20,44,.9), inset 0 1px 0 rgba(255,255,255,.16)
   }
@@ -279,12 +279,22 @@
   .boxcraft--sm::before{width:9px;background:linear-gradient(180deg,#F6E8CF,#E4D0AE)}
   .boxcraft--sm::after{display:none}
 
-  /* reels room */
-  .room--reels{
+  /* 부업실 (릴스 · 블로그) */
+  .room--sidejob{
     grid-column:1/-1;min-height:116px;border-color:#E2C6D5;
     background:
       radial-gradient(circle at 1px 1px, rgba(170,110,140,.14) 1px, transparent 0) 0 0/11px 11px,
       linear-gradient(165deg,#FFFAF8,#F7EAF1);
+  }
+  .blogcraft{
+    right:94px;bottom:16px;width:30px;height:36px;border-radius:3px;
+    background:linear-gradient(180deg,#FFFDF7,#F3ECE0);
+    border:1px solid #C9B79F;box-shadow:inset 0 1px 0 #fff, 2px 2px 0 -1px #E7DDCE;
+  }
+  .blogcraft::before{
+    content:"";position:absolute;left:5px;right:5px;top:8px;height:2px;border-radius:2px;
+    background:#D3C2AA;
+    box-shadow:0 6px 0 -0 #DCCDB8, 0 12px 0 -0 #E2D4C0, 0 18px 0 -0 #E8DDCB;
   }
   .reelcraft{
     right:20px;bottom:16px;width:34px;height:56px;border-radius:8px;
@@ -605,21 +615,51 @@
   .tip h4{margin:0;font-size:13px;font-weight:800;letter-spacing:-0.03em;line-height:1.4}
   .tip p{font-size:11.5px;color:var(--ink-2);line-height:1.55;margin-top:4px}
 
+  /* ---------- 부업방 서브탭 (릴스 · 블로그) ---------- */
+  .subtabs{
+    display:grid;grid-template-columns:1fr 1fr;gap:4px;
+    padding:5px;margin:0 0 14px;
+    background:rgba(255,252,246,.94);border:1px solid var(--line);border-radius:999px;
+    box-shadow:0 8px 20px -18px rgba(96,60,26,.7);
+  }
+  .subtab{
+    display:flex;align-items:center;justify-content:center;gap:5px;
+    padding:10px 8px;border-radius:999px;min-width:0;white-space:nowrap;
+    font-size:12.5px;font-weight:800;letter-spacing:-0.03em;color:var(--ink-2);
+    transition:color .18s ease,background .18s ease,box-shadow .18s ease;
+  }
+  .subtab .ico{font-size:14px;line-height:1}
+  .subtab:active{transform:translateY(1px)}
+  .subtab--reels[aria-selected="true"]{
+    color:#FFF6FA;background:linear-gradient(160deg,#8A3F62,#5C2440);
+    box-shadow:0 8px 16px -12px rgba(70,20,44,.9), inset 0 1px 0 rgba(255,255,255,.16);
+  }
+  .subtab--blog[aria-selected="true"]{
+    color:#F7FBFF;background:linear-gradient(160deg,#3F6FA3,#2A4E76);
+    box-shadow:0 8px 16px -12px rgba(28,60,96,.9), inset 0 1px 0 rgba(255,255,255,.18);
+  }
+  .subview{display:none}
+  .subview.active{display:block;animation:fade .28s ease both}
+  @media (max-width:430px){
+    .subtab{font-size:12px;padding:9px 6px;letter-spacing:-0.04em}
+    .subtab .ico{font-size:13px}
+  }
+
   /* ---------- 릴스 자동화 전용실 ---------- */
-  #screen-reels .bp-hero{
+  #subview-reels .bp-hero{
     background:
       radial-gradient(120% 120% at 100% 0%, #F8EAF1 0%, rgba(248,234,241,0) 60%),
       linear-gradient(150deg,#FFFDF7,#FBF0F5);
     border-color:#E6D0DC;
   }
-  #screen-reels .bp-hero::after{background:radial-gradient(circle at 35% 35%, rgba(160,90,125,.18), rgba(160,90,125,0) 70%)}
-  #screen-reels .bp-tag{color:#7B3555;border-color:#E2C9D7}
-  #screen-reels .bp-stat{color:#7B3555;background:#FAEEF4;border-color:#EDD5E1}
-  #screen-reels .bp-stat b{color:#5C2440}
-  #screen-reels .bp-stat.plum{color:#5C2440;background:#F3E3EC;border-color:#E2C6D5}
-  #screen-reels .bp-logo,#screen-reels .ch-ico{background:linear-gradient(160deg,#FBEDF4,#F0DAE6);border-color:#E5CDD9}
-  #screen-reels .bp-open{color:#7B3555;background:#FAEEF4;border-color:#E7D0DC}
-  #screen-reels .ch-links a{color:#7B3555;background:#FAEEF4;border-color:#E7D0DC}
+  #subview-reels .bp-hero::after{background:radial-gradient(circle at 35% 35%, rgba(160,90,125,.18), rgba(160,90,125,0) 70%)}
+  #subview-reels .bp-tag{color:#7B3555;border-color:#E2C9D7}
+  #subview-reels .bp-stat{color:#7B3555;background:#FAEEF4;border-color:#EDD5E1}
+  #subview-reels .bp-stat b{color:#5C2440}
+  #subview-reels .bp-stat.plum{color:#5C2440;background:#F3E3EC;border-color:#E2C6D5}
+  #subview-reels .bp-logo,#subview-reels .ch-ico{background:linear-gradient(160deg,#FBEDF4,#F0DAE6);border-color:#E5CDD9}
+  #subview-reels .bp-open{color:#7B3555;background:#FAEEF4;border-color:#E7D0DC}
+  #subview-reels .ch-links a{color:#7B3555;background:#FAEEF4;border-color:#E7D0DC}
 
   /* ---------- 새 릴스 제작 요청 폼 ---------- */
   .rf{
@@ -959,6 +999,91 @@
   #screen-boxpick .m-card.t-latest{background:#FBFDF7;border-color:#CFE1C4}
   #screen-boxpick .m-card.t-latest .m-card-time{color:#1B4A31}
 
+  /* ---------- 블로그 자동 포스팅실 ---------- */
+  #subview-blog .bp-hero{
+    background:
+      radial-gradient(120% 120% at 100% 0%, #E9F1FA 0%, rgba(233,241,250,0) 60%),
+      linear-gradient(150deg,#FFFDF7,#F3F7FC);
+    border-color:#D8E4F0;
+  }
+  #subview-blog .bp-hero::after{background:radial-gradient(circle at 35% 35%, rgba(70,110,160,.16), rgba(70,110,160,0) 70%)}
+  #subview-blog .bp-tag{color:#39679B;border-color:#CFDEED}
+  #subview-blog .bp-stat{color:#39679B;background:#EEF4FB;border-color:#D9E5F3}
+  #subview-blog .bp-stat b{color:#28527F}
+  #subview-blog .bp-stat.wait{color:#B25A22;background:#FCEBDD;border-color:#F0DCC0}
+  #subview-blog .bp-stat.wait b{color:#96431A}
+  #subview-blog .bp-logo{background:linear-gradient(160deg,#EDF3FB,#DCE7F6);border-color:#CFDEED}
+  #subview-blog .bp-open{color:#39679B;background:#EEF4FB;border-color:#D6E3F2}
+  #subview-blog .bp-card{border-color:#E1EAF4}
+  #subview-blog .rl-refresh{border-top-color:#E3E9F1}
+  #subview-blog .rl-refresh-btn{color:#2A4E76;background:#F7FAFD;border-color:#D3E0EE}
+  #subview-blog .rl-refresh-btn.done{color:var(--green-ink);background:#EAF7EF;border-color:#CDEBD9}
+
+  .bg-state{
+    display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+    font-size:10.5px;font-weight:800;letter-spacing:-0.02em;
+    border-radius:999px;padding:3px 8px;background:#FCEBDD;color:#B25A22;
+  }
+  .bg-state.ready{background:#E4F4EA;color:#1E7A50}
+  .bg-state.blue{background:#E7EFF9;color:#39679B}
+  .bg-state b{font-weight:900}
+
+  .kw{display:grid;gap:9px;margin-top:11px;border-top:1px dashed #E3E9F1;padding-top:12px}
+  .kw-row{display:flex;gap:9px;align-items:flex-start}
+  .kw-n{
+    flex:0 0 22px;width:22px;height:22px;border-radius:8px;display:grid;place-items:center;
+    font-size:11px;font-weight:900;color:#39679B;background:#EEF4FB;border:1px solid #D9E5F3;margin-top:1px;
+  }
+  .kw-row.first .kw-n{color:#F7FBFF;background:linear-gradient(160deg,#3F6FA3,#2A4E76);border-color:#2A4E76}
+  .kw-body{flex:1 1 auto;min-width:0}
+  .kw-body h4{margin:0;font-size:12.5px;font-weight:800;letter-spacing:-0.03em;line-height:1.4;color:#2D231E}
+  .kw-body p{font-size:11.5px;color:var(--ink-2);line-height:1.55;margin-top:3px}
+  .kw-source{
+    display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+    font-size:11px;font-weight:700;color:#39679B;background:#F5F9FE;
+    border:1px solid #DCE7F4;border-radius:10px;padding:8px 10px;line-height:1.45;
+  }
+  .kw-source b{font-weight:900;color:#28527F}
+
+  .bs-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px;border-top:1px dashed #E3E9F1;padding-top:11px}
+  .bs-chip{
+    font-size:11px;font-weight:800;letter-spacing:-0.02em;color:#2A4E76;
+    background:#EEF4FB;border:1px solid #D6E3F2;border-radius:999px;padding:5px 10px;line-height:1.35;
+  }
+  #subview-blog .pl-step.done .pl-n{background:#EEF4FB;color:#39679B;box-shadow:inset 0 0 0 1px #D6E3F2}
+  #subview-blog .pl-step.now .pl-n{background:linear-gradient(160deg,#3F6FA3,#2A4E76);color:#F7FBFF;box-shadow:0 6px 12px -8px rgba(28,60,96,.9)}
+  #subview-blog .pl-state.done{background:#EEF4FB;color:#39679B}
+  #subview-blog .pl-state.now{background:#FCEBDD;color:#B25A22}
+
+  .bq-empty{
+    font-size:12px;color:#5B6B7C;line-height:1.65;text-align:center;
+    background:#F7FAFD;border:1px dashed #D3E0EE;border-radius:var(--r-md);padding:18px 14px;
+  }
+  .bq-empty b{display:block;font-size:13px;font-weight:800;color:#28527F;margin-bottom:5px;letter-spacing:-0.03em}
+  .bq-empty .bq-wait{
+    display:inline-flex;align-items:center;gap:5px;margin-top:9px;
+    font-size:10.5px;font-weight:800;color:#B25A22;background:#FDF2E2;
+    border:1px solid #F0DCC0;border-radius:999px;padding:4px 9px;
+  }
+  .bq-list{display:grid;gap:8px}
+  .bq{
+    display:flex;align-items:flex-start;gap:10px;
+    background:var(--card);border:1px solid #E1EAF4;border-radius:13px;padding:12px 13px;
+    box-shadow:0 8px 20px -22px rgba(40,70,110,.8);
+  }
+  .bq-when{
+    flex:0 0 auto;min-width:52px;text-align:center;font-size:10.5px;font-weight:800;color:#28527F;
+    background:#EEF4FB;border:1px solid #D9E5F3;border-radius:9px;padding:5px 6px;line-height:1.25;
+  }
+  .bq-main{flex:1 1 auto;min-width:0}
+  .bq-main h4{margin:0;font-size:13px;font-weight:800;letter-spacing:-0.03em;line-height:1.4}
+  .bq-main p{font-size:11.5px;color:var(--ink-2);line-height:1.5;margin-top:3px}
+  .bq-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .bq-foot a{
+    font-size:11px;font-weight:800;color:#39679B;text-decoration:none;
+    background:#EEF4FB;border:1px solid #D6E3F2;border-radius:999px;padding:4px 9px;
+  }
+
   /* ---------- footer ---------- */
   .foot{
     margin-top:26px;padding-top:16px;border-top:1px solid rgba(229,211,184,.7);
@@ -1004,7 +1129,7 @@
     <button class="tab" role="tab" aria-selected="true" data-tab="office"><span class="ico">🗺️</span>오피스 맵</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="missions"><span class="ico">📋</span>미션 작업실</button>
     <button class="tab tab--boxpick" role="tab" aria-selected="false" data-tab="boxpick"><span class="ico">📦</span>박스픽</button>
-    <button class="tab tab--reels" role="tab" aria-selected="false" data-tab="reels"><span class="ico">🎬</span>릴스</button>
+    <button class="tab tab--sidejob" role="tab" aria-selected="false" data-tab="sidejob"><span class="ico">💼</span>부업</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="schedule"><span class="ico">⏰</span>예약 작업</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="memo"><span class="ico">📝</span>메모</button>
   </nav>
@@ -1022,7 +1147,7 @@
       <span class="chip" id="chipMissions">미션 14건</span>
       <span class="chip" id="chipSchedule">예약 6건</span>
       <span class="chip" id="chipBoxpick">📦 박스픽</span>
-      <span class="chip" id="chipReels">🎬 릴스</span>
+      <span class="chip" id="chipSidejob">💼 부업</span>
     </div>
 
     <div class="map-card">
@@ -1060,11 +1185,12 @@
           <span class="leaf b" aria-hidden="true">🌿</span>
         </button>
 
-        <button class="room room--reels" data-go="reels" aria-label="릴스 자동화 전용실 — 릴스 탭으로 이동">
-          <span class="room-tag">🎬 릴스 자동화 전용실</span>
-          <span class="room-sub on" id="roomReelsSub"><span class="dot pulse"></span>릴스 제작 중</span>
+        <button class="room room--sidejob" data-go="sidejob" aria-label="부업실 — 릴스·블로그 방으로 이동">
+          <span class="room-tag">💼 부업실</span>
+          <span class="room-sub on" id="roomSidejobSub"><span class="dot pulse"></span>릴스 · 블로그</span>
           <span class="furn reelcraft reelcraft--sm" aria-hidden="true"></span>
           <span class="furn reelcraft" aria-hidden="true"></span>
+          <span class="furn blogcraft" aria-hidden="true"></span>
           <span class="leaf a" aria-hidden="true">🌿</span>
         </button>
 
@@ -1141,8 +1267,15 @@
     <div id="bpTips"></div>
   </section>
 
-  <!-- 릴스 자동화 전용실 -->
-  <section class="screen" id="screen-reels" role="tabpanel">
+  <!-- 부업 전용실 (릴스 · 블로그) -->
+  <section class="screen" id="screen-sidejob" role="tabpanel">
+    <div class="subtabs" role="tablist" aria-label="부업 방 선택">
+      <button class="subtab subtab--reels" role="tab" aria-selected="true" data-sub="reels"><span class="ico" aria-hidden="true">🎬</span>릴스</button>
+      <button class="subtab subtab--blog" role="tab" aria-selected="false" data-sub="blog"><span class="ico" aria-hidden="true">✍️</span>블로그</button>
+    </div>
+
+    <!-- 🎬 릴스 방 -->
+    <div class="subview active" id="subview-reels" role="tabpanel">
     <div class="bp-hero">
       <span class="bp-tag">🎬 릴스 자동화 전용실</span>
       <h2>꿀템공략 릴스 · 스레드 · 틱톡 자동화</h2>
@@ -1256,6 +1389,41 @@
       <span class="count" id="rlRuleCount"></span>
     </div>
     <div id="rlRules"></div>
+    </div><!-- /subview-reels -->
+
+    <!-- ✍️ 블로그 방 -->
+    <div class="subview" id="subview-blog" role="tabpanel">
+      <div class="bp-hero">
+        <span class="bp-tag">✍️ 블로그 자동 포스팅실</span>
+        <h2 id="bgHeroTitle">Time is money · 티스토리 매일 2~3회 자동 포스팅</h2>
+        <p id="bgHeroText">블랙키위 인기 급상승 키워드로 주제를 잡고, 기존 글의 구성·이미지 배치를 그대로 살려 티스토리에 자동으로 발행하는 방입니다.</p>
+        <div class="bp-stats" id="bgStats"></div>
+      </div>
+
+      <div class="sec-head">
+        <h2>블로그 현황</h2>
+        <span class="count" id="bgProfileBadge"></span>
+      </div>
+      <div id="bgProfile"></div>
+
+      <div class="sec-head">
+        <h2>키워드 선정 규칙</h2>
+        <span class="count" id="bgKeywordBadge"></span>
+      </div>
+      <div id="bgKeyword"></div>
+
+      <div class="sec-head">
+        <h2>포스팅 콘셉트 &amp; 자동화 현황</h2>
+        <span class="count" id="bgConceptBadge"></span>
+      </div>
+      <div id="bgConcept"></div>
+
+      <div class="sec-head">
+        <h2>발행 예정 · 최근 포스팅</h2>
+        <span class="count" id="bgQueueBadge"></span>
+      </div>
+      <div id="bgQueue"></div>
+    </div><!-- /subview-blog -->
   </section>
 
   <!-- 예약 작업 -->
@@ -1289,8 +1457,11 @@
   var DATA = null;
   var BP = null;
   var RL = null;
+  var BG = null;
   var copyMap = {};
-  var state = { tab: "office", filter: "all" };
+  var state = { tab: "office", filter: "all", sub: null };
+  /* 부업 탭 안의 두 방. 옛 해시(#reels)도 그대로 열린다 */
+  var SIDEJOB_SUB = { sidejob: "reels", reels: "reels", blog: "blog" };
 
   var STATUS = {
     done:      { label: "완료", cls: "done", order: 1 },
@@ -1336,14 +1507,12 @@
       var bpSub = $("roomBoxpickSub");
       if (bpSub) bpSub.innerHTML = '<span class="dot pulse"></span>지원금 ' + bpOpen + "건 신청 가능";
     }
-    if (RL) {
-      $("chipReels").textContent = "🎬 릴스 " + RL.products.length + "편";
-      var rlSub = $("roomReelsSub");
-      if (rlSub) {
-        var rlUp = RL.products.filter(function (pr) { return pr.posts && pr.posts.length; }).length;
-        rlSub.innerHTML = '<span class="dot pulse"></span>' +
-          (rlUp ? rlUp + "편 업로드 완료" : "상품 " + RL.products.length + "개 등록");
-      }
+    if (RL || BG) {
+      var rlN = RL && RL.products ? RL.products.length : 0;
+      var bgN = BG && BG.blog ? BG.blog.postCount : 0;
+      $("chipSidejob").textContent = "💼 부업 — 릴스 " + rlN + "편 · 블로그 " + bgN + "글";
+      var sbSub = $("roomSidejobSub");
+      if (sbSub) sbSub.innerHTML = '<span class="dot pulse"></span>릴스 ' + rlN + "편 · 블로그 " + bgN + "글";
     }
     $("heroTitle").textContent = "오늘 미션 " + done + "건을 마쳤어요";
     $("heroText").innerHTML =
@@ -2013,7 +2182,150 @@
       '<span class="bp-stat">파이프라인 <b>' + p.steps.length + '단계</b></span>' +
       '<span class="bp-stat plum">다음 번호 <b>' + esc(RL.nextProduct.no) + '번</b></span>';
 
-    bindCopies("screen-reels");
+    bindCopies("subview-reels");
+  }
+
+  /* ---------- render: 블로그 방 ---------- */
+  function renderBlog() {
+    if (!BG) {
+      $("bgProfile").innerHTML = '<div class="empty">블로그 데이터를 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.</div>';
+      $("bgKeyword").innerHTML = "";
+      $("bgConcept").innerHTML = "";
+      $("bgQueue").innerHTML = "";
+      return;
+    }
+    copyMap = {};
+    var b = BG.blog;
+
+    /* 상단 요약 */
+    $("bgHeroTitle").textContent = b.name + " · " + b.goal;
+    $("bgStats").innerHTML =
+      '<span class="bp-stat">기존 글 <b>' + b.postCount + '개</b></span>' +
+      '<span class="bp-stat">목표 <b>' + esc(b.goal) + '</b></span>' +
+      '<span class="bp-stat wait">상태 <b>' + esc(b.status) + '</b></span>';
+
+    /* 블로그 현황 */
+    $("bgProfileBadge").textContent = b.platform;
+    copyMap.blogUrl = b.url;
+    $("bgProfile").innerHTML =
+      '<article class="bp-card">' +
+        '<div class="bp-head">' +
+          '<div class="bp-logo" aria-hidden="true">' + esc(b.logo) + '</div>' +
+          '<div class="bp-head-main">' +
+            '<h3>' + esc(b.name) + '</h3>' +
+            '<p class="meta">' + esc(b.platform) + ' · ' + esc(b.handle) + '</p>' +
+            '<p class="meta">' + esc(b.tagline) + '</p>' +
+            '<p class="meta" style="margin-top:6px"><span class="bg-state ' + esc(b.statusKind || "") + '">' + esc(b.status) + '</span></p>' +
+          '</div>' +
+        '</div>' +
+        '<a class="bp-open" href="' + esc(b.url) + '" target="_blank" rel="noopener noreferrer">' + esc(b.openLabel) + '</a>' +
+        '<div class="kv">' + b.facts.map(function (f) {
+          return '<div class="kv-row"><b>' + esc(f.k) + '</b><span>' + esc(f.v) + '</span></div>';
+        }).join("") + '</div>' +
+        '<div class="linkbox">' +
+          '<span class="url">' + esc(b.url.replace(/^https?:\/\//, "")) + '</span>' +
+          '<button class="copy-mini" type="button" data-copy="blogUrl">🔗 주소 복사</button>' +
+        '</div>' +
+        '<p class="bp-hint" style="margin:7px 0 0">' + esc(b.note) + '</p>' +
+      '</article>';
+
+    /* 키워드 선정 규칙 */
+    var k = BG.keyword;
+    $("bgKeywordBadge").textContent = k.status;
+    copyMap.blogKeyword = k.copy;
+    $("bgKeyword").innerHTML =
+      '<article class="bp-card">' +
+        '<div class="bp-head">' +
+          '<div class="bp-logo" aria-hidden="true">🔎</div>' +
+          '<div class="bp-head-main">' +
+            '<h3>' + esc(k.title) + '</h3>' +
+            '<p class="meta">' + esc(k.source) + '</p>' +
+          '</div>' +
+          '<span class="bg-state ' + esc(k.statusKind || "") + '">' + esc(k.status) + '</span>' +
+        '</div>' +
+        '<div class="kw-source" style="margin-top:11px"><span aria-hidden="true">🔗</span>' +
+          '<b>' + esc(k.site) + '</b><span>' + esc(k.siteNote) + '</span></div>' +
+        '<div class="kw">' + k.rules.map(function (r, i) {
+          return '<div class="kw-row' + (i === 0 ? " first" : "") + '">' +
+            '<span class="kw-n" aria-hidden="true">' + esc(r.n) + '</span>' +
+            '<div class="kw-body"><h4>' + esc(r.title) + '</h4><p>' + esc(r.detail) + '</p></div>' +
+          '</div>';
+        }).join("") + '</div>' +
+        '<p class="bp-hint" style="margin:10px 0 0">' + esc(k.note) + '</p>' +
+        bpCopy("blogKeyword", "키워드 뽑아 주제 정하기 요청 복사") +
+      '</article>';
+
+    /* 포스팅 콘셉트 */
+    var c = BG.concept;
+    $("bgConceptBadge").textContent = c.badge;
+    copyMap.blogRefresh = c.refreshCopy;
+    $("bgConcept").innerHTML =
+      '<article class="bp-card">' +
+        '<div class="bp-head">' +
+          '<div class="bp-logo" aria-hidden="true">📐</div>' +
+          '<div class="bp-head-main">' +
+            '<h3>' + esc(c.title) + '</h3>' +
+            '<p class="meta">' + esc(c.note) + '</p>' +
+          '</div>' +
+        '</div>' +
+        '<div class="bs-list">' + c.structure.map(function (st) {
+          return '<span class="bs-chip">' + esc(st) + '</span>';
+        }).join("") + '</div>' +
+        '<div class="kv">' + c.facts.map(function (f) {
+          return '<div class="kv-row"><b>' + esc(f.k) + '</b><span>' + esc(f.v) + '</span></div>';
+        }).join("") + '</div>' +
+      '</article>' +
+      '<article class="bp-card">' +
+        '<div class="bp-head">' +
+          '<div class="bp-logo" aria-hidden="true">🤖</div>' +
+          '<div class="bp-head-main"><h3>' + esc(c.autoTitle) + '</h3>' +
+            '<p class="meta">' + esc(c.autoNote) + '</p></div>' +
+        '</div>' +
+        '<div class="pl">' + c.steps.map(function (st) {
+          return '<div class="pl-step ' + esc(st.state) + '">' +
+            '<span class="pl-n" aria-hidden="true">' + esc(st.n) + '</span>' +
+            '<div class="pl-main"><h4>' + esc(st.title) + '</h4>' +
+              '<p>' + esc(st.detail) + '</p>' +
+              '<span class="pl-state ' + esc(st.state) + '">' + esc(PL_STATE[st.state] || "") + '</span>' +
+            '</div>' +
+          '</div>';
+        }).join("") + '</div>' +
+        '<div class="rl-refresh">' +
+          '<button class="rl-refresh-btn" type="button" data-copy="blogRefresh">📋 최신 블로그 현황 요청 복사</button>' +
+          '<span class="rl-refresh-hint">' + esc(c.refreshHint) + '</span>' +
+        '</div>' +
+      '</article>';
+
+    /* 발행 예정 · 최근 포스팅 */
+    var q = BG.queue;
+    var items = q.items || [];
+    $("bgQueueBadge").textContent = items.length ? items.length + "건" : q.badge;
+    copyMap.blogStart = q.startCopy;
+    if (!items.length) {
+      $("bgQueue").innerHTML =
+        '<div class="bq-empty">' +
+          '<b>' + esc(q.emptyTitle) + '</b>' + esc(q.emptyText) +
+          '<div><span class="bq-wait"><span class="dot pulse"></span>' + esc(q.waitLabel) + '</span></div>' +
+        '</div>' +
+        bpCopy("blogStart", "첫 자동 포스팅 시작 문구 복사");
+    } else {
+      $("bgQueue").innerHTML = '<div class="bq-list">' + items.map(function (it) {
+        return '<article class="bq">' +
+          '<span class="bq-when">' + esc(it.when) + '</span>' +
+          '<div class="bq-main">' +
+            '<h4>' + esc(it.title) + '</h4>' +
+            '<p>' + esc(it.detail) + '</p>' +
+            '<div class="bq-foot">' +
+              '<span class="bg-state ' + esc(it.stateKind || "blue") + '">' + esc(it.state) + '</span>' +
+              (it.keyword ? '<span style="font-size:10.5px;font-weight:700;color:var(--ink-3)">#' + esc(it.keyword) + '</span>' : '') +
+              (it.url ? '<a href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">글 열기</a>' : '') +
+            '</div>' +
+          '</div>' +
+        '</article>';
+      }).join("") + '</div>';
+    }
+
+    bindCopies("subview-blog");
   }
 
   function bindCopies(screenId) {
@@ -2324,26 +2636,47 @@
 
   /* ---------- tabs ---------- */
   function showTab(name, filter) {
-    state.tab = name;
+    var sub = SIDEJOB_SUB[name] || null;
+    var base = sub ? "sidejob" : name;
+    /* 부업 탭을 다시 눌러도 보던 방(릴스/블로그)을 그대로 둔다 */
+    if (name === "sidejob" && state.tab === "sidejob" && state.sub) sub = state.sub;
+    state.tab = base;
+    state.sub = sub;
     if (filter) state.filter = filter;
     var tabs = document.querySelectorAll(".tab");
     for (var i = 0; i < tabs.length; i++) {
-      tabs[i].setAttribute("aria-selected", tabs[i].getAttribute("data-tab") === name ? "true" : "false");
+      tabs[i].setAttribute("aria-selected", tabs[i].getAttribute("data-tab") === base ? "true" : "false");
     }
     var screens = document.querySelectorAll(".screen");
     for (var j = 0; j < screens.length; j++) {
-      screens[j].classList.toggle("active", screens[j].id === "screen-" + name);
+      screens[j].classList.toggle("active", screens[j].id === "screen-" + base);
     }
-    if (name === "missions") { renderFilters(); renderMissions(); }
-    if (name === "boxpick") renderBoxpick();
-    if (name === "reels") renderReels();
-    if (name === "schedule") renderSchedule();
-    if (name === "memo") renderMemo();
-    if (name === "office") renderOffice();
+    if (base === "sidejob") showSidejob(sub || "reels");
+    if (base === "missions") { renderFilters(); renderMissions(); }
+    if (base === "boxpick") renderBoxpick();
+    if (base === "schedule") renderSchedule();
+    if (base === "memo") renderMemo();
+    if (base === "office") renderOffice();
     var y = window.scrollY || 0;
     var top = document.querySelector(".tabbar").getBoundingClientRect().top + y;
     if (y > top + 4) window.scrollTo({ top: Math.max(top - 8, 0), behavior: "smooth" });
-    try { history.replaceState(null, "", "#" + name); } catch (e) {}
+    try {
+      history.replaceState(null, "", "#" + (base === "sidejob" ? (sub || "reels") : base));
+    } catch (e) {}
+  }
+
+  function showSidejob(sub) {
+    var subs = document.querySelectorAll(".subview");
+    for (var i = 0; i < subs.length; i++) {
+      subs[i].classList.toggle("active", subs[i].id === "subview-" + sub);
+    }
+    var btns = document.querySelectorAll(".subtab");
+    for (var j = 0; j < btns.length; j++) {
+      btns[j].setAttribute("aria-selected", btns[j].getAttribute("data-sub") === sub ? "true" : "false");
+    }
+    state.sub = sub;
+    if (sub === "blog") renderBlog();
+    else renderReels();
   }
 
   var toastTimer = null;
@@ -2360,6 +2693,9 @@
     document.querySelectorAll(".tab").forEach(function (t) {
       t.addEventListener("click", function () { showTab(t.getAttribute("data-tab")); });
     });
+    document.querySelectorAll(".subtab").forEach(function (t) {
+      t.addEventListener("click", function () { showTab(t.getAttribute("data-sub")); });
+    });
     document.querySelectorAll(".room").forEach(function (r) {
       r.addEventListener("click", function () {
         var go = r.getAttribute("data-go");
@@ -2374,7 +2710,7 @@
     bindBench();
     bindReelsForm();
     renderOffice();
-    showTab(["office", "missions", "boxpick", "reels", "schedule", "memo"].indexOf(h) >= 0 ? h : "office");
+    showTab(["office", "missions", "boxpick", "sidejob", "reels", "blog", "schedule", "memo"].indexOf(h) >= 0 ? h : "office");
   }
 
   if ("serviceWorker" in navigator) {
@@ -2398,7 +2734,13 @@
         .then(function (r) { return r.ok ? r.json() : null; })
         .catch(function () { return null; });
     })
-    .then(function (rl) { RL = rl; boot(); })
+    .then(function (rl) {
+      RL = rl;
+      return fetch("data/blog.json", { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; });
+    })
+    .then(function (bg) { BG = bg; boot(); })
     .catch(function (err) {
       document.getElementById("heroTitle").textContent = "미션 데이터를 불러오지 못했어요";
       document.getElementById("heroText").textContent = "잠시 뒤 새로고침해 주세요. (" + err.message + ")";
