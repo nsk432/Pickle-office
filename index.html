@@ -2164,11 +2164,22 @@
     var v = String(raw == null ? "" : raw).trim();
     if (!v) return { err: "empty" };
     v = v.replace(/\s+/g, "");
-    v = v.replace(/^https?:\/\//i, "").replace(/^www\./i, "");
-    v = v.replace(/^(m\.|mobile\.)/i, "");
-    v = v.replace(/^instagram\.com/i, "");
-    v = v.replace(/^\/+/, "");
-    var seg = v.split(/[/?#]/)[0] || "";
+
+    /* 주소로 들어온 경우에만 도메인을 벗기고, 아이디만 들어오면 그대로 쓴다 */
+    var seg;
+    var looksUrl = /^(https?:\/\/|www\.)/i.test(v) || /instagram\.com/i.test(v);
+    if (looksUrl) {
+      var path = v
+        .replace(/^https?:\/\//i, "")
+        .replace(/^www\./i, "")
+        .replace(/^(m\.|mobile\.)/i, "")
+        .replace(/^instagram\.com/i, "")
+        .replace(/^\/+/, "");
+      seg = path.split(/[/?#]/)[0] || "";
+    } else {
+      seg = v.split(/[/?#]/)[0] || "";
+    }
+
     try { seg = decodeURIComponent(seg); } catch (e) {}
     seg = seg.replace(/^@+/, "");
     if (!seg || BM_RESERVED[seg.toLowerCase()]) return { err: "handle" };
