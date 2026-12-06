@@ -40,7 +40,7 @@ body.dark {
 }
 body.board-mode { --fs: 19px; }
 body.board-mode .member-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-body.board-mode .view { max-width: 1280px; }
+body.board-mode .view { max-width: 1280px; padding-bottom: calc(120px + var(--safe-b)); }
 body.board-mode .member-card { padding: 20px; }
 body.board-mode .mc-emoji { font-size: 2.4rem; }
 body.board-mode .mc-name { font-size: 1.25rem; }
