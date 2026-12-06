@@ -97,25 +97,25 @@ function renderMembers() {
     const color = m.color || store.colorOf(m.id);
     const on = store.presence?.[m.id]?.online;
     const card = el("div", { class: "member-card", style: { "--mc": color } });
-    card.append(el("div", { class: "mc-head" }, [
+    const left = el("div", { class: "mc-left" });
+    left.append(el("div", { class: "mc-head" }, [
       el("span", { class: "mc-emoji", text: m.emoji || "🙂" }),
       el("span", { class: "mc-name", text: m.name + (m.id === store.meId ? " (나)" : "") }),
       el("span", { class: "mc-online" + (on ? " on" : ""), title: on ? "앱 사용 중" : "오프라인" }),
       el("button", { class: "mc-edit", text: "상태 바꾸기", title: `${m.name} 상태 바꾸기`, onclick: () => openBoardEdit(m.id) }),
     ]));
     const stLabel = st.state ? store.statusLabel(st, false) : "상태를 알려 주세요";
-    // 보드 모드에서는 이 상태가 카드 오른쪽 큰 글씨로, 위치 뱃지는 왼쪽 아래로 배치됩니다(CSS grid)
-    const stateLine = el("div", { class: "mc-state" }, [
-      el("span", { class: "mc-state-tx" + (st.state ? "" : " is-none"), text: stLabel }),
-    ]);
+    const stateLine = el("div", { class: "mc-state" }, [el("span", { text: stLabel })]);
     if (st.place) stateLine.append(el("span", { class: "mc-place", text: "📍 " + st.place }));
-    card.append(stateLine);
+    left.append(stateLine);
+    card.append(left);
     const locBtn = el("button", {
       class: "mc-loc" + (st.place ? " on" : ""),
       text: st.place ? "📍 위치 바꾸기" : "📍 어디에요?",
       onclick: () => openLocation(m.id),
     });
-    card.append(locBtn);
+    left.append(locBtn);
+    if (st.place) left.append(el("div", { class: "mc-place-b", text: "📍 " + st.place }));
     const etaEl = el("div", { class: "mc-eta" });
     if (st.eta) {
       etaEl.innerHTML = `🕒 귀가 예정 <b>${esc(st.eta)}</b>`
@@ -123,13 +123,19 @@ function renderMembers() {
     } else {
       etaEl.textContent = "🕒 귀가 예정 시간 없음";
     }
-    card.append(etaEl);
+    left.append(etaEl);
     if (st.note) {
-      card.append(el("div", { class: "mc-note" }, [
+      left.append(el("div", { class: "mc-note" }, [
         el("span", { class: "mc-note-ic", text: "📝 " }),
         el("span", { text: st.note }),
       ]));
     }
+    // 보드 모드 전용 — 카드 오른쪽 현재 상태 큰 뱃지
+    const opt = STATUS_OPTIONS.find((o) => o.key === st.state);
+    card.append(el("div", { class: "mc-big" + (opt ? "" : " is-none") }, [
+      el("span", { class: "mc-big-ic", text: opt ? opt.icon : "🙂" }),
+      el("span", { class: "mc-big-tx", text: opt ? opt.label : "상태 없음" }),
+    ]));
 
     const chips = el("div", { class: "mc-chips" });
     for (const o of STATUS_OPTIONS) {
