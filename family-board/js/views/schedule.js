@@ -116,7 +116,7 @@ function routineForm() {
   const members = store.memberList();
   if (!members.length) return toast("구성원을 먼저 추가해 주세요", { icon: "👪" });
   const memberSel = el("select", { class: "input" }, members.map((m) => el("option", { value: m.id, text: `${m.emoji || ""} ${m.name}` })));
-  memberSel.value = store.meId || members[0].id;
+  memberSel.value = store.defaultMemberId() || members[0].id;
   const title = el("input", { class: "input", placeholder: "예) 숙제하기, 양치질, 가방 챙기기" });
   const emoji = el("input", { class: "input", placeholder: "🌱", value: "🌱", maxlength: "2" });
   const body = el("div");
@@ -181,7 +181,7 @@ function eventForm(ev = null) {
   const members = store.memberList();
   if (!members.length) return toast("구성원을 먼저 추가해 주세요", { icon: "👪" });
   const memberSel = el("select", { class: "input" }, members.map((m) => el("option", { value: m.id, text: `${m.emoji || ""} ${m.name}` })));
-  memberSel.value = ev?.memberId || store.meId || members[0].id;
+  memberSel.value = ev?.memberId || store.defaultMemberId() || members[0].id;
   const title = el("input", { class: "input", placeholder: "예) 수학 학원, 태권도, 피아노", value: ev?.title || "" });
   const start = el("input", { class: "input", type: "time", value: ev?.start || "16:00" });
   const end = el("input", { class: "input", type: "time", value: ev?.end || "18:00" });

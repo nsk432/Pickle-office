@@ -3,6 +3,14 @@ import { DAY_KO, todayStr, tripStart } from "./util.js";
 
 export const COLORS = ["#ff7a59", "#1f9d92", "#6b7cff", "#f2a13a", "#e86aa6", "#59b95a", "#8a76e8", "#e2683c"];
 
+/* 거실 공용 보드 — 구성원이 아닌 '기기 사용자'입니다.
+   현황판 4명 카드는 그대로 두고, 접속 표시(presence)도 건드리지 않습니다. */
+export const BOARD_ID = "__board__";
+export const BOARD_NAME = "거실 보드";
+export const BOARD_EMOJI = "📺";
+export const BOARD_LABEL = "거실 공용 보드";
+export const BOARD_DESC = "현황판 4명 카드만 띄우고, 누구의 접속 표시도 건드리지 않아요. 가족톡은 '거실 보드'로 나갑니다.";
+
 export const DEFAULT_MEMBERS = [
   { name: "아빠", emoji: "👨", role: "parent" },
   { name: "엄마", emoji: "👩", role: "parent" },
@@ -56,13 +64,20 @@ export const store = {
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || String(a.name).localeCompare(String(b.name), "ko"));
   },
   member(id) { return id ? this.members?.[id] || null : null; },
-  nameOf(id) { return this.members?.[id]?.name || "가족"; },
-  emojiOf(id) { return this.members?.[id]?.emoji || "🙂"; },
+  nameOf(id) { if (id === BOARD_ID) return BOARD_NAME; return this.members?.[id]?.name || "가족"; },
+  emojiOf(id) { if (id === BOARD_ID) return BOARD_EMOJI; return this.members?.[id]?.emoji || "🙂"; },
   colorOf(id) {
+    if (id === BOARD_ID) return "#5b6b8c";
     const m = this.members?.[id];
     return m?.color || COLORS[Math.max(0, this.memberList().findIndex((x) => x.id === id)) % COLORS.length];
   },
   roleOf(id) { return this.members?.[id]?.role || "child"; },
+  isBoard() { return this.meId === BOARD_ID; },
+  isMemberId(id) { return !!id && !!this.members?.[id]; },
+  /* 이 기기 사용자로 쓸 수 있는 값인가 (구성원 또는 거실 공용 보드) */
+  isDeviceUser(id) { return id === BOARD_ID || !!this.members?.[id]; },
+  /* 일정·루틴처럼 '누구 것인지'가 꼭 필요한 곳의 기본 선택 */
+  defaultMemberId() { const list = this.memberList(); return this.isMemberId(this.meId) ? this.meId : (list[0]?.id || null); },
   parents() { return this.memberList().filter((m) => m.role === "parent"); },
   children() { return this.memberList().filter((m) => m.role === "child"); },
   statusOf(id) { return this.status?.[id] || null; },

@@ -1,7 +1,7 @@
 // 설정 — 가족 이름, 구성원, 마스터 PIN, 알림, 초대, 앱 설치
 import { $, el, esc, toast, openModal, confirmDialog, copyText, sha256, beep } from "../util.js";
 import { mergePath, writePath, removePath, readPath } from "../db.js";
-import { store, COLORS } from "../store.js";
+import { store, COLORS, BOARD_LABEL } from "../store.js";
 
 let root = null;
 
@@ -73,8 +73,8 @@ function renderSettings() {
         <div class="card-h"><h3>📱 이 기기</h3></div>
         <div class="set-line">
           <div>
-            <div class="sl-t">${store.meId ? store.emojiOf(store.meId) + " " + esc(store.nameOf(store.meId)) + "(으)로 사용 중" : "사용자 미지정"}</div>
-            <div class="sl-d">기기를 가족 구성원과 연결합니다</div>
+            <div class="sl-t">${deviceTitle()}</div>
+            <div class="sl-d">${store.isBoard() ? "현황판만 띄우고, 누구의 접속 표시도 켜지 않아요" : "기기를 가족 구성원과 연결합니다"}</div>
           </div>
           <span class="spacer"></span>
           <button class="btn sm soft" id="set-me">변경</button>
@@ -174,6 +174,12 @@ function renderSettings() {
   $("#set-board", root).addEventListener("click", () => window.dispatchEvent(new CustomEvent("wb:toggleboard")));
   $("#set-export", root).addEventListener("click", exportData);
   $("#set-leave", root).addEventListener("click", leaveDevice);
+}
+
+function deviceTitle() {
+  if (store.isBoard()) return `📺 ${esc(BOARD_LABEL)}(으)로 사용 중`;
+  if (store.meId) return store.emojiOf(store.meId) + " " + esc(store.nameOf(store.meId)) + "(으)로 사용 중";
+  return "사용자 미지정";
 }
 
 function renderMembers() {

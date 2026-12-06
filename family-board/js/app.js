@@ -4,7 +4,7 @@ import {
   copyText, beep, initAudio, DAY_KO,
 } from "./util.js";
 import { initDb, listen, writePath, mergePath, readPath, setPresence } from "./db.js";
-import { store, resetStore, DEFAULT_MEMBERS, COLORS } from "./store.js";
+import { store, resetStore, DEFAULT_MEMBERS, COLORS, BOARD_ID, BOARD_EMOJI, BOARD_LABEL, BOARD_DESC } from "./store.js";
 import * as Home from "./views/home.js";
 import * as Schedule from "./views/schedule.js";
 import * as Chat from "./views/chat.js";
@@ -17,6 +17,7 @@ const KEY_CODE = "wb.code";
 const KEY_MEMBER = (code) => `wb.member.${code}`;
 const KEY_THEME = "wb.theme";
 const KEY_BOARD = "wb.board";
+const KEY_BOARD_AUTO = "wb.boardAuto"; // 거실 보드 선택 때문에 자동으로 켠 큰 글씨 모드인지
 const KEY_INSTALL_HIDE = "wb.installHide";
 
 let activeTab = "home";
@@ -197,7 +198,7 @@ async function enterBoard(code, { picker = true } = {}) {
 
   const savedMember = localStorage.getItem(KEY_MEMBER(code));
   const members = store.members || {};
-  if (savedMember && members[savedMember]) {
+  if (savedMember && store.isDeviceUser(savedMember)) {
     setMe(savedMember);
   } else if (picker && Object.keys(members).length) {
     mePrompted = true;
@@ -206,11 +207,12 @@ async function enterBoard(code, { picker = true } = {}) {
 
   const hashTab = (location.hash || "").replace("#", "");
   // 접속 표시: 새로고침 직후 이전 연결의 종료 신호에 덮이지 않도록 주기적으로 갱신
+  // (거실 공용 보드는 누구의 접속 표시도 켜지 않습니다)
   clearInterval(window.__presenceTimer);
   window.__presenceTimer = setInterval(() => {
-    if (store.code && store.meId) setPresence(store.code, store.meId).catch(() => {});
+    if (store.code && store.meId && store.meId !== BOARD_ID) setPresence(store.code, store.meId).catch(() => {});
   }, 60000);
-  setTimeout(() => { if (store.code && store.meId) setPresence(store.code, store.meId).catch(() => {}); }, 4000);
+  setTimeout(() => { if (store.code && store.meId && store.meId !== BOARD_ID) setPresence(store.code, store.meId).catch(() => {}); }, 4000);
 
   showTab(VIEWS[hashTab] ? hashTab : "home");
   applyTheme();
@@ -249,7 +251,7 @@ function attachListeners(code) {
   on("members", (v) => {
     store.members = v || {};
     const saved = localStorage.getItem(KEY_MEMBER(code));
-    if (!store.meId && saved && store.members[saved]) setMe(saved);
+    if (!store.meId && saved && store.isDeviceUser(saved)) setMe(saved);
     emit();
   });
   on("status", (v) => { store.status = v || {}; emit(); });
@@ -281,10 +283,40 @@ function emit() {
 }
 
 function setMe(id) {
+  const prev = store.meId;
   store.meId = id;
   localStorage.setItem(KEY_MEMBER(store.code), id);
-  if (store.code) setPresence(store.code, id).catch(() => {});
+  applyBoardMode(id);
+  if (store.code) {
+    if (id === BOARD_ID) {
+      // 이 기기가 앞서 켜 두었던 구성원 표시만 꺼 줍니다 (다른 기기의 표시는 그대로)
+      if (prev && prev !== BOARD_ID) clearPresence(store.code, prev);
+    } else {
+      setPresence(store.code, id).catch(() => {});
+    }
+  }
   emit();
+}
+
+function clearPresence(code, memberId) {
+  writePath(code, `presence/${memberId}`, { online: false, at: Date.now() }).catch(() => {});
+}
+
+/* 거실 공용 보드를 고르면 큰 글씨 모드를 함께 켜고, 구성원으로 돌아오면 되돌립니다 */
+function applyBoardMode(id) {
+  if (id === BOARD_ID) {
+    if (!document.body.classList.contains("board-mode")) {
+      document.body.classList.add("board-mode");
+      localStorage.setItem(KEY_BOARD, "1");
+      localStorage.setItem(KEY_BOARD_AUTO, "1");
+    }
+    return;
+  }
+  if (localStorage.getItem(KEY_BOARD_AUTO) === "1") {
+    document.body.classList.remove("board-mode");
+    localStorage.setItem(KEY_BOARD, "0");
+    localStorage.removeItem(KEY_BOARD_AUTO);
+  }
 }
 
 /* ───────── 구성원 선택 ───────── */
@@ -300,6 +332,25 @@ function openMemberPicker() {
     }, [el("span", { style: { fontSize: "1.6rem" }, text: m.emoji || "🙂" }), el("span", { text: m.name })]));
   }
   body.append(grid);
+
+  /* 거실 태블릿용 — 구성원이 아닌 기기 사용자 */
+  body.append(el("div", { class: "me-sep", text: "거실 태블릿으로 둘 때" }));
+  body.append(el("button", {
+    type: "button",
+    class: "board-pick" + (store.isBoard() ? " on" : ""),
+    onclick: () => {
+      setMe(BOARD_ID);
+      m2.close();
+      toast("📺 거실 공용 보드로 바꿨어요", { icon: "📺", sub: "현황판만 크게 보여 드려요" });
+    },
+  }, [
+    el("span", { class: "bp-ic", text: BOARD_EMOJI }),
+    el("span", { class: "bp-tx" }, [
+      el("span", { class: "bp-t", text: BOARD_LABEL }),
+      el("span", { class: "bp-d", text: BOARD_DESC }),
+    ]),
+  ]));
+
   const foot = el("div", { class: "modal-foot" }, [
     el("button", { class: "btn ghost", text: "+ 새 구성원 추가", onclick: () => { m2.close(); addNewMemberInline(); } }),
   ]);
@@ -351,6 +402,7 @@ function bindShell() {
   $("#btn-board").addEventListener("click", () => {
     const on = document.body.classList.toggle("board-mode");
     localStorage.setItem(KEY_BOARD, on ? "1" : "0");
+    localStorage.removeItem(KEY_BOARD_AUTO); // 직접 켜고 끄면 자동 설정은 해제
     toast(on ? "거실 보드 모드 (큰 글씨)" : "보드 모드 해제", { icon: "📺" });
   });
   window.addEventListener("wb:pickme", openMemberPicker);

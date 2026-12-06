@@ -1,7 +1,7 @@
 // 가족톡 — 앱 안에서 바로 주고받는 실시간 메시지
 import { $, el, esc, toast, hhmm, todayStr, dateLabel } from "../util.js";
 import { pushPath, writePath } from "../db.js";
-import { store, QUICK_MESSAGES } from "../store.js";
+import { store, QUICK_MESSAGES, BOARD_ID } from "../store.js";
 
 let root = null;
 let inputEl = null;
@@ -15,7 +15,7 @@ export function mount(container) {
       <div class="chat-list" id="c-list"></div>
       <div class="quick-row" id="c-quick"></div>
       <div class="chat-input-bar">
-        <textarea id="c-input" rows="1" placeholder="가족에게 한마디…" enterkeyhint="send"></textarea>
+        <textarea id="c-input" rows="1" placeholder="${store.isBoard() ? "거실 보드 이름으로 보내요…" : "가족에게 한마디…"}" enterkeyhint="send"></textarea>
         <button class="send-btn" id="c-send" aria-label="보내기">➤</button>
       </div>
     </section>`;
@@ -59,7 +59,8 @@ export function update() {
       const label = day === todayStr() ? "오늘" : dateLabel(d);
       box.append(el("div", { class: "chat-day", text: label }));
     }
-    const me = m.memberId === store.meId;
+    // 거실 보드는 여러 사람이 같이 쓰는 기기라 내 메시지도 이름으로 보여 줍니다
+    const me = m.memberId === store.meId && store.meId !== BOARD_ID;
     box.append(el("div", { class: "msg" + (me ? " me" : "") }, [
       el("div", { class: "av", text: store.emojiOf(m.memberId) }),
       el("div", {}, [
