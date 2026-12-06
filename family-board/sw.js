@@ -1,5 +1,5 @@
 /* 우리 가족 현황판 서비스워커 — 앱 껍데기는 오프라인에서도 열립니다 */
-const CACHE = "wb-v5";
+const CACHE = "wb-v6";
 const LOCAL = [
   "./",
   "index.html",
@@ -18,6 +18,7 @@ const LOCAL = [
   "js/views/trips.js",
   "js/views/games.js",
   "js/views/settings.js",
+  "js/views/notices.js",
   "manifest.json",
   "icons/icon.svg",
   "icons/icon-192.png",

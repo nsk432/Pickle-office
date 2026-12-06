@@ -52,6 +52,7 @@ export const store = {
   trips: {},
   scores: {},
   presence: {},
+  notices: {},       // 📢 가족 공지
   unread: 0,
   subs: new Set(),
 
@@ -116,6 +117,6 @@ export const store = {
 export function resetStore() {
   Object.assign(store, {
     meta: {}, members: {}, status: {}, pickup: {}, events: {}, routines: {}, routineDone: {},
-    reward: {}, messages: [], trips: {}, scores: {}, presence: {}, unread: 0,
+    reward: {}, messages: [], trips: {}, scores: {}, presence: {}, notices: {}, unread: 0,
   });
 }

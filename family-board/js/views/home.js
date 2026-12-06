@@ -2,6 +2,7 @@
 import { $, el, esc, toast, openModal, todayStr, dateLabel, hhmm, toMin, addMinutes, nowMin, DAY_KO, relTime } from "../util.js";
 import { mergePath, writePath } from "../db.js";
 import { store, STATUS_OPTIONS } from "../store.js";
+import { renderHome as renderNotices } from "./notices.js";
 
 let root = null;
 let clockTimer = null;
@@ -20,6 +21,7 @@ export function mount(container) {
           <div class="d" id="h-date"></div>
         </div>
       </div>
+      <div id="h-notices"></div>
       <div class="member-grid" id="h-members"></div>
       <div class="card">
         <div class="card-h"><h3>🚗 오늘 픽업 담당</h3><span class="spacer"></span><span class="tiny muted" id="h-pickup-date"></span></div>
@@ -75,6 +77,7 @@ export function update() {
     sub.textContent = `${store.memberList().length}명 · 지금 접속 ${online}명 · 집에 ${home}명`;
   }
   renderMembers();
+  renderNotices($("#h-notices", root));
   renderPickup();
   renderTimeline();
   renderTodayEvents();

@@ -3,6 +3,7 @@ import { $, el, esc, toast, openModal, confirmDialog, todayStr, DAY_KO, toMin } 
 import { mergePath, writePath, pushPath, removePath } from "../db.js";
 import { store } from "../store.js";
 import { beep, vibrate } from "../util.js";
+import { renderFull as renderNotices, openNoticeForm } from "./notices.js";
 
 let root = null;
 
@@ -10,6 +11,14 @@ export function mount(container) {
   root = container;
   container.innerHTML = `
     <section>
+      <div class="card">
+        <div class="card-h">
+          <h3>📢 가족 공지</h3>
+          <span class="spacer"></span>
+          <button class="btn sm ghost" id="s-add-notice">+ 공지</button>
+        </div>
+        <div id="s-notices"></div>
+      </div>
       <div class="card">
         <div class="card-h">
           <h3>✅ 오늘의 루틴</h3>
@@ -29,11 +38,13 @@ export function mount(container) {
     </section>`;
   $("#s-add-routine", root).addEventListener("click", () => routineForm());
   $("#s-add-event", root).addEventListener("click", () => eventForm());
+  $("#s-add-notice", root).addEventListener("click", () => openNoticeForm());
   update();
 }
 
 export function update() {
   if (!root || !root.isConnected) return;
+  renderNotices($("#s-notices", root));
   renderRoutines();
   renderEvents();
 }

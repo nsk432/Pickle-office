@@ -449,6 +449,8 @@ body.dark .kf-chip { border-color: rgba(255, 255, 255, .16); }
   animation: barIn .3s cubic-bezier(.2, .9, .3, 1);
 }
 @keyframes barIn { from { opacity: 0; transform: translateY(8px) } }
+/* 가족톡 탭에서는 입력창을 가리지 않게 설치 배너를 숨깁니다 */
+body[data-tab="chat"] .install-bar { display: none !important; }
 .install-bar .ib-ic { font-size: 1.35rem; }
 .install-bar .ib-txt { flex: 1; min-width: 0; line-height: 1.25; }
 .install-bar .ib-txt b { display: block; font-size: .84rem; }
@@ -546,6 +548,46 @@ body.dark .quiz-opt.no { background: #3a2320; }
 .board-pick .bp-tx { display: block; min-width: 0; }
 .board-pick .bp-t { display: block; font-weight: 900; font-size: .95rem; }
 .board-pick .bp-d { display: block; font-size: .74rem; font-weight: 600; color: var(--muted); line-height: 1.5; margin-top: 3px; }
+
+/* ── 📢 가족 공지 ── */
+.notice-card { border-left: 4px solid var(--accent); }
+.nt-list, .nt-full-list { display: grid; gap: 8px; }
+.nt-full-list { margin-bottom: 4px; }
+.nt-item {
+  background: var(--bg2); border-radius: 16px; padding: 11px 12px;
+  border: 1.5px solid transparent;
+}
+.nt-item.pinned { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+.nt-top { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.nt-pin { font-size: .82rem; }
+.nt-ttl { font-weight: 800; font-size: .95rem; word-break: break-word; }
+.nt-date { font-size: .72rem; font-weight: 800; color: var(--teal); background: var(--teal-soft); padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.nt-body { font-size: .88rem; line-height: 1.5; color: var(--ink-soft); margin-top: 5px; white-space: pre-wrap; word-break: break-word; }
+.nt-body.clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.nt-foot { display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.nt-who { font-size: .72rem; color: var(--muted); font-weight: 700; }
+.nt-readok { font-size: .72rem; font-weight: 800; color: var(--teal); }
+.nt-del {
+  width: 30px; height: 30px; flex: none; border-radius: 10px; background: var(--card);
+  color: var(--muted); display: grid; place-content: center; font-size: .82rem; box-shadow: var(--shadow);
+}
+.nt-readers { display: flex; align-items: center; gap: 4px; margin-top: 8px; flex-wrap: wrap; }
+.nr-lb { font-size: .72rem; }
+.nr-badge {
+  width: 22px; height: 22px; border-radius: 50%; background: var(--card);
+  display: grid; place-content: center; font-size: .76rem;
+  opacity: .4; filter: grayscale(1);
+}
+.nr-badge.on { opacity: 1; filter: none; background: var(--teal-soft); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--teal) 50%, transparent); }
+.nr-cnt { font-size: .7rem; font-weight: 800; color: var(--muted); margin-left: 2px; }
+.notice-empty {
+  display: flex; align-items: center; gap: 8px; background: var(--card);
+  border: 1.5px dashed var(--line); border-radius: 16px; padding: 10px 12px; margin-bottom: 12px;
+}
+.notice-empty .ne-ic { font-size: 1.1rem; }
+.notice-empty .ne-t { flex: 1; min-width: 0; font-size: .84rem; font-weight: 700; color: var(--ink-soft); }
+.nt-more { display: flex; gap: 8px; margin-top: 10px; }
+.nt-more .btn { flex: 1; }
 
 /* ── 토스트 ── */
 .toast-wrap { position: fixed; left: 50%; top: calc(12px + var(--safe-t)); transform: translateX(-50%); z-index: 400; display: grid; gap: 8px; width: min(94vw, 440px); }

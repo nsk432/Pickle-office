@@ -261,6 +261,7 @@ function attachListeners(code) {
   on(`routineDone/${todayStr()}`, (v) => { store.routineDone = v || {}; emit(); });
   on("messages", (v) => { store.messages = Object.values(v || {}) || []; emit(); onMessagesChanged(); }, { limit: 100 });
   on("trips", (v) => { store.trips = v || {}; emit(); });
+  on("notices", (v) => { store.notices = v || {}; emit(); });
   on("scores", (v) => { store.scores = v || {}; emit(); });
   on("presence", (v) => { store.presence = v || {}; emit(); });
 }
@@ -425,6 +426,7 @@ function showTab(name) {
   const prev = VIEWS[activeTab];
   if (prev && prev.unmount) prev.unmount();
   activeTab = name;
+  document.body.dataset.tab = name; // 가족톡에서는 하단 설치 배너를 CSS로 숨김
   document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
   const view = $("#view");
   view.innerHTML = "";
@@ -432,6 +434,7 @@ function showTab(name) {
   mod.mount(view);
   if (mod.onShow) mod.onShow();
   if (name === "chat") { updateChatBadge(true); }
+  refreshInstallUI(); // 가족톡에서는 하단 설치 배너를 숨겨 입력창을 가리지 않게 합니다
   window.scrollTo({ top: 0 });
   try { history.replaceState(null, "", name === "home" ? location.pathname + location.search : `#${name}`); } catch (e) {}
 }
@@ -605,7 +608,7 @@ function refreshInstallUI() {
   if (bar) {
     const main = $("#screen-main");
     const inBoard = !!(main && !main.classList.contains("hidden"));
-    bar.classList.toggle("hidden", standalone || dismissed || !inBoard);
+    bar.classList.toggle("hidden", standalone || dismissed || !inBoard || activeTab === "chat");
   }
   const setBtn = $("#set-install");
   if (setBtn) setBtn.textContent = standalone ? "설치됨" : "설치";
