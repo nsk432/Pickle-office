@@ -675,3 +675,10 @@ body.dark .quiz-opt.no { background: #3a2320; }
   .field-row { grid-template-columns: 1fr; }
   .tl-head { margin-left: 58px; }
 }
+/* 휴대폰에서 보드 모드를 켰을 때 — 한 줄에 한 명씩 */
+@media (max-width: 560px) {
+  body.board-mode .member-grid { grid-template-columns: 1fr; }
+  body.board-mode .mc-state { font-size: 1.5rem; }
+  body.board-mode .mc-edit { font-size: .66rem; padding: 3px 8px; }
+  body.board-mode .mc-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
