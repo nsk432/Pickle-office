@@ -15,7 +15,7 @@ export const STATUS_OPTIONS = [
   { key: "school", label: "학교", icon: "🏫" },
   { key: "work", label: "회사", icon: "💼" },
   { key: "academy", label: "학원", icon: "📚" },
-  { key: "moving", label: "이동중", icon: "🚗" },
+  { key: "moving", label: "이동", icon: "🚗" },
   { key: "out", label: "외출", icon: "🌳" },
   { key: "sleep", label: "잠", icon: "😴" },
 ];
