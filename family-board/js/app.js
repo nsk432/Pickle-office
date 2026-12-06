@@ -5,7 +5,7 @@ import {
 } from "./util.js";
 import { initDb, listen, writePath, mergePath, readPath, setPresence } from "./db.js";
 import { store, resetStore, DEFAULT_MEMBERS, COLORS, BOARD_ID, BOARD_EMOJI, BOARD_LABEL, BOARD_DESC } from "./store.js";
-import * as Home from "./views/home.js?v=9";
+import * as Home from "./views/home.js?v=10";
 import * as Schedule from "./views/schedule.js";
 import * as Chat from "./views/chat.js";
 import * as Trips from "./views/trips.js";
