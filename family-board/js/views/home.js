@@ -1,0 +1,293 @@
+// 홈 — 가족 현황판
+import { $, el, esc, toast, openModal, todayStr, dateLabel, hhmm, toMin, addMinutes, nowMin, DAY_KO, relTime } from "../util.js";
+import { mergePath, writePath } from "../db.js";
+import { store, STATUS_OPTIONS } from "../store.js";
+
+let root = null;
+let clockTimer = null;
+
+export function mount(container) {
+  root = container;
+  container.innerHTML = `
+    <section class="home">
+      <div class="card hero">
+        <div>
+          <div class="fam" id="h-fam">우리 가족</div>
+          <div class="sub" id="h-sub">가족들의 지금 모습</div>
+        </div>
+        <div class="now">
+          <div class="t" id="h-time">--:--</div>
+          <div class="d" id="h-date"></div>
+        </div>
+      </div>
+      <div class="member-grid" id="h-members"></div>
+      <div class="card">
+        <div class="card-h"><h3>🚗 오늘 픽업 담당</h3><span class="spacer"></span><span class="tiny muted" id="h-pickup-date"></span></div>
+        <div id="h-pickup"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>🕒 오늘의 타임라인</h3><span class="spacer"></span><span class="pill-now" id="h-nowpill">지금</span></div>
+        <div class="tl" id="h-timeline"></div>
+      </div>
+      <div class="card" id="h-today-events-card">
+        <div class="card-h"><h3>📌 오늘 챙길 일</h3><span class="spacer"></span><span class="tiny muted" id="h-today-count"></span></div>
+        <div id="h-today-events"></div>
+      </div>
+    </section>`;
+  tickClock();
+  clockTimer = setInterval(tickClock, 1000 * 15);
+  update();
+}
+
+export function unmount() { if (clockTimer) { clearInterval(clockTimer); clockTimer = null; } }
+
+function tickClock() {
+  const t = $("#h-time", root || document);
+  if (!t) return;
+  const d = new Date();
+  t.textContent = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  const dt = $("#h-date", root || document);
+  if (dt) dt.textContent = dateLabel(d);
+  paintNowLine();
+}
+
+function paintNowLine() {
+  const tl = $("#h-timeline", root || document);
+  if (!tl) return;
+  const pct = posPct(nowMin(new Date()));
+  tl.querySelectorAll(".tl-now").forEach((n) => (n.style.left = pct + "%"));
+}
+
+const TL_START = 6 * 60, TL_END = 24 * 60;
+function posPct(min) {
+  const clamped = Math.min(TL_END, Math.max(TL_START, min));
+  return ((clamped - TL_START) / (TL_END - TL_START)) * 100;
+}
+
+export function update() {
+  if (!root || !root.isConnected) return;
+  const fam = $("#h-fam", root);
+  if (fam) fam.textContent = store.meta?.name || "우리 가족";
+  const sub = $("#h-sub", root);
+  if (sub) {
+    const online = Object.values(store.presence || {}).filter((p) => p?.online).length;
+    const home = store.memberList().filter((m) => store.statusOf(m.id)?.state === "home").length;
+    sub.textContent = `${store.memberList().length}명 · 지금 접속 ${online}명 · 집에 ${home}명`;
+  }
+  renderMembers();
+  renderPickup();
+  renderTimeline();
+  renderTodayEvents();
+}
+
+function renderMembers() {
+  const box = $("#h-members", root);
+  if (!box) return;
+  const members = store.memberList();
+  box.innerHTML = "";
+  if (!members.length) {
+    box.append(el("div", { class: "empty", html: "<span class='big'>👪</span>구성원을 먼저 추가해 주세요.<br/>설정 화면에서 추가할 수 있어요." }));
+    return;
+  }
+  for (const m of members) {
+    const st = store.statusOf(m.id) || {};
+    const color = m.color || store.colorOf(m.id);
+    const on = store.presence?.[m.id]?.online;
+    const card = el("div", { class: "member-card", style: { "--mc": color } });
+    card.append(el("div", { class: "mc-head" }, [
+      el("span", { class: "mc-emoji", text: m.emoji || "🙂" }),
+      el("span", { class: "mc-name", text: m.name + (m.id === store.meId ? " (나)" : "") }),
+      el("span", { class: "mc-online" + (on ? " on" : ""), title: on ? "앱 사용 중" : "오프라인" }),
+    ]));
+    const stLabel = st.state ? store.statusLabel(st) : "상태를 알려 주세요";
+    card.append(el("div", { class: "mc-state", text: stLabel }));
+    card.append(el("div", { class: "mc-eta", html: st.eta ? `귀가 예정 <b>${esc(st.eta)}</b>${st.updatedAt ? ` · ${relTime(st.updatedAt)} 업데이트` : ""}` : "귀가 예정 시간 없음" }));
+    if (st.note) card.append(el("div", { class: "mc-note", text: "📝 " + st.note }));
+
+    const chips = el("div", { class: "mc-chips" });
+    for (const o of STATUS_OPTIONS) {
+      chips.append(el("button", {
+        class: st.state === o.key ? "on" : "",
+        text: `${o.icon} ${o.label}`,
+        onclick: () => setStatus(m.id, o.key),
+      }));
+    }
+    card.append(chips);
+
+    card.append(el("div", { class: "mc-foot" }, [
+      el("button", { class: "mini", text: "🕒 귀가 시간", onclick: () => openEta(m.id) }),
+      el("button", { class: "mini", text: "📝 한마디", onclick: () => openNote(m.id) }),
+    ]));
+    box.append(card);
+  }
+}
+
+async function setStatus(memberId, state) {
+  try {
+    await mergePath(store.code, `status/${memberId}`, { state, updatedAt: Date.now(), by: store.meId });
+    if (state === "home") {
+      const st = store.statusOf(memberId) || {};
+      if (st.eta) await mergePath(store.code, `status/${memberId}`, { eta: "" });
+    }
+  } catch (e) {
+    toast("상태를 저장하지 못했어요", { icon: "⚠️", sub: e?.message || "" });
+  }
+}
+
+function openEta(memberId) {
+  const cur = store.statusOf(memberId)?.eta || "";
+  const wrap = el("div");
+  wrap.append(el("p", { class: "hint", text: `${store.nameOf(memberId)} 님이 몇 시쯤 집에 오나요?` }));
+  const timeInput = el("input", { class: "input", type: "time", value: cur || addMinutes(hhmm(Date.now()), 60) });
+  wrap.append(timeInput);
+  const quick = el("div", { class: "row wrap", style: { marginTop: "10px" } });
+  for (const [label, delta] of [["+30분", 30], ["+1시간", 60], ["+2시간", 120], ["+3시간", 180]]) {
+    quick.append(el("button", {
+      class: "chip", text: label,
+      onclick: () => { timeInput.value = addMinutes(hhmm(Date.now()), delta); },
+    }));
+  }
+  wrap.append(quick);
+  const foot = el("div", { class: "modal-foot" }, [
+    el("button", { class: "btn soft", text: "지우기", onclick: async () => { await mergePath(store.code, `status/${memberId}`, { eta: "" }); m.close(); } }),
+    el("button", {
+      class: "btn", text: "저장",
+      onclick: async () => {
+        await mergePath(store.code, `status/${memberId}`, { eta: timeInput.value, updatedAt: Date.now(), by: store.meId });
+        m.close();
+        toast(`${store.nameOf(memberId)} 귀가 ${timeInput.value}`, { icon: "🕒" });
+      },
+    }),
+  ]);
+  const m = openModal({ title: "귀가 예정 시간", body: wrap, footer: foot });
+}
+
+function openNote(memberId) {
+  const cur = store.statusOf(memberId)?.note || "";
+  const ta = el("textarea", { class: "input", placeholder: "예) 야근해서 9시쯤 들어가요", value: cur });
+  const foot = el("div", { class: "modal-foot" }, [
+    el("button", { class: "btn soft", text: "지우기", onclick: async () => { await mergePath(store.code, `status/${memberId}`, { note: "" }); m.close(); } }),
+    el("button", {
+      class: "btn", text: "저장", onclick: async () => {
+        await mergePath(store.code, `status/${memberId}`, { note: ta.value.trim(), updatedAt: Date.now(), by: store.meId });
+        m.close();
+      },
+    }),
+  ]);
+  const m = openModal({ title: `${store.nameOf(memberId)} 한마디`, body: ta, footer: foot });
+}
+
+function renderPickup() {
+  const box = $("#h-pickup", root);
+  const dateEl = $("#h-pickup-date", root);
+  if (!box) return;
+  if (dateEl) dateEl.textContent = dateLabel();
+  const today = todayStr();
+  box.innerHTML = "";
+  const kids = store.children();
+  if (!kids.length) {
+    box.append(el("div", { class: "empty", text: "자녀 구성원을 추가하면 픽업 담당을 정할 수 있어요." }));
+    return;
+  }
+  const parents = store.parents().length ? store.parents() : store.memberList();
+  for (const kid of kids) {
+    const saved = (store.pickup || {})[kid.id] || {};
+    const select = el("select", { class: "input" }, [
+      el("option", { value: "", text: "아직 없음" }),
+      ...parents.map((p) => el("option", { value: p.id, text: `${p.emoji || ""} ${p.name}`, selected: saved.by === p.id })),
+      ...store.memberList().filter((m) => m.role !== "parent").map((p) => el("option", { value: p.id, text: `${p.emoji || ""} ${p.name}`, selected: saved.by === p.id })),
+    ]);
+    const time = el("input", { type: "time", value: saved.time || "" });
+    const save = async () => {
+      const val = { by: select.value, time: time.value };
+      if (!val.by && !val.time) await writePath(store.code, `pickup/${today}/${kid.id}`, null);
+      else await writePath(store.code, `pickup/${today}/${kid.id}`, val);
+    };
+    select.addEventListener("change", save);
+    time.addEventListener("change", save);
+    box.append(el("div", { class: "pickup-item" }, [
+      el("span", { class: "who", text: `${kid.emoji || "🧒"} ${kid.name}` }),
+      el("span", { class: "muted tiny", text: "→" }),
+      select, time,
+    ]));
+  }
+  box.append(el("div", { class: "hint", style: { marginTop: "8px" }, text: "날짜가 바뀌면 자동으로 새로 시작해요. 아이가 둘 이상이면 각각 정할 수 있어요." }));
+}
+
+function renderTimeline() {
+  const box = $("#h-timeline", root);
+  if (!box) return;
+  const members = store.memberList();
+  const day = new Date().getDay();
+  const events = store.eventsFor(null, day);
+  box.innerHTML = "";
+  const head = el("div", { class: "tl-head" });
+  for (const h of [6, 9, 12, 15, 18, 21, 24]) {
+    head.append(el("span", { text: h === 24 ? "24" : h + "시" }));
+  }
+  box.append(head);
+
+  if (!events.length && !members.some((m) => store.statusOf(m.id)?.eta)) {
+    box.append(el("div", { class: "empty", html: "<span class='big'>🗓️</span>오늘 등록된 고정 일정이 없어요.<br/>‘일정’ 탭에서 학원·학교 일정을 추가해 보세요." }));
+    return;
+  }
+
+  for (const m of members) {
+    const color = m.color || store.colorOf(m.id);
+    const track = el("div", { class: "tl-track", style: { "--mc": color } });
+    for (const h of [9, 12, 15, 18, 21]) track.append(el("div", { class: "tl-gridline", style: { left: posPct(h * 60) + "%" } }));
+    const mine = events.filter((e) => e.memberId === m.id);
+    for (const ev of mine) {
+      if (!ev.start) continue;
+      const s = toMin(ev.start);
+      let e = ev.end ? toMin(ev.end) : s + 60;
+      if (e <= s) e = s + 30;
+      const left = posPct(s), right = posPct(e);
+      track.append(el("div", {
+        class: "tl-bar",
+        style: { left: left + "%", width: Math.max(2.5, right - left) + "%" },
+        title: `${ev.title} ${ev.start}${ev.end ? "~" + ev.end : ""}`,
+        text: ev.title,
+      }));
+    }
+    const eta = store.statusOf(m.id)?.eta;
+    if (eta) {
+      const etaMin = toMin(eta);
+      if (etaMin !== null && etaMin >= TL_START) {
+        track.append(el("div", { class: "tl-eta", style: { left: posPct(etaMin) + "%" }, title: `귀가 예정 ${eta}` }));
+      }
+    }
+    track.append(el("div", { class: "tl-now", style: { left: posPct(nowMin(new Date())) + "%" } }));
+    box.append(el("div", { class: "tl-row" }, [
+      el("div", { class: "tl-name", text: `${m.emoji || ""} ${m.name}` }),
+      track,
+    ]));
+  }
+  box.append(el("div", { class: "hint", style: { marginTop: "6px" }, text: "빨간 선이 지금 시각, ▼ 표시가 귀가 예정 시간이에요." }));
+}
+
+function renderTodayEvents() {
+  const box = $("#h-today-events", root);
+  if (!box) return;
+  const day = new Date().getDay();
+  const list = store.eventsFor(null, day);
+  const cnt = $("#h-today-count", root);
+  if (cnt) cnt.textContent = list.length ? `${list.length}개` : "";
+  box.innerHTML = "";
+  if (!list.length) {
+    box.append(el("div", { class: "empty", text: "오늘은 등록된 일정이 없어요. 여유로운 하루!" }));
+    return;
+  }
+  const now = nowMin(new Date());
+  for (const ev of list) {
+    const s = toMin(ev.start) ?? 0;
+    const passed = s < now - 30;
+    box.append(el("div", { class: "evt" + (passed ? "" : ""), style: passed ? { opacity: ".55" } : {} }, [
+      el("div", { class: "time", html: `${esc(ev.start || "")}<small>${esc(ev.end || "")}</small>` }),
+      el("div", { class: "body" }, [
+        el("div", { class: "ttl", text: `${store.emojiOf(ev.memberId)} ${ev.title}` }),
+        el("div", { class: "meta", text: [store.nameOf(ev.memberId), ev.place, ev.supplies].filter(Boolean).join(" · ") }),
+      ]),
+    ]));
+  }
+}
