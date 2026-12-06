@@ -409,7 +409,7 @@ body.dark .kf-chip { border-color: rgba(255, 255, 255, .16); }
 
 /* ── 사진 확대 보기(라이트박스) ── */
 .lbx {
-  position: fixed; inset: 0; z-index: 600; background: rgba(10, 9, 13, .96);
+  position: fixed; inset: 0; z-index: 600; background: #0b0a0e;
   opacity: 0; transition: opacity .18s ease; touch-action: pan-y;
 }
 .lbx.on { opacity: 1; }
