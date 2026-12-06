@@ -76,7 +76,7 @@ body.board-mode .nt-ttl { font-size: .86rem; }
 body.board-mode .nt-date { font-size: .66rem; padding: 1px 7px; }
 body.board-mode .nt-body { display: none; }
 body.board-mode .nt-foot, body.board-mode .nt-readers { display: none; }
-body.board-mode .nt-list .nt-item:nth-child(n+3) { display: none; }
+body.board-mode .nt-list .nt-item:nth-child(n+2) { display: none; }
 body.board-mode .nt-more { margin-top: 5px; }
 body.board-mode .nt-more .btn { padding: 5px 9px; font-size: .72rem; border-radius: 9px; }
 body.board-mode .notice-empty { padding: 7px 10px; margin-bottom: 7px; }
