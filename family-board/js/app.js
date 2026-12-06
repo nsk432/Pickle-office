@@ -25,6 +25,7 @@ let firstMessages = true;
 let lastMsgCount = 0;
 let installPrompt = null;
 let draftMembers = [];
+let mePrompted = false;
 
 /* ───────── 부팅 ───────── */
 boot();
@@ -131,6 +132,7 @@ function renderCreate(panel) {
       });
       await mergePath(code, "", updates);
       localStorage.setItem(KEY_CODE, code);
+      mePrompted = true;
       await enterBoard(code, { picker: false });
       showSharePanel(code);
     } catch (e) {
@@ -190,6 +192,7 @@ async function enterBoard(code, { picker = true } = {}) {
   if (savedMember && members[savedMember]) {
     setMe(savedMember);
   } else if (picker && Object.keys(members).length) {
+    mePrompted = true;
     setTimeout(() => openMemberPicker(), 300);
   }
 
@@ -218,7 +221,7 @@ function showSharePanel(code) {
   body.append(linkBox);
   const foot = el("div", { class: "modal-foot" }, [
     el("button", { class: "btn soft", text: "링크 복사", onclick: async () => { await copyText(link); toast("초대 링크를 복사했어요", { icon: "🔗" }); } }),
-    el("button", { class: "btn", text: "시작하기", onclick: () => { m.close(); if (!store.meId) openMemberPicker(); } }),
+    el("button", { class: "btn", text: "시작하기", onclick: () => { m.close(); if (!store.meId) { mePrompted = false; openMemberPicker(); } } }),
   ]);
   const m = openModal({ title: "가족 보드가 만들어졌어요 🎉", body, footer: foot });
 }
@@ -228,7 +231,12 @@ function attachListeners(code) {
   detach();
   const on = (path, fn, opts) => unsubs.push(listen(code, path, fn, opts));
   on("meta", (v) => { store.meta = v || {}; document.title = `${store.meta?.name || "우리 가족"} · 현황판`; emit(); });
-  on("members", (v) => { store.members = v || {}; emit(); });
+  on("members", (v) => {
+    store.members = v || {};
+    const saved = localStorage.getItem(KEY_MEMBER(code));
+    if (!store.meId && saved && store.members[saved]) setMe(saved);
+    emit();
+  });
   on("status", (v) => { store.status = v || {}; emit(); });
   on(`pickup/${todayStr()}`, (v) => { store.pickup = v || {}; emit(); });
   on("events", (v) => { store.events = v || {}; emit(); checkReminders(); });
@@ -247,6 +255,10 @@ function detach() {
 
 function emit() {
   store.emit();
+  if (!store.meId && !mePrompted && Object.keys(store.members || {}).length) {
+    mePrompted = true;
+    setTimeout(() => { if (!store.meId) openMemberPicker(); }, 350);
+  }
   const mod = VIEWS[activeTab];
   if (mod && mod.update) { try { mod.update(); } catch (e) { console.error(e); } }
   tickTopbar();
@@ -257,7 +269,7 @@ function setMe(id) {
   store.meId = id;
   localStorage.setItem(KEY_MEMBER(store.code), id);
   if (store.code) setPresence(store.code, id).catch(() => {});
-  store.emit();
+  emit();
 }
 
 /* ───────── 구성원 선택 ───────── */

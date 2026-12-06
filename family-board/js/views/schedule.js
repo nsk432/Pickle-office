@@ -205,7 +205,7 @@ function eventForm(ev = null) {
     el("label", { class: "fld" }, [el("span", { class: "lb", text: "시작" }), start]),
     el("label", { class: "fld" }, [el("span", { class: "lb", text: "끝" }), end]),
   ]));
-  body.append(el("label", { class: "fld" }, [el("span", { class: "lb", text: "요일" }), dayChips]));
+  body.append(el("div", { class: "fld" }, [el("span", { class: "lb", text: "요일" }), dayChips]));
   body.append(el("div", { class: "field-row" }, [
     el("label", { class: "fld" }, [el("span", { class: "lb", text: "장소" }), place]),
     el("label", { class: "fld" }, [el("span", { class: "lb", text: "준비물" }), supplies]),
