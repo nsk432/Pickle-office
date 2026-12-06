@@ -385,7 +385,7 @@ body.dark .kf-chip { border-color: rgba(255, 255, 255, .16); }
 .kr-flag:active .kf-chip { transform: scale(.95); }
 .kr-outside { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 8px 4px 6px; }
 .ko-lb { font-size: .74rem; color: var(--muted); font-weight: 800; }
-.kr-pick { cursor: crosshair; margin: 2px 0 0; }
+.kr-pick { cursor: crosshair; margin: 6px auto 0; max-width: 320px; }
 .pick-pin {
   position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%;
   background: var(--accent); border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .35); pointer-events: none;
@@ -437,6 +437,8 @@ body.dark .kf-chip { border-color: rgba(255, 255, 255, .16); }
   color: #fff; font-size: .78rem; font-weight: 800; background: rgba(0, 0, 0, .5);
   padding: 5px 12px; border-radius: 999px;
 }
+
+.map-card { max-width: 560px; margin-left: auto; margin-right: auto; }
 
 /* ── 설치 배너 / 안내 ── */
 .install-bar {

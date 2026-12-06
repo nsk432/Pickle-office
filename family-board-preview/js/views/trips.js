@@ -13,7 +13,7 @@ export function mount(container) {
   root = container;
   container.innerHTML = `
     <section>
-      <div class="card" style="padding:8px 8px 2px">
+      <div class="card map-card" style="padding:8px 8px 2px">
         <div class="kr-map" id="kr-map" style="aspect-ratio:${MAP.w} / ${MAP.h}">
           ${svgMarkup()}
           <div class="kr-flags" id="kr-flags"></div>
