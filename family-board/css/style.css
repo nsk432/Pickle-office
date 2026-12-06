@@ -81,6 +81,13 @@ body.board-mode .nt-more { margin-top: 5px; justify-content: flex-end; }
 body.board-mode .nt-more .btn { flex: none; padding: 5px 10px; font-size: .72rem; border-radius: 9px; }
 body.board-mode .notice-empty { padding: 7px 10px; margin-bottom: 7px; }
 body.board-mode .notice-empty .ne-t { font-size: .8rem; }
+/* 보드에서 여는 창은 납작하게 — 태블릿 600px 높이에서 저장 버튼까지 한 번에 */
+body.board-mode .modal { padding: 14px 16px calc(14px + var(--safe-b)); }
+body.board-mode .modal-h { margin-bottom: 10px; }
+body.board-mode .modal-foot { margin-top: 12px; }
+body.board-mode .place-gt { margin: 7px 0 3px; }
+body.board-mode textarea.input { min-height: 62px; }
+body.board-mode .status-btn .sb-ic { font-size: 1.15rem; }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; padding: 0; height: 100%; }

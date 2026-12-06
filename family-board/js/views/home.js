@@ -164,7 +164,6 @@ function openBoardEdit(memberId) {
   let state = st.state || null;
 
   const body = el("div");
-  body.append(el("p", { class: "hint", style: { margin: "0 0 8px" }, text: `${who} 님의 지금 모습을 바꿔요.` }));
 
   /* 7가지 상태 */
   const grid = el("div", { class: "status-grid" });
