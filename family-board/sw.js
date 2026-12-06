@@ -1,5 +1,5 @@
 /* 우리 가족 현황판 서비스워커 — 앱 껍데기는 오프라인에서도 열립니다 */
-const CACHE = "wb-v1";
+const CACHE = "wb-v2";
 const LOCAL = [
   "./",
   "index.html",
@@ -58,16 +58,13 @@ self.addEventListener("fetch", (e) => {
     return;
   }
 
-  // 같은 사이트 파일: 캐시 우선 + 뒤에서 갱신
+  // 같은 사이트 파일: 네트워크 우선(항상 최신), 오프라인이면 캐시
   if (url.origin === location.origin) {
     e.respondWith(
-      caches.match(req).then((cached) => {
-        const fetching = fetch(req).then((res) => {
-          if (res && res.ok) caches.open(CACHE).then((c) => c.put(req, res.clone())).catch(() => {});
-          return res;
-        }).catch(() => cached);
-        return cached || fetching;
-      })
+      fetch(req).then((res) => {
+        if (res && res.ok) caches.open(CACHE).then((c) => c.put(req, res.clone())).catch(() => {});
+        return res;
+      }).catch(() => caches.match(req).then((hit) => hit || caches.match("index.html")))
     );
     return;
   }
