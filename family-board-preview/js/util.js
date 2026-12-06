@@ -162,11 +162,12 @@ export async function compressImage(file, { maxW = 800, quality = 0.65 } = {}) {
 
 /* ── 여행 기간 ── */
 /** 시작일 (새 데이터는 startDate, 예전 데이터는 date) */
-export function tripStart(t = {}) { return t.startDate || t.date || ""; }
+export function tripStart(t) { t = t || {}; return t.startDate || t.date || ""; }
 /** 종료일 (없으면 시작일과 같은 당일) */
-export function tripEnd(t = {}) { const s = tripStart(t); return t.endDate || s; }
+export function tripEnd(t) { t = t || {}; const s = tripStart(t); return t.endDate || s; }
 /** 2026-11-19 또는 2026-11-19 ~ 2026-11-21 */
-export function dateRangeText(t = {}) {
+export function dateRangeText(t) {
+  t = t || {};
   const s = tripStart(t), e = tripEnd(t);
   if (!s) return "";
   return !e || e === s ? s : `${s} ~ ${e}`;
@@ -177,7 +178,8 @@ export function shortMD(iso = "") {
   return `${Number(m[2])}/${Number(m[3])}`;
 }
 /** 깃발 라벨용 짧은 날짜: 11/19, 11/19~21, 11/29~12/2 */
-export function flagDateText(t = {}) {
+export function flagDateText(t) {
+  t = t || {};
   const s = tripStart(t), e = tripEnd(t);
   if (!s) return "";
   if (!e || e === s) return shortMD(s);
@@ -185,7 +187,8 @@ export function flagDateText(t = {}) {
   const [am] = a.split("/"), [bm, bd] = b.split("/");
   return am === bm ? `${a}~${bd}` : `${a}~${b}`;
 }
-export function nightsText(t = {}) {
+export function nightsText(t) {
+  t = t || {};
   const s = tripStart(t), e = tripEnd(t);
   if (!s || !e) return "";
   const d = Math.round((new Date(e + "T00:00:00") - new Date(s + "T00:00:00")) / 86400000);

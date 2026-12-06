@@ -140,7 +140,7 @@ export function svgMarkup() {
     <path class="pv pv1" d="${ULLEUNG}"/>
     ${dok}
   </g>
-  <text class="kr-isl" x="${i.x + i.w / 2}" y="${i.y + i.h + 10}" text-anchor="middle">울릉도 · 독도</text>
+  <text class="kr-isl sm" x="${i.x + i.w / 2}" y="${i.y + i.h + 9}" text-anchor="middle">울릉도 · 독도</text>
   <text class="kr-isl" x="222" y="545">제주도</text>
 </svg>`;
 }
