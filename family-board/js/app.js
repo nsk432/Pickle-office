@@ -247,6 +247,8 @@ function detach() {
 
 function emit() {
   store.emit();
+  const mod = VIEWS[activeTab];
+  if (mod && mod.update) { try { mod.update(); } catch (e) { console.error(e); } }
   tickTopbar();
   updateChatBadge();
 }

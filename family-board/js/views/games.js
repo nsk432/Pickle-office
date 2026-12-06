@@ -14,13 +14,14 @@ const Q_SECONDS = 12;
 
 let root = null;
 let playing = null; // {game, questions, idx, correct, timerId, deadline}
+let resultShown = false;
 
 export function mount(container) {
   root = container;
   renderLanding();
 }
 
-export function unmount() { stopTimer(); playing = null; }
+export function unmount() { stopTimer(); playing = null; resultShown = false; }
 
 function stopTimer() {
   if (playing?.timerId) { clearInterval(playing.timerId); playing.timerId = null; }
@@ -29,12 +30,13 @@ function stopTimer() {
 
 export function update() {
   if (!root || !root.isConnected) return;
-  if (!playing) renderLanding();
+  if (!playing && !resultShown) renderLanding();
 }
 
 /* ── 랜딩 ── */
 function renderLanding() {
   if (!root) return;
+  resultShown = false;
   const me = store.meId;
   const myScores = store.scores?.[me] || {};
   root.innerHTML = `
@@ -155,6 +157,7 @@ function buildQuestions(game) {
 
 /* ── 게임 진행 ── */
 function startGame(game) {
+  resultShown = false;
   playing = { game, questions: buildQuestions(game), idx: 0, correct: 0, timerId: null, advanceId: null, answered: false };
   renderQuestion();
 }
@@ -247,6 +250,7 @@ async function finish() {
   const { game, correct } = playing;
   stopTimer();
   playing = null;
+  resultShown = true;
   const g = GAMES[game];
   const total = Q_COUNT;
   const me = store.meId;
