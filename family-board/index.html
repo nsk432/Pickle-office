@@ -12,8 +12,6 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="우리 가족" />
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
 <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -34,6 +32,7 @@
     <div id="onb-body"></div>
 
     <div class="onb-foot">
+      <button class="btn soft" id="onb-install" style="margin-bottom:10px">📲 앱으로 설치하기</button>
       <span>무료 · 설치형 웹앱(PWA) · 가족 코드로 초대</span>
     </div>
   </div>
@@ -53,6 +52,16 @@
   </header>
 
   <main id="view" class="view"></main>
+
+  <div class="install-bar hidden" id="install-bar" role="region" aria-label="앱 설치 안내">
+    <span class="ib-ic">🏡</span>
+    <div class="ib-txt">
+      <b>홈 화면에 앱으로 설치</b>
+      <small>주소창 없이 전체 화면으로 열려요</small>
+    </div>
+    <button class="btn sm" id="ib-go">📲 설치</button>
+    <button class="ib-x" id="ib-x" aria-label="설치 안내 닫기">✕</button>
+  </div>
 
   <nav class="tabbar" id="tabbar">
     <button data-tab="home" class="tab active"><span class="tab-ic">🏡</span><span class="tab-lb">현황판</span></button>

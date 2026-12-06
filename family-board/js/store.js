@@ -1,5 +1,5 @@
 // 앱 공용 상태 (모든 화면이 같은 데이터를 구독합니다)
-import { DAY_KO, todayStr } from "./util.js";
+import { DAY_KO, todayStr, tripStart } from "./util.js";
 
 export const COLORS = ["#ff7a59", "#1f9d92", "#6b7cff", "#f2a13a", "#e86aa6", "#59b95a", "#8a76e8", "#e2683c"];
 
@@ -66,10 +66,11 @@ export const store = {
   parents() { return this.memberList().filter((m) => m.role === "parent"); },
   children() { return this.memberList().filter((m) => m.role === "child"); },
   statusOf(id) { return this.status?.[id] || null; },
-  statusLabel(st) {
+  statusLabel(st, withNote = true) {
     if (!st) return "상태 없음";
     const o = STATUS_OPTIONS.find((x) => x.key === st.state);
-    return `${o ? o.icon + " " + o.label : "🙂 "}${st.note ? " · " + st.note : ""}`;
+    const base = o ? `${o.icon} ${o.label}` : "🙂 ";
+    return base + (withNote && st.note ? " · " + st.note : "");
   },
   todayKey() { return todayStr(); },
   eventsFor(memberId, day = new Date().getDay()) {
@@ -87,7 +88,9 @@ export const store = {
   isRoutineDone(id) { return !!(this.routineDone || {})[id]; },
   dayLabel(days = []) { return days.map((d) => DAY_KO[d]).join("·"); },
   tripsList() {
-    return Object.entries(this.trips || {}).map(([id, t]) => ({ id, ...t })).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    return Object.entries(this.trips || {})
+      .map(([id, t]) => ({ id, ...t }))
+      .sort((a, b) => tripStart(b).localeCompare(tripStart(a)) || ((b.createdAt || 0) - (a.createdAt || 0)));
   },
   totalBest(memberId) {
     const s = this.scores?.[memberId] || {};

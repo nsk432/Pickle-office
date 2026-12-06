@@ -160,9 +160,107 @@ export async function compressImage(file, { maxW = 800, quality = 0.65 } = {}) {
   return canvas.toDataURL("image/jpeg", quality);
 }
 
+/* ── 여행 기간 ── */
+/** 시작일 (새 데이터는 startDate, 예전 데이터는 date) */
+export function tripStart(t) { t = t || {}; return t.startDate || t.date || ""; }
+/** 종료일 (없으면 시작일과 같은 당일) */
+export function tripEnd(t) { t = t || {}; const s = tripStart(t); return t.endDate || s; }
+/** 2026-11-19 또는 2026-11-19 ~ 2026-11-21 */
+export function dateRangeText(t) {
+  t = t || {};
+  const s = tripStart(t), e = tripEnd(t);
+  if (!s) return "";
+  return !e || e === s ? s : `${s} ~ ${e}`;
+}
+export function shortMD(iso = "") {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+  if (!m) return iso || "";
+  return `${Number(m[2])}/${Number(m[3])}`;
+}
+/** 깃발 라벨용 짧은 날짜: 11/19, 11/19~21, 11/29~12/2 */
+export function flagDateText(t) {
+  t = t || {};
+  const s = tripStart(t), e = tripEnd(t);
+  if (!s) return "";
+  if (!e || e === s) return shortMD(s);
+  const a = shortMD(s), b = shortMD(e);
+  const [am] = a.split("/"), [bm, bd] = b.split("/");
+  return am === bm ? `${a}~${bd}` : `${a}~${b}`;
+}
+export function nightsText(t) {
+  t = t || {};
+  const s = tripStart(t), e = tripEnd(t);
+  if (!s || !e) return "";
+  const d = Math.round((new Date(e + "T00:00:00") - new Date(s + "T00:00:00")) / 86400000);
+  if (!(d > 0)) return "당일";
+  return `${d}박 ${d + 1}일`;
+}
+
 export function dataUrlKB(dataUrl) {
   const b64 = dataUrl.split(",")[1] || "";
   return Math.round((b64.length * 3) / 4 / 1024);
+}
+
+/* ── 사진 확대 보기(라이트박스) ── */
+export function openLightbox(images, startIndex = 0) {
+  const list = (images || []).filter(Boolean);
+  if (!list.length) return null;
+  let i = Math.max(0, Math.min(list.length - 1, startIndex || 0));
+
+  const img = el("img", { class: "lbx-img", alt: "", draggable: "false" });
+  const count = el("div", { class: "lbx-count" });
+  const prev = el("button", { class: "lbx-nav prev", text: "‹", "aria-label": "이전 사진" });
+  const next = el("button", { class: "lbx-nav next", text: "›", "aria-label": "다음 사진" });
+  const closeBtn = el("button", { class: "lbx-x", text: "✕", "aria-label": "닫기" });
+  const wrap = el("div", { class: "lbx", role: "dialog", "aria-modal": "true" }, [img, count, closeBtn, prev, next]);
+
+  const paint = () => {
+    img.src = list[i];
+    count.textContent = `${i + 1} / ${list.length}`;
+    prev.classList.toggle("hidden", list.length < 2);
+    next.classList.toggle("hidden", list.length < 2);
+    count.classList.toggle("hidden", list.length < 2);
+  };
+  const go = (d) => {
+    if (list.length < 2) return;
+    i = (i + d + list.length) % list.length;
+    paint();
+  };
+  const close = () => {
+    wrap.classList.add("closing");
+    document.removeEventListener("keydown", onKey);
+    document.body.style.overflow = bodyOverflow;
+    setTimeout(() => wrap.remove(), 140);
+  };
+  const onKey = (e) => {
+    if (e.key === "Escape") { e.stopPropagation(); close(); }
+    else if (e.key === "ArrowLeft") go(-1);
+    else if (e.key === "ArrowRight") go(1);
+  };
+
+  prev.addEventListener("click", (e) => { e.stopPropagation(); go(-1); });
+  next.addEventListener("click", (e) => { e.stopPropagation(); go(1); });
+  closeBtn.addEventListener("click", (e) => { e.stopPropagation(); close(); });
+  wrap.addEventListener("click", (e) => { if (e.target === wrap || e.target === img) close(); });
+
+  // 좌우로 밀어 넘기기
+  let sx = 0, sy = 0, moved = false;
+  wrap.addEventListener("touchstart", (e) => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; moved = false; }, { passive: true });
+  wrap.addEventListener("touchmove", (e) => { const t = e.touches[0]; if (Math.abs(t.clientX - sx) > 10 || Math.abs(t.clientY - sy) > 10) moved = true; }, { passive: true });
+  wrap.addEventListener("touchend", (e) => {
+    const t = e.changedTouches[0];
+    const dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1);
+    else if (moved && Math.abs(dy) > 70) close();
+  }, { passive: true });
+
+  const bodyOverflow = document.body.style.overflow;
+  document.body.style.overflow = "hidden";
+  document.addEventListener("keydown", onKey);
+  paint();
+  document.body.append(wrap);
+  requestAnimationFrame(() => wrap.classList.add("on"));
+  return { close, go };
 }
 
 /* ── 소리 (Web Audio, iOS 대응) ── */

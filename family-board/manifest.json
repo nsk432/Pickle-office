@@ -1,10 +1,11 @@
 {
+  "id": "./",
   "name": "우리 가족 현황판",
   "short_name": "우리 가족",
   "description": "가족의 지금 모습, 스케줄·루틴, 실시간 가족톡, 여행 지도, 학습 놀이를 한 곳에서.",
   "lang": "ko",
   "dir": "ltr",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
@@ -13,14 +14,14 @@
   "theme_color": "#fff8f2",
   "categories": ["lifestyle", "productivity", "education"],
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
-    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "./icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ],
   "shortcuts": [
-    { "name": "가족톡", "short_name": "가족톡", "url": "./index.html#chat", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "일정", "short_name": "일정", "url": "./index.html#schedule", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "놀이", "short_name": "놀이", "url": "./index.html#games", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+    { "name": "가족톡", "short_name": "가족톡", "url": "./#chat", "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "일정", "short_name": "일정", "url": "./#schedule", "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "놀이", "short_name": "놀이", "url": "./#games", "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }

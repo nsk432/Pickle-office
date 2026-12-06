@@ -17,6 +17,7 @@ const KEY_CODE = "wb.code";
 const KEY_MEMBER = (code) => `wb.member.${code}`;
 const KEY_THEME = "wb.theme";
 const KEY_BOARD = "wb.board";
+const KEY_INSTALL_HIDE = "wb.installHide";
 
 let activeTab = "home";
 let unsubs = [];
@@ -33,13 +34,20 @@ boot();
 async function boot() {
   initTheme();
   registerSW();
+  initInstall();
   try { initDb(); } catch (e) { console.error(e); }
 
   const urlCode = new URLSearchParams(location.search).get("code");
   if (urlCode) {
     const code = urlCode.trim().toUpperCase();
     const meta = await safeReadMeta(code);
-    if (meta) { await enterBoard(code); hideBoot(); return; }
+    if (meta) {
+      localStorage.setItem(KEY_CODE, code); // 초대 링크로 들어온 코드 기억 (홈 화면 앱으로 열어도 이어지게)
+      await enterBoard(code);
+      refreshInstallUI();
+      hideBoot();
+      return;
+    }
     else { toast("가족 코드를 찾을 수 없어요", { icon: "🔍", sub: code }); history.replaceState(null, "", location.pathname); }
   }
 
@@ -354,7 +362,6 @@ function bindShell() {
   });
   window.addEventListener("wb:toggletheme", () => $("#btn-dark").click());
   window.addEventListener("wb:toggleboard", () => $("#btn-board").click());
-  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installPrompt = e; });
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkReminders(); });
   window.addEventListener("keydown", (e) => {
     if (e.key === "Enter") initAudio();
@@ -491,7 +498,7 @@ function applyTheme() {
   if (btn) btn.textContent = dark ? "☀️" : "🌙";
 }
 
-/* ───────── PWA ───────── */
+/* ───────── PWA (홈 화면 설치) ───────── */
 function registerSW() {
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
@@ -500,19 +507,145 @@ function registerSW() {
   }
 }
 
-async function doInstall() {
-  if (installPrompt) {
-    installPrompt.prompt();
-    const res = await installPrompt.userChoice;
-    if (res.outcome === "accepted") toast("홈 화면에 추가했어요", { icon: "📲" });
+function isStandalone() {
+  try {
+    return (window.matchMedia && (window.matchMedia("(display-mode: standalone)").matches || window.matchMedia("(display-mode: fullscreen)").matches || window.matchMedia("(display-mode: minimal-ui)").matches))
+      || window.navigator.standalone === true
+      || (document.referrer || "").startsWith("android-app://");
+  } catch (e) { return false; }
+}
+
+function initInstall() {
+  const onbBtn = $("#onb-install");
+  if (onbBtn) onbBtn.addEventListener("click", () => doInstall());
+  const goBtn = $("#ib-go");
+  if (goBtn) goBtn.addEventListener("click", () => doInstall());
+  const xBtn = $("#ib-x");
+  if (xBtn) xBtn.addEventListener("click", () => {
+    localStorage.setItem(KEY_INSTALL_HIDE, String(Date.now()));
+    refreshInstallUI();
+  });
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    installPrompt = e;
+    refreshInstallUI();
+  });
+  window.addEventListener("appinstalled", () => {
     installPrompt = null;
-    return;
+    localStorage.removeItem(KEY_INSTALL_HIDE);
+    toast("홈 화면에 앱으로 설치했어요", { icon: "📲", sub: "이제 아이콘으로 바로 열려요" });
+    refreshInstallUI();
+  });
+  try {
+    const mq = window.matchMedia("(display-mode: standalone)");
+    if (mq.addEventListener) mq.addEventListener("change", refreshInstallUI);
+  } catch (e) { /* noop */ }
+  setTimeout(refreshInstallUI, 400);
+}
+
+function refreshInstallUI() {
+  const standalone = isStandalone();
+  const hidAt = Number(localStorage.getItem(KEY_INSTALL_HIDE) || 0);
+  const dismissed = hidAt > 0 && Date.now() - hidAt < 7 * 86400000; // 닫으면 일주일은 다시 안 보여 줌
+  const onbBtn = $("#onb-install");
+  if (onbBtn) onbBtn.classList.toggle("hidden", standalone);
+  const bar = $("#install-bar");
+  if (bar) {
+    const main = $("#screen-main");
+    const inBoard = !!(main && !main.classList.contains("hidden"));
+    bar.classList.toggle("hidden", standalone || dismissed || !inBoard);
   }
-  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-  openModal({
-    title: "홈 화면에 추가하기",
-    body: el("div", { class: "hint", html: isIOS
-      ? "Safari에서 <b>공유 버튼</b>을 누르고 <b>‘홈 화면에 추가’</b>를 선택하세요.<br/><br/>그다음부터는 앱처럼 전체 화면으로 열립니다."
-      : "Chrome 주소창 오른쪽의 <b>⋮ 메뉴</b>에서 <b>‘앱 설치’</b> 또는 <b>‘홈 화면에 추가’</b>를 선택하세요.<br/><br/>이미 설치되어 있다면 브라우저 메뉴에 ‘설치’가 보여요." }),
+  const setBtn = $("#set-install");
+  if (setBtn) setBtn.textContent = standalone ? "설치됨" : "설치";
+  window.__pwa = { standalone, promptReady: !!installPrompt, ua: navigator.userAgent };
+}
+
+/* 설치 안내 (설치 프롬프트를 지원하지 않는 브라우저용) */
+function detectPlatform() {
+  const ua = navigator.userAgent || "";
+  if (/SamsungBrowser/i.test(ua)) return "samsung";
+  if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) return "ios";
+  if (/Android/i.test(ua)) return "android";
+  return "desktop";
+}
+
+const INSTALL_GUIDE = {
+  samsung: { label: "갤럭시 · 삼성 인터넷", steps: [
+    "화면 <b>맨 아래 가운데의 ≡ 메뉴</b> 버튼을 누르세요.",
+    "목록에서 <b>‘홈 화면에 추가’</b>를 누르고 <b>‘추가’</b>를 확인하세요.",
+  ] },
+  android: { label: "안드로이드 크롬", steps: [
+    "오른쪽 위 <b>⋮ 메뉴</b>를 누르세요.",
+    "<b>‘앱 설치’</b>(또는 ‘홈 화면에 추가’)를 누르고 <b>‘설치’</b>를 확인하세요.",
+  ] },
+  ios: { label: "아이폰 · 아이패드 사파리", steps: [
+    "사파리 아래쪽의 <b>공유 버튼(⬆️)</b>을 누르세요.",
+    "목록을 내려 <b>‘홈 화면에 추가’</b>를 누른 뒤 오른쪽 위 <b>‘추가’</b>를 확인하세요.",
+  ] },
+  desktop: { label: "컴퓨터 브라우저", steps: [
+    "주소창 오른쪽의 <b>설치 아이콘</b>이나 <b>⋮ 메뉴 → ‘앱 설치’</b>를 누르세요.",
+    "<b>‘설치’</b>를 확인하면 앱처럼 창이 열립니다.",
+  ] },
+};
+
+function openInstallGuide() {
+  const order = ["samsung", "android", "ios", "desktop"];
+  let cur = detectPlatform();
+  const tabs = el("div", { class: "ig-tabs" });
+  const list = el("div", { class: "ig-steps" });
+  for (const key of order) {
+    tabs.append(el("button", {
+      class: "chip" + (key === cur ? " on" : ""),
+      text: INSTALL_GUIDE[key].label,
+      onclick: () => { cur = key; paint(); },
+    }));
+  }
+  function paint() {
+    tabs.querySelectorAll(".chip").forEach((b, i) => b.classList.toggle("on", order[i] === cur));
+    list.innerHTML = "";
+    INSTALL_GUIDE[cur].steps.forEach((s, i) => {
+      list.append(el("div", { class: "ig-step" }, [
+        el("span", { class: "ig-num", text: String(i + 1) }),
+        el("div", { class: "ig-t", html: s }),
+      ]));
+    });
+  }
+  paint();
+  const body = el("div");
+  body.append(el("p", { class: "hint", style: { marginTop: "0" }, text: "설치하면 주소창 없는 전체 화면 앱으로 열려요. 가족마다 각자 폰·태블릿에 한 번씩 설치하면 돼요." }));
+  body.append(tabs);
+  body.append(list);
+  body.append(el("p", { class: "hint", style: { marginTop: "12px" }, html: "💡 <b>아이들 폰</b>은 보호자 폰에서 만든 가족 코드를 넣고 설치하면 같은 보드를 함께 봐요." }));
+  const modal = openModal({
+    title: "홈 화면에 앱으로 설치하기",
+    body,
+    footer: el("div", { class: "modal-foot" }, [el("button", { class: "btn", text: "확인", onclick: () => modal.close() })]),
   });
 }
+
+async function doInstall() {
+  if (isStandalone()) {
+    toast("이미 앱으로 실행 중이에요", { icon: "✅", sub: "홈 화면 아이콘으로 열면 주소창이 없어요" });
+    return;
+  }
+  if (installPrompt) {
+    const ev = installPrompt;
+    installPrompt = null;
+    try {
+      ev.prompt();
+      const res = await ev.userChoice;
+      if (res && res.outcome === "accepted") {
+        localStorage.removeItem(KEY_INSTALL_HIDE);
+        toast("앱을 설치했어요", { icon: "📲", sub: "홈 화면 아이콘으로 바로 열려요" });
+      } else {
+        toast("설치는 나중에 언제든 할 수 있어요", { icon: "🙂" });
+      }
+    } catch (e) {
+      openInstallGuide();
+    }
+    refreshInstallUI();
+    return;
+  }
+  openInstallGuide();
+}
+

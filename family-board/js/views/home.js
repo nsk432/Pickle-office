@@ -99,8 +99,16 @@ function renderMembers() {
       el("span", { class: "mc-name", text: m.name + (m.id === store.meId ? " (나)" : "") }),
       el("span", { class: "mc-online" + (on ? " on" : ""), title: on ? "앱 사용 중" : "오프라인" }),
     ]));
-    const stLabel = st.state ? store.statusLabel(st) : "상태를 알려 주세요";
-    card.append(el("div", { class: "mc-state", text: stLabel }));
+    const stLabel = st.state ? store.statusLabel(st, false) : "상태를 알려 주세요";
+    const stateLine = el("div", { class: "mc-state" }, [el("span", { text: stLabel })]);
+    if (st.place) stateLine.append(el("span", { class: "mc-place", text: "📍 " + st.place }));
+    card.append(stateLine);
+    const locBtn = el("button", {
+      class: "mc-loc" + (st.place ? " on" : ""),
+      text: st.place ? "📍 위치 바꾸기" : "📍 어디에요?",
+      onclick: () => openLocation(m.id),
+    });
+    card.append(locBtn);
     card.append(el("div", { class: "mc-eta", html: st.eta ? `귀가 예정 <b>${esc(st.eta)}</b>${st.updatedAt ? ` · ${relTime(st.updatedAt)} 업데이트` : ""}` : "귀가 예정 시간 없음" }));
     if (st.note) card.append(el("div", { class: "mc-note", text: "📝 " + st.note }));
 
@@ -124,14 +132,102 @@ function renderMembers() {
 
 async function setStatus(memberId, state) {
   try {
-    await mergePath(store.code, `status/${memberId}`, { state, updatedAt: Date.now(), by: store.meId });
-    if (state === "home") {
+    const patch = { state, updatedAt: Date.now(), by: store.meId };
+    // 집·잠으로 바뀌면 위치는 자동으로 지웁니다
+    if (state === "home" || state === "sleep") {
+      patch.place = null;
       const st = store.statusOf(memberId) || {};
-      if (st.eta) await mergePath(store.code, `status/${memberId}`, { eta: "" });
+      if (st.eta) patch.eta = null;
     }
+    await mergePath(store.code, `status/${memberId}`, patch);
+    if (state === "out" || state === "moving" || state === "academy") openLocation(memberId);
   } catch (e) {
     toast("상태를 저장하지 못했어요", { icon: "⚠️", sub: e?.message || "" });
   }
+}
+
+/* ── 지금 어디에 있는지 (위치 텍스트) ── */
+const FREQUENT_PLACES = ["마트", "병원", "놀이터", "카페", "친정/시댁", "친구집", "공원", "시장"];
+
+function recentKey() { return `wb.places.${store.code}`; }
+function getRecentPlaces() {
+  try { return (JSON.parse(localStorage.getItem(recentKey()) || "[]") || []).filter(Boolean); } catch (e) { return []; }
+}
+function addRecentPlace(p) {
+  const list = getRecentPlaces().filter((x) => x !== p);
+  list.unshift(p);
+  try { localStorage.setItem(recentKey(), JSON.stringify(list.slice(0, 8))); } catch (e) {}
+}
+
+async function savePlace(memberId, place) {
+  const val = String(place || "").trim().slice(0, 30);
+  const st = store.statusOf(memberId) || {};
+  const patch = { place: val || null, updatedAt: Date.now(), by: store.meId };
+  if (val && !st.state) patch.state = "out";
+  try {
+    await mergePath(store.code, `status/${memberId}`, patch);
+    if (val) addRecentPlace(val);
+    toast(val ? `${store.nameOf(memberId)} 📍 ${val}` : "위치를 지웠어요", { icon: val ? "📍" : "🧹" });
+    return true;
+  } catch (e) {
+    toast("위치를 저장하지 못했어요", { icon: "⚠️", sub: e?.message || "" });
+    return false;
+  }
+}
+
+function openLocation(memberId) {
+  const st = store.statusOf(memberId) || {};
+  const who = store.nameOf(memberId);
+  const input = el("input", {
+    class: "input", placeholder: "예) 이마트 운정점, 국립항공박물관, 할머니 댁",
+    value: st.place || "", maxlength: "30",
+  });
+  const body = el("div");
+  body.append(el("p", { class: "hint", style: { margin: "0 0 8px" }, text: `${who} 님이 지금 어디에 있나요?` }));
+  body.append(input);
+
+  const fav = el("div", { class: "place-chips" });
+  for (const p of FREQUENT_PLACES) {
+    fav.append(el("button", {
+      class: "chip" + (st.place === p ? " on" : ""), text: p,
+      onclick: async () => { if (await savePlace(memberId, p)) m.close(); },
+    }));
+  }
+  body.append(el("div", { class: "place-gt", text: "자주 가는 곳" }));
+  body.append(fav);
+
+  const recent = getRecentPlaces();
+  if (recent.length) {
+    const row = el("div", { class: "place-chips" });
+    for (const p of recent.slice(0, 4)) {
+      row.append(el("button", {
+        class: "chip" + (st.place === p ? " on" : ""), text: "🕘 " + p,
+        onclick: async () => { if (await savePlace(memberId, p)) m.close(); },
+      }));
+    }
+    body.append(el("div", { class: "place-gt", text: "최근에 적은 곳" }));
+    body.append(row);
+  }
+
+  const foot = el("div", { class: "modal-foot" }, [
+    el("button", {
+      class: "btn soft", text: "위치 비우기",
+      onclick: async () => {
+        await mergePath(store.code, `status/${memberId}`, { place: null, updatedAt: Date.now(), by: store.meId });
+        m.close();
+        toast(`${who} 위치를 비쳤어요`, { icon: "🧹" });
+      },
+    }),
+    el("button", {
+      class: "btn", text: "저장",
+      onclick: async () => {
+        if (!input.value.trim()) { toast("위치를 적거나 ‘위치 비우기’를 눌러 주세요", { icon: "📍" }); return; }
+        if (await savePlace(memberId, input.value)) m.close();
+      },
+    }),
+  ]);
+  const m = openModal({ title: "📍 지금 어디에 있나요?", body, footer: foot });
+  setTimeout(() => input.focus(), 160);
 }
 
 function openEta(memberId) {

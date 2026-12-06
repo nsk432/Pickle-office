@@ -1,5 +1,5 @@
 /* 우리 가족 현황판 서비스워커 — 앱 껍데기는 오프라인에서도 열립니다 */
-const CACHE = "wb-v2";
+const CACHE = "wb-v3";
 const LOCAL = [
   "./",
   "index.html",
@@ -10,6 +10,8 @@ const LOCAL = [
   "js/util.js",
   "js/store.js",
   "js/games-data.js",
+  "js/korea-map.js",
+  "js/korea-map-paths.js",
   "js/views/home.js",
   "js/views/schedule.js",
   "js/views/chat.js",
