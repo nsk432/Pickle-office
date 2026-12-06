@@ -1,5 +1,5 @@
 /* 승규 님 비서실 — 오프라인에서도 열리는 앱 셸 */
-var CACHE = "pickle-office-v32";
+var CACHE = "pickle-office-v33";
 var SHELL = [
   "./",
   "./index.html",
