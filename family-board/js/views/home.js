@@ -101,6 +101,7 @@ function renderMembers() {
       el("span", { class: "mc-emoji", text: m.emoji || "🙂" }),
       el("span", { class: "mc-name", text: m.name + (m.id === store.meId ? " (나)" : "") }),
       el("span", { class: "mc-online" + (on ? " on" : ""), title: on ? "앱 사용 중" : "오프라인" }),
+      el("button", { class: "mc-edit", text: "상태 바꾸기", title: `${m.name} 상태 바꾸기`, onclick: () => openBoardEdit(m.id) }),
     ]));
     const stLabel = st.state ? store.statusLabel(st, false) : "상태를 알려 주세요";
     const stateLine = el("div", { class: "mc-state" }, [el("span", { text: stLabel })]);
@@ -112,7 +113,14 @@ function renderMembers() {
       onclick: () => openLocation(m.id),
     });
     card.append(locBtn);
-    card.append(el("div", { class: "mc-eta", html: st.eta ? `귀가 예정 <b>${esc(st.eta)}</b>${st.updatedAt ? ` · ${relTime(st.updatedAt)} 업데이트` : ""}` : "귀가 예정 시간 없음" }));
+    const etaEl = el("div", { class: "mc-eta" });
+    if (st.eta) {
+      etaEl.innerHTML = `🕒 귀가 예정 <b>${esc(st.eta)}</b>`
+        + (st.updatedAt ? `<span class="mc-eta-sub"> · ${esc(relTime(st.updatedAt))} 업데이트</span>` : "");
+    } else {
+      etaEl.textContent = "🕒 귀가 예정 시간 없음";
+    }
+    card.append(etaEl);
     if (st.note) card.append(el("div", { class: "mc-note", text: "📝 " + st.note }));
 
     const chips = el("div", { class: "mc-chips" });
@@ -147,6 +155,96 @@ async function setStatus(memberId, state) {
   } catch (e) {
     toast("상태를 저장하지 못했어요", { icon: "⚠️", sub: e?.message || "" });
   }
+}
+
+/* ── 거실 보드: 카드에서 한 번에 상태·위치·귀가시간·한마디 바꾸기 ── */
+function openBoardEdit(memberId) {
+  const st = store.statusOf(memberId) || {};
+  const who = store.nameOf(memberId);
+  let state = st.state || null;
+
+  const body = el("div");
+  body.append(el("p", { class: "hint", style: { margin: "0 0 8px" }, text: `${who} 님의 지금 모습을 바꿔요.` }));
+
+  /* 7가지 상태 */
+  const grid = el("div", { class: "status-grid" });
+  const btns = [];
+  const paint = () => btns.forEach((b, i) => b.classList.toggle("on", STATUS_OPTIONS[i].key === state));
+  for (const o of STATUS_OPTIONS) {
+    const b = el("button", {
+      type: "button", class: "status-btn",
+      onclick: () => { state = state === o.key ? null : o.key; paint(); },
+    }, [
+      el("span", { class: "sb-ic", text: o.icon }),
+      el("span", { class: "sb-tx", text: o.label }),
+    ]);
+    btns.push(b);
+    grid.append(b);
+  }
+  paint();
+  body.append(el("div", { class: "place-gt", style: { marginTop: "0" }, text: "지금 상태" }), grid);
+
+  /* 위치 */
+  const placeInput = el("input", { class: "input", placeholder: "예) 이마트 운정점, 국립항공박물관, 할머니 댁", value: st.place || "", maxlength: "30" });
+  body.append(el("div", { class: "place-gt", text: "어디에 있나요?" }), placeInput);
+  const fav = el("div", { class: "place-chips" });
+  const favBtns = [];
+  const paintFav = () => favBtns.forEach((b, i) => b.classList.toggle("on", FREQUENT_PLACES[i] === placeInput.value.trim()));
+  for (const p of FREQUENT_PLACES) {
+    const b = el("button", {
+      type: "button", class: "chip", text: p,
+      onclick: () => { placeInput.value = placeInput.value.trim() === p ? "" : p; paintFav(); },
+    });
+    favBtns.push(b);
+    fav.append(b);
+  }
+  paintFav();
+  body.append(fav);
+
+  /* 귀가 예정 시간 */
+  const timeInput = el("input", { class: "input", type: "time", value: st.eta || "" });
+  body.append(el("div", { class: "place-gt", text: "귀가 예정 시간" }), timeInput);
+  const quick = el("div", { class: "row wrap", style: { marginTop: "6px" } });
+  for (const [label, delta] of [["+30분", 30], ["+1시간", 60], ["+2시간", 120]]) {
+    quick.append(el("button", {
+      type: "button", class: "chip", text: label,
+      onclick: () => { timeInput.value = addMinutes(hhmm(Date.now()), delta); },
+    }));
+  }
+  body.append(quick);
+
+  /* 한마디 */
+  const ta = el("textarea", { class: "input", placeholder: "예) 야근해서 9시쯤 들어가요", value: st.note || "" });
+  body.append(el("div", { class: "place-gt", text: "한마디" }), ta);
+
+  const foot = el("div", { class: "modal-foot" }, [
+    el("button", { class: "btn soft", text: "닫기", onclick: () => m.close() }),
+    el("button", {
+      class: "btn", text: "저장",
+      onclick: async () => {
+        const place = placeInput.value.trim().slice(0, 30);
+        const patch = {
+          state: state || null,
+          place: place || null,
+          eta: timeInput.value || "",
+          note: ta.value.trim(),
+          updatedAt: Date.now(),
+          by: store.meId,
+        };
+        // 집·잠으로 바꾸면 위치·귀가 시간은 지웁니다
+        if (state === "home" || state === "sleep") { patch.place = null; patch.eta = ""; }
+        try {
+          await mergePath(store.code, `status/${memberId}`, patch);
+          if (place) addRecentPlace(place);
+          m.close();
+          toast(`${who} · ${state ? store.statusLabel({ state }, false) : "상태 없음"}`, { icon: "✅" });
+        } catch (e) {
+          toast("상태를 저장하지 못했어요", { icon: "⚠️", sub: e?.message || "" });
+        }
+      },
+    }),
+  ]);
+  const m = openModal({ title: `${store.emojiOf(memberId)} ${who} 상태 바꾸기`, body, footer: foot });
 }
 
 /* ── 지금 어디에 있는지 (위치 텍스트) ── */
