@@ -77,8 +77,8 @@ body.board-mode .nt-date { font-size: .66rem; padding: 1px 7px; }
 body.board-mode .nt-body { display: none; }
 body.board-mode .nt-foot, body.board-mode .nt-readers { display: none; }
 body.board-mode .nt-list .nt-item:nth-child(n+2) { display: none; }
-body.board-mode .nt-more { margin-top: 5px; }
-body.board-mode .nt-more .btn { padding: 5px 9px; font-size: .72rem; border-radius: 9px; }
+body.board-mode .nt-more { margin-top: 5px; justify-content: flex-end; }
+body.board-mode .nt-more .btn { flex: none; padding: 5px 10px; font-size: .72rem; border-radius: 9px; }
 body.board-mode .notice-empty { padding: 7px 10px; margin-bottom: 7px; }
 body.board-mode .notice-empty .ne-t { font-size: .8rem; }
 
@@ -304,6 +304,12 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .status-btn .sb-ic { font-size: 1.3rem; line-height: 1.1; }
 .status-btn:active { transform: scale(.96); }
 .status-btn.on { background: var(--accent-soft); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+/* 태블릿처럼 넓은 화면에서는 7개 상태를 한 줄로 — 저장 버튼까지 스크롤 없이 */
+@media (min-width: 520px) {
+  .status-grid { grid-template-columns: repeat(7, 1fr); }
+  .status-btn { padding: 7px 2px; font-size: .74rem; }
+  .status-btn .sb-ic { font-size: 1.1rem; }
+}
 
 .pickup-item { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px dashed var(--line); }
 .pickup-item:last-child { border-bottom: 0; }
