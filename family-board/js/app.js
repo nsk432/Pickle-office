@@ -197,6 +197,13 @@ async function enterBoard(code, { picker = true } = {}) {
   }
 
   const hashTab = (location.hash || "").replace("#", "");
+  // 접속 표시: 새로고침 직후 이전 연결의 종료 신호에 덮이지 않도록 주기적으로 갱신
+  clearInterval(window.__presenceTimer);
+  window.__presenceTimer = setInterval(() => {
+    if (store.code && store.meId) setPresence(store.code, store.meId).catch(() => {});
+  }, 60000);
+  setTimeout(() => { if (store.code && store.meId) setPresence(store.code, store.meId).catch(() => {}); }, 4000);
+
   showTab(VIEWS[hashTab] ? hashTab : "home");
   applyTheme();
   document.title = `${store.meta?.name || "우리 가족"} · 현황판`;
