@@ -24,6 +24,7 @@ let currentDay = todayStr();
 let firstMessages = true;
 let lastMsgCount = 0;
 let installPrompt = null;
+let draftMembers = [];
 
 /* ───────── 부팅 ───────── */
 boot();
@@ -61,7 +62,6 @@ function hideBoot() {
 }
 
 /* ───────── 온보딩 ───────── */
-let draftMembers = [];
 
 function renderOnboarding() {
   const screen = $("#screen-onboarding");
