@@ -129,9 +129,18 @@ async function deleteNotice(n) {
   }
 }
 
+/* 같은 내용으로 다시 그리지 않기 (접속 표시 등 다른 변경 때 목록이 깜박·이동하지 않도록) */
+const lastSig = { home: "", full: "" };
+function signature(kind) {
+  return JSON.stringify([kind, store.meId, store.members || {}, store.notices || {}]);
+}
+
 /* ── 홈 요약 카드 ── */
 export function renderHome(box) {
   if (!box) return;
+  const sig = signature("home");
+  if (sig === lastSig.home && box.childElementCount) return;
+  lastSig.home = sig;
   box.innerHTML = "";
   const all = noticeList();
   const list = homeList();
@@ -164,6 +173,9 @@ export function renderHome(box) {
 /* ── 전체 목록 (일정 탭 · 전체 보기 모달) ── */
 export function renderFull(box) {
   if (!box) return;
+  const sig = signature("full");
+  if (sig === lastSig.full && box.childElementCount) return;
+  lastSig.full = sig;
   box.innerHTML = "";
   const all = noticeList();
   if (!all.length) {
