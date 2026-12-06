@@ -104,7 +104,10 @@ function renderMembers() {
       el("button", { class: "mc-edit", text: "상태 바꾸기", title: `${m.name} 상태 바꾸기`, onclick: () => openBoardEdit(m.id) }),
     ]));
     const stLabel = st.state ? store.statusLabel(st, false) : "상태를 알려 주세요";
-    const stateLine = el("div", { class: "mc-state" }, [el("span", { text: stLabel })]);
+    // 보드 모드에서는 이 상태가 카드 오른쪽 큰 글씨로, 위치 뱃지는 왼쪽 아래로 배치됩니다(CSS grid)
+    const stateLine = el("div", { class: "mc-state" }, [
+      el("span", { class: "mc-state-tx" + (st.state ? "" : " is-none"), text: stLabel }),
+    ]);
     if (st.place) stateLine.append(el("span", { class: "mc-place", text: "📍 " + st.place }));
     card.append(stateLine);
     const locBtn = el("button", {
@@ -121,7 +124,12 @@ function renderMembers() {
       etaEl.textContent = "🕒 귀가 예정 시간 없음";
     }
     card.append(etaEl);
-    if (st.note) card.append(el("div", { class: "mc-note", text: "📝 " + st.note }));
+    if (st.note) {
+      card.append(el("div", { class: "mc-note" }, [
+        el("span", { class: "mc-note-ic", text: "📝 " }),
+        el("span", { text: st.note }),
+      ]));
+    }
 
     const chips = el("div", { class: "mc-chips" });
     for (const o of STATUS_OPTIONS) {
