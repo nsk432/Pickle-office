@@ -55,7 +55,7 @@ function renderRoutines() {
     card.append(el("div", { class: "row", style: { marginBottom: "6px" } }, [
       el("span", { text: `${m.emoji || ""} ${m.name}`, style: { fontWeight: "800", fontSize: ".9rem" } }),
       el("span", { class: "spacer" }),
-      el("span", { class: "tiny muted", text: `${doneCount}/${list.length}` }),
+      el("span", { class: "tiny muted", text: `🌟 ${store.scores?.[m.id]?.stamps || 0} · ${doneCount}/${list.length}` }),
     ]));
     card.append(el("div", { class: "routine-progress" }, [el("i", { style: { width: pct + "%" } })]));
     const items = el("div", { class: "routine-list" });
@@ -79,7 +79,7 @@ function renderRoutines() {
   if (!any) {
     box.append(el("div", { class: "empty", html: "<span class='big'>🌱</span>아직 루틴이 없어요.<br/>‘+ 루틴’으로 양치·숙제·가방 챙기기를 더해 보세요." }));
   } else {
-    box.append(el("div", { class: "stamp-row", html: `🌟 내 칭찬 스탬프 <b>${stamps}</b>개 · 날짜가 바뀌면 체크가 새로 시작돼요` }));
+    box.append(el("div", { class: "stamp-row", html: `🌟 칭찬 스탬프는 루틴을 모두 마친 사람에게 하루 한 번 쌓여요 · 날짜가 바뀌면 체크가 새로 시작돼요` }));
   }
   void today;
 }
@@ -95,7 +95,7 @@ async function toggleRoutine(memberId, routineId, next) {
       const doneNow = list.filter((r) => (r.id === routineId ? true : store.isRoutineDone(r.id))).length;
       if (list.length && doneNow === list.length && !store.routineDone?.[`__reward_${memberId}`]) {
         await writePath(store.code, `routineDone/${today}/__reward_${memberId}`, true);
-        await mergePath(store.code, `scores/${store.meId}`, { stamps: (store.scores?.[store.meId]?.stamps || 0) + 1 });
+        await mergePath(store.code, `scores/${memberId}`, { stamps: (store.scores?.[memberId]?.stamps || 0) + 1 });
         beep("win");
         toast(`${store.nameOf(memberId)} 오늘 루틴 완성! 칭찬 스탬프 +1`, { icon: "🌟", sub: "정말 잘했어요" });
       }
