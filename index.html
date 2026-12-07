@@ -685,7 +685,32 @@
   .rf-arrow{flex:0 0 auto;font-size:11px;color:#B08CA0;transition:transform .2s ease}
   .rf[open] .rf-arrow{transform:rotate(180deg)}
   .rf-body{padding:2px 14px 14px;background:#FFFDF9}
+  .rf-mode{
+    display:flex;gap:6px;margin-top:10px;padding:4px;
+    background:#FBF1F6;border:1px solid #EBD8E3;border-radius:12px;
+  }
+  .rf-mode-btn{
+    flex:1 1 0;min-width:0;min-height:36px;display:flex;align-items:center;justify-content:center;gap:5px;
+    font-family:inherit;font-size:12.5px;font-weight:800;letter-spacing:-0.03em;color:#8A6079;line-height:1.2;
+    background:transparent;border:1px solid transparent;border-radius:9px;
+    transition:background .18s ease,color .18s ease,box-shadow .18s ease;
+  }
+  .rf-mode-btn:active{transform:scale(.99)}
+  .rf-mode-btn[aria-selected="true"]{
+    color:#FFF6FA;background:linear-gradient(160deg,#8A3F62,#5C2440);
+    border-color:#5C2440;box-shadow:0 6px 14px -12px rgba(92,36,64,.9);
+  }
   .rf-field{display:block;margin-top:11px}
+  .rf-tip{
+    display:block;margin-top:8px;padding:9px 10px;
+    font-size:10.5px;font-weight:600;color:#7E4A63;line-height:1.55;
+    background:#FDF3F8;border:1px dashed #E7C9D9;border-radius:10px;
+    word-break:break-word;overflow-wrap:anywhere;
+  }
+  .rf-tip[hidden]{display:none}
+  .rf-tip b{font-weight:800;color:#7B3555}
+  .rf-opt{font-weight:600;color:var(--ink-3)}
+  .rf-tip--last{margin-top:10px}
   .rf-label{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:#7B3555;letter-spacing:-0.02em;margin-bottom:5px}
   .rf-label i{
     flex:0 0 16px;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;
@@ -737,6 +762,9 @@
     .rf-body{padding:2px 13px 13px}
     .rf-input{font-size:16px;padding:11px 11px}
     .rf-input::placeholder{font-size:13px}
+    .rf-mode{gap:5px;padding:4px}
+    .rf-mode-btn{min-height:40px;font-size:12px}
+    .rf-tip{font-size:10.5px;padding:9px 9px}
     .rf-row{flex-direction:column;align-items:stretch;gap:10px}
     .rf-field--no{flex:0 0 auto;width:96px}
     .rf-check{font-size:12.5px;padding:11px}
@@ -1289,23 +1317,30 @@
         <span class="rf-ico" aria-hidden="true">🎬</span>
         <span class="rf-sum-text">
           <b>새 릴스 제작 요청</b>
-          <small>벤치마킹 릴스·타오바오 영상 주소만 넣으면 요청 문구가 완성돼요</small>
+          <small>📱 모바일은 릴스·상품 링크만 붙여넣으면 돼요 · 💻 PC는 영상 직링크+캡션</small>
         </span>
         <span class="rf-arrow" aria-hidden="true">▾</span>
       </summary>
       <div class="rf-body">
+        <div class="rf-mode" role="tablist" aria-label="입력 모드 선택">
+          <button class="rf-mode-btn" id="rfModeMobile" type="button" role="tab" aria-selected="false" aria-controls="rfBench">📱 모바일</button>
+          <button class="rf-mode-btn" id="rfModePc" type="button" role="tab" aria-selected="true" aria-controls="rfBench">💻 PC</button>
+        </div>
         <label class="rf-field" for="rfBench">
-          <span class="rf-label"><i aria-hidden="true">1</i> 벤치마킹 릴스 영상 주소</span>
+          <span class="rf-label" id="rfBenchLabel"><i aria-hidden="true">1</i> 벤치마킹 릴스 영상 주소</span>
           <input class="rf-input" id="rfBench" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://www.instagram.com/reel/...">
         </label>
+        <p class="rf-tip" id="rfBenchTip" hidden>인스타 앱 릴스 화면에서 <b>공유 → 링크 복사</b>한 주소를 그대로 붙여넣으면 돼요. (예: https://www.instagram.com/reel/...)</p>
         <label class="rf-field" for="rfTaobao">
-          <span class="rf-label"><i aria-hidden="true">2</i> 타오바오 영상 주소</span>
+          <span class="rf-label" id="rfTaobaoLabel"><i aria-hidden="true">2</i> 타오바오 영상 주소</span>
           <input class="rf-input" id="rfTaobao" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://cloud.video.taobao.com/...mp4">
         </label>
+        <p class="rf-tip" id="rfTaobaoTip" hidden>타오바오 앱 <b>공유 → 링크 복사</b>로 나온 문구나 주소를 그대로 붙여넣으세요 (원본 영상은 피클이 직접 추출해요)</p>
         <label class="rf-field" for="rfCaption">
-          <span class="rf-label"><i aria-hidden="true">3</i> 벤치마킹 릴스 게시물 내용</span>
+          <span class="rf-label" id="rfCaptionLabel"><i aria-hidden="true">3</i> 벤치마킹 릴스 게시물 내용</span>
           <textarea class="rf-input rf-area" id="rfCaption" rows="5" placeholder="릴스 설명·캡션·해시태그를 통째로 붙여넣어 주세요"></textarea>
         </label>
+        <p class="rf-tip rf-tip--last" id="rfCaptionTip" hidden>모바일에선 비워두셔도 돼요. 릴스 주소에서 확인하거나, 복사한 요청 문구와 함께 <b>릴스 화면 캡처</b>를 피클 채팅에 같이 보내 주세요.</p>
         <div class="rf-row">
           <label class="rf-field rf-field--no" for="rfNo">
             <span class="rf-label">상품 번호</span>
@@ -2353,6 +2388,81 @@
   }
 
   /* ---------- 새 릴스 제작 요청 폼 ---------- */
+  var RF_MODE_KEY = "pickle_office_rf_mode";
+  var RF_MODE = "pc";
+
+  function rfStoredMode() {
+    try {
+      var saved = localStorage.getItem(RF_MODE_KEY);
+      if (saved === "mobile" || saved === "pc") return saved;
+    } catch (e) {}
+    var narrow = false;
+    try { narrow = window.matchMedia("(max-width: 768px)").matches; } catch (e) { narrow = window.innerWidth <= 768; }
+    return narrow ? "mobile" : "pc";
+  }
+
+  var RF_MODE_TEXT = {
+    pc: {
+      benchLabel: '<i aria-hidden="true">1</i> 벤치마킹 릴스 영상 주소',
+      benchPlaceholder: "https://www.instagram.com/reel/...",
+      taobaoLabel: '<i aria-hidden="true">2</i> 타오바오 영상 주소',
+      taobaoPlaceholder: "https://cloud.video.taobao.com/...mp4",
+      taobaoType: "url",
+      taobaoInputmode: "url",
+      captionLabel: '<i aria-hidden="true">3</i> 벤치마킹 릴스 게시물 내용',
+      captionPlaceholder: "릴스 설명·캡션·해시태그를 통째로 붙여넣어 주세요",
+      captionRequired: true
+    },
+    mobile: {
+      benchLabel: '<i aria-hidden="true">1</i> 벤치마킹 릴스 주소',
+      benchPlaceholder: "인스타 앱 공유 → 링크 복사한 주소 붙여넣기",
+      taobaoLabel: '<i aria-hidden="true">2</i> 타오바오 상품 링크 (공유 문구 그대로)',
+      taobaoPlaceholder: "【淘宝】... https://e.tb.cn/... 그대로 붙여넣기",
+      taobaoType: "text",
+      taobaoInputmode: "text",
+      captionLabel: '<i aria-hidden="true">3</i> 벤치마킹 릴스 게시물 내용 <span class="rf-opt">(선택)</span>',
+      captionPlaceholder: "모바일에선 비워두셔도 돼요 (릴스 화면 캡처를 함께 보내 주세요)",
+      captionRequired: false
+    }
+  };
+
+  function rfApplyMode(mode, persist) {
+    RF_MODE = mode === "mobile" ? "mobile" : "pc";
+    var t = RF_MODE_TEXT[RF_MODE];
+    var mobile = RF_MODE === "mobile";
+
+    var bm = $("rfModeMobile"), bp = $("rfModePc");
+    if (bm) bm.setAttribute("aria-selected", mobile ? "true" : "false");
+    if (bp) bp.setAttribute("aria-selected", mobile ? "false" : "true");
+
+    if ($("rfBenchLabel")) $("rfBenchLabel").innerHTML = t.benchLabel;
+    if ($("rfBench")) $("rfBench").placeholder = t.benchPlaceholder;
+    if ($("rfTaobaoLabel")) $("rfTaobaoLabel").innerHTML = t.taobaoLabel;
+    if ($("rfCaptionLabel")) $("rfCaptionLabel").innerHTML = t.captionLabel;
+    if ($("rfCaption")) $("rfCaption").placeholder = t.captionPlaceholder;
+
+    var tb = $("rfTaobao");
+    if (tb && tb.getAttribute("type") !== t.taobaoType) {
+      var keep = tb.value;
+      tb.setAttribute("type", t.taobaoType);
+      tb.value = keep;
+    }
+    if (tb) {
+      tb.setAttribute("inputmode", t.taobaoInputmode);
+      tb.setAttribute("autocapitalize", "off");
+      tb.setAttribute("placeholder", t.taobaoPlaceholder);
+    }
+
+    ["rfBenchTip", "rfTaobaoTip", "rfCaptionTip"].forEach(function (id) {
+      var node = $(id);
+      if (node) node.hidden = !mobile;
+    });
+
+    if (persist) {
+      try { localStorage.setItem(RF_MODE_KEY, RF_MODE); } catch (e) {}
+    }
+  }
+
   function rfVal(id) {
     var node = $(id);
     return node && typeof node.value === "string" ? node.value.trim() : "";
@@ -2370,38 +2480,61 @@
   function rfRequestBody() {
     var no = rfProductNo();
     var preview = $("rfPreview").checked;
-    return [
-      "🎬 새 릴스 제작 요청 (" + no + "번)",
-      "",
-      "· 상품 번호: " + no + "번",
-      "· 벤치마킹 릴스: " + rfVal("rfBench"),
-      "· 타오바오 원본 영상: " + rfVal("rfTaobao"),
-      "",
-      "[벤치마킹 릴스 게시물 내용]",
-      rfVal("rfCaption"),
-      "",
+    var mobile = RF_MODE === "mobile";
+    var caption = rfVal("rfCaption");
+
+    var head = mobile
+      ? [
+        "🎬 새 릴스 제작 요청 (" + no + "번)",
+        "",
+        "· 상품 번호: " + no + "번",
+        "· 벤치마킹 릴스: " + rfVal("rfBench"),
+        "· 타오바오 상품 링크(원본 영상 추출 필요): " + rfVal("rfTaobao"),
+        "",
+        "[벤치마킹 릴스 게시물 내용]",
+        caption || "(모바일 요청 — 벤치마킹 릴스 링크 또는 첨부한 캡처 이미지에서 확인)",
+        ""
+      ]
+      : [
+        "🎬 새 릴스 제작 요청 (" + no + "번)",
+        "",
+        "· 상품 번호: " + no + "번",
+        "· 벤치마킹 릴스: " + rfVal("rfBench"),
+        "· 타오바오 원본 영상: " + rfVal("rfTaobao"),
+        "",
+        "[벤치마킹 릴스 게시물 내용]",
+        caption,
+        ""
+      ];
+
+    var steps = [
       "이대로 " + no + "번 릴스 진행해줘:",
-      "1) 벤치마킹 릴스의 후킹·컷 호흡·자막 톤을 분석해 템플릿으로 정리하고, 타오바오 원본 영상으로 새로 편집 (벤치마킹 계정 영상은 그대로 쓰지 않기).",
+      mobile
+        ? "1) 벤치마킹 릴스(링크 또는 첨부 캡처)의 후킹·컷 호흡·자막 톤·게시물 내용을 분석해 템플릿으로 정리하고, 타오바오 링크에서 원본 영상을 추출해 새로 편집 (벤치마킹 계정 영상은 그대로 쓰지 않기)."
+        : "1) 벤치마킹 릴스의 후킹·컷 호흡·자막 톤을 분석해 템플릿으로 정리하고, 타오바오 원본 영상으로 새로 편집 (벤치마킹 계정 영상은 그대로 쓰지 않기).",
       "2) 9:16 · Pretendard 자막 · 우측 상단 '광고' · @꿀템공략 워터마크 유지, 원본이 무음이면 무료 BGM 자동 삽입.",
       "3) 쿠팡 파트너스 링크 발급 후 링크 페이지 " + no + "번으로 등록.",
       preview
         ? "4) 편집 영상 먼저 보여주고 내 확인을 받은 뒤 인스타·스레드·틱톡 3채널에 동시 업로드 (캡션에 대가성 문구 포함)."
         : "4) 확인 없이 인스타·스레드·틱톡 3채널에 바로 동시 업로드 (캡션에 대가성 문구 포함)."
-    ].join("\n");
+    ];
+
+    return head.concat(steps).join("\n");
   }
 
   function rfValidate() {
+    var mobile = RF_MODE === "mobile";
     if (!rfVal("rfBench")) {
       $("rfBench").focus();
-      toast("벤치마킹 릴스 영상 주소를 넣어 주세요");
+      toast(mobile ? "벤치마킹 릴스 주소를 넣어 주세요" : "벤치마킹 릴스 영상 주소를 넣어 주세요");
       return false;
     }
     if (!rfVal("rfTaobao")) {
       $("rfTaobao").focus();
-      toast("타오바오 영상 주소를 넣어 주세요");
+      toast(mobile ? "타오바오 공유 문구나 링크를 넣어 주세요" : "타오바오 영상 주소를 넣어 주세요");
       return false;
     }
-    if (!rfVal("rfCaption")) {
+    if (!mobile && RF_MODE_TEXT[RF_MODE].captionRequired && !rfVal("rfCaption")) {
       $("rfCaption").focus();
       toast("벤치마킹 릴스 게시물 내용을 붙여넣어 주세요");
       return false;
@@ -2423,6 +2556,19 @@
     if (!$("rfNo").value && RL && RL.nextProduct && RL.nextProduct.no) {
       $("rfNo").value = RL.nextProduct.no;
     }
+
+    rfApplyMode(rfStoredMode(), false);
+
+    ["rfModeMobile", "rfModePc"].forEach(function (id) {
+      var btn = $(id);
+      if (!btn) return;
+      btn.addEventListener("click", function () {
+        var next = id === "rfModeMobile" ? "mobile" : "pc";
+        if (next === RF_MODE) return;
+        rfApplyMode(next, true);
+        toast(next === "mobile" ? "📱 모바일 모드로 바꿨어요" : "💻 PC 모드로 바꿨어요");
+      });
+    });
 
     $("rfCopy").addEventListener("click", function () {
       if (!rfValidate()) return;
