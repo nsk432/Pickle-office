@@ -893,3 +893,7 @@ body.board-mode .day-dd { min-width: 40px; font-size: .68rem; }
 .tts-row .chip { font-size: .72rem; padding: 5px 10px; }
 .msg-say { margin-left: 5px; font-size: .72rem; opacity: .65; vertical-align: -1px; }
 .msg-say:active { transform: scale(.9); }
+
+/* 판을 다 채운 뒤 새 판으로 넘어간 표시 */
+.plate-done { font-size: .78rem; margin-left: 2px; align-self: center; }
+body.board-mode .plate-done { font-size: .7rem; }

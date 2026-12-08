@@ -36,10 +36,11 @@ function membersForBoard() {
 function praiseRow(m, compact) {
   const st = store.praiseStats(m.id);
   const can = store.canPraise();
-  const plate = el("div", { class: "plate" + (st.plate === 0 && st.total > 0 ? " full" : ""), title: `이번 판 ${st.plate}/${st.goal}` });
+  const plate = el("div", { class: "plate" + (st.plate === 0 && st.total > 0 ? " full" : ""), title: st.plate === 0 && st.total > 0 ? `판 완성! 다음 도장부터 새 판 (${st.plate}/${st.goal})` : `이번 판 ${st.plate}/${st.goal}` });
   for (let i = 1; i <= st.goal; i++) {
     plate.append(el("i", { class: i <= st.plate ? "on" : "" }));
   }
+  if (st.plate === 0 && st.total > 0) plate.append(el("span", { class: "plate-done", text: "🎉" }));
   const books = el("span", { class: "praise-books", title: `지금까지 ${st.total}개`, html: `📚 <b>${st.books}</b>` });
 
   const right = el("div", { class: "praise-right" }, [
