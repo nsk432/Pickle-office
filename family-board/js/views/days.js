@@ -111,16 +111,16 @@ function renderBoardCard(box, renderPickup) {
   } else {
     const d = all[0];
     const n = dday(d.date);
-    card.append(el("button", { class: "bdays-main", type: "button", onclick: () => openForm(d) }, [
-      el("span", { class: "bdays-dd num", text: n === 0 ? "오늘" : ddayLabel(d.date) }),
-      el("span", { class: "bdays-tx" }, [
-        el("b", { text: d.title }),
-        el("span", { text: mdwLabel(d.date) }),
+    card.append(el("div", { class: "bdays-line" }, [
+      el("button", { class: "bdays-main", type: "button", onclick: () => openForm(d) }, [
+        el("span", { class: "bdays-dd num", text: n === 0 ? "오늘" : ddayLabel(d.date) }),
+        el("span", { class: "bdays-tx" }, [
+          el("b", { text: d.title }),
+          el("span", { text: mdwLabel(d.date) }),
+        ]),
       ]),
+      all.length > 1 ? el("button", { class: "bdays-more", type: "button", text: `+${all.length - 1}`, title: `다가오는 날 ${all.length}개 모두 보기`, onclick: openAll }) : null,
     ]));
-    if (all.length > 1) {
-      card.append(el("button", { class: "bdays-more", type: "button", text: `+ ${all.length - 1}개 더`, onclick: openAll }));
-    }
   }
 
   card.append(el("div", { class: "bsplit" }));
