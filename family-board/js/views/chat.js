@@ -1,5 +1,5 @@
 // 가족톡 — 앱 안에서 바로 주고받는 실시간 메시지
-import { $, el, esc, toast, hhmm, todayStr, dateLabel } from "../util.js";
+import { $, el, esc, toast, hhmm, todayStr, dateLabel, speak, stopSpeak, canSpeak } from "../util.js";
 import { pushPath, writePath } from "../db.js";
 import { store, QUICK_MESSAGES, BOARD_ID } from "../store.js";
 
@@ -13,6 +13,10 @@ export function mount(container) {
   container.innerHTML = `
     <section class="chat-wrap">
       <div class="chat-list" id="c-list"></div>
+      <div class="tts-row">
+        <button class="chip" id="c-tts">🔇 읽어 주기</button>
+        <span class="tiny muted">새 메시지를 소리 내어 읽어요</span>
+      </div>
       <div class="quick-row" id="c-quick"></div>
       <div class="chat-input-bar">
         <textarea id="c-input" rows="1" placeholder="${store.isBoard() ? "거실 보드 이름으로 보내요…" : "가족에게 한마디…"}" enterkeyhint="send"></textarea>
@@ -28,6 +32,8 @@ export function mount(container) {
     quick.append(el("button", { text: q, onclick: () => send(q) }));
   }
   $("#c-send", root).addEventListener("click", () => send(inputEl.value));
+  $("#c-tts", root).addEventListener("click", () => toggleTts());
+  paintTts();
   inputEl.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(inputEl.value); }
   });
@@ -38,7 +44,24 @@ export function mount(container) {
   update();
 }
 
-export function unmount() { mounted = false; }
+export function unmount() { mounted = false; stopSpeak(); }
+
+function ttsOn() { try { return localStorage.getItem(`wb.tts.${store.code}`) === "1"; } catch (e) { return false; } }
+function paintTts() {
+  const b = $("#c-tts", root);
+  if (!b) return;
+  const on = ttsOn();
+  b.classList.toggle("on", on);
+  b.textContent = on ? "🔊 읽어 주기 켜짐" : "🔇 읽어 주기";
+}
+function toggleTts() {
+  if (!canSpeak()) return toast("이 브라우저는 읽어 주기를 지원하지 않아요", { icon: "🔇" });
+  const next = !ttsOn();
+  try { localStorage.setItem(`wb.tts.${store.code}`, next ? "1" : "0"); } catch (e) { /* noop */ }
+  paintTts();
+  if (next) speak("좋아요, 새 메시지를 소리 내어 읽어 줄게요.");
+  else stopSpeak();
+}
 
 export function update() {
   if (!root || !root.isConnected || !mounted) return;
@@ -67,7 +90,13 @@ export function update() {
         el("div", { class: "nm", text: me ? "나" : store.nameOf(m.memberId) }),
         el("div", { class: "bub" }, [
           el("div", { class: "txt", text: m.text || "" }),
-          el("div", { class: "tm", text: hhmm(m.ts || Date.now()) }),
+          el("div", { class: "tm" }, [
+            el("span", { text: hhmm(m.ts || Date.now()) }),
+            canSpeak() ? el("button", {
+              class: "msg-say", text: "🔊", "aria-label": "소리 내어 읽기",
+              onclick: (e) => { e.stopPropagation(); speak(`${store.nameOf(m.memberId)}: ${m.text || ""}`); },
+            }) : null,
+          ].filter(Boolean)),
         ]),
       ]),
     ]));

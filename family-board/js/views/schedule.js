@@ -1,8 +1,8 @@
 // 일정 — 매일 루틴 + 요일별 고정 일정
 import { $, el, esc, toast, openModal, confirmDialog, todayStr, DAY_KO, toMin } from "../util.js";
-import { mergePath, writePath, pushPath, removePath } from "../db.js";
+import { mergePath, writePath, pushPath, removePath, increment } from "../db.js";
 import { store } from "../store.js";
-import { beep, vibrate } from "../util.js";
+import { beep, vibrate, confetti } from "../util.js";
 import { renderFull as renderNotices, openNoticeForm } from "./notices.js";
 
 let root = null;
@@ -54,7 +54,6 @@ function renderRoutines() {
   if (!box) return;
   box.innerHTML = "";
   const members = store.memberList();
-  const today = todayStr();
   let any = false;
   for (const m of members) {
     const list = store.routinesFor(m.id);
@@ -66,7 +65,7 @@ function renderRoutines() {
     card.append(el("div", { class: "row", style: { marginBottom: "6px" } }, [
       el("span", { text: `${m.emoji || ""} ${m.name}`, style: { fontWeight: "800", fontSize: ".9rem" } }),
       el("span", { class: "spacer" }),
-      el("span", { class: "tiny muted", text: `🌟 ${store.scores?.[m.id]?.stamps || 0} · ${doneCount}/${list.length}` }),
+      el("span", { class: "tiny muted", text: `🌟 ${store.praiseStats(m.id).total} · ${doneCount}/${list.length}` }),
     ]));
     card.append(el("div", { class: "routine-progress" }, [el("i", { style: { width: pct + "%" } })]));
     const items = el("div", { class: "routine-list" });
@@ -86,13 +85,12 @@ function renderRoutines() {
     card.append(items);
     box.append(card);
   }
-  const stamps = store.scores?.[store.meId]?.stamps || 0;
+  const stamps = store.praiseStats(store.meId).total;
   if (!any) {
     box.append(el("div", { class: "empty", html: "<span class='big'>🌱</span>아직 루틴이 없어요.<br/>‘+ 루틴’으로 양치·숙제·가방 챙기기를 더해 보세요." }));
   } else {
-    box.append(el("div", { class: "stamp-row", html: `🌟 칭찬 스탬프는 루틴을 모두 마친 사람에게 하루 한 번 쌓여요 · 날짜가 바뀌면 체크가 새로 시작돼요` }));
+    box.append(el("div", { class: "stamp-row", html: `🌟 루틴을 <b>모두</b> 마치면 칭찬 스티커가 하루 한 번 붙어요 (지금 내 스티커 ${stamps}개) · 날짜가 바뀌면 체크가 새로 시작돼요` }));
   }
-  void today;
 }
 
 async function toggleRoutine(memberId, routineId, next) {
@@ -106,9 +104,16 @@ async function toggleRoutine(memberId, routineId, next) {
       const doneNow = list.filter((r) => (r.id === routineId ? true : store.isRoutineDone(r.id))).length;
       if (list.length && doneNow === list.length && !store.routineDone?.[`__reward_${memberId}`]) {
         await writePath(store.code, `routineDone/${today}/__reward_${memberId}`, true);
-        await mergePath(store.code, `scores/${memberId}`, { stamps: (store.scores?.[memberId]?.stamps || 0) + 1 });
+        await mergePath(store.code, `praise/${memberId}`, { total: increment(1), lastAt: Date.now(), lastBy: store.meId });
+        const st = store.praiseStats(memberId);
         beep("win");
-        toast(`${store.nameOf(memberId)} 오늘 루틴 완성! 칭찬 스탬프 +1`, { icon: "🌟", sub: "정말 잘했어요" });
+        confetti({ count: 30 });
+        const plate = (st.total + 1) % st.goal;
+        toast(`${store.nameOf(memberId)} 루틴 완성! 칭찬 스티커 +1`, {
+          icon: "🌟",
+          sub: plate === 0 ? `도장판 완성 · ${store.praiseReward()} 받았어요!` : `${st.goal - plate}개 더 모으면 ${store.praiseReward()}`,
+          ms: 5200,
+        });
       }
     } else {
       await removePath(store.code, `routineDone/${today}/${routineId}`);

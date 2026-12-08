@@ -3,9 +3,16 @@ import { $, el, esc, toast, openModal, todayStr, dateLabel, hhmm, toMin, addMinu
 import { mergePath, writePath } from "../db.js";
 import { store, STATUS_OPTIONS } from "../store.js";
 import { renderHome as renderNotices } from "./notices.js";
+import * as Prep from "./prep.js";
+import * as Praise from "./praise.js";
+import * as Days from "./days.js";
+import * as Weather from "../weather.js";
 
 let root = null;
 let clockTimer = null;
+let wxAt = 0;
+
+const isBoardLayout = () => document.body.classList.contains("board-mode");
 
 export function mount(container) {
   root = container;
@@ -18,10 +25,15 @@ export function mount(container) {
         </div>
         <div class="now">
           <div class="t" id="h-time">--:--</div>
-          <div class="d" id="h-date"></div>
+          <div class="d"><span id="h-date"></span><span class="wx hidden" id="h-wx"></span></div>
         </div>
       </div>
       <div id="h-notices"></div>
+      <div class="glance-wrap" id="h-glance">
+        <div id="h-prep"></div>
+        <div id="h-praise"></div>
+        <div id="h-days"></div>
+      </div>
       <div class="member-grid" id="h-members"></div>
       <div class="card">
         <div class="card-h"><h3>🚗 오늘 픽업 담당</h3><span class="spacer"></span><span class="tiny muted" id="h-pickup-date"></span></div>
@@ -38,10 +50,16 @@ export function mount(container) {
     </section>`;
   tickClock();
   clockTimer = setInterval(tickClock, 1000 * 15);
+  window.addEventListener("wb:layout", onLayout);
   update();
 }
 
-export function unmount() { if (clockTimer) { clearInterval(clockTimer); clockTimer = null; } }
+function onLayout() { if (root && root.isConnected) update(); }
+
+export function unmount() {
+  if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
+  window.removeEventListener("wb:layout", onLayout);
+}
 
 function tickClock() {
   const t = $("#h-time", root || document);
@@ -78,9 +96,27 @@ export function update() {
   }
   renderMembers();
   renderNotices($("#h-notices", root));
+  renderGlance();
   renderPickup();
   renderTimeline();
   renderTodayEvents();
+}
+
+/* ── 🎒 준비물 · 🌟 칭찬 · 🎂 다가오는 날 (거실 보드에서는 한 줄로) ── */
+function renderGlance() {
+  const compact = isBoardLayout();
+  Prep.renderCard($("#h-prep", root), { compact });
+  Praise.renderCard($("#h-praise", root), { compact });
+  Days.renderCard($("#h-days", root), { compact });
+  paintWeather(compact);
+}
+
+function paintWeather(compact) {
+  const node = $("#h-wx", root);
+  if (!node) return;
+  if (Date.now() - wxAt < 60000) return;
+  wxAt = Date.now();
+  Weather.paint(node, { compact });
 }
 
 function renderMembers() {

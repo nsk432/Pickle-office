@@ -52,6 +52,37 @@ export function addMinutes(hhmmStr, delta) {
   return String(Math.floor(total / 60)).padStart(2, "0") + ":" + String(total % 60).padStart(2, "0");
 }
 export function nowMin(d = new Date()) { return d.getHours() * 60 + d.getMinutes(); }
+/* ── 남은 날짜 (오늘 기준) ── */
+export function dday(dateStr) {
+  const s = String(dateStr || "").slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+  const t = new Date(s + "T00:00:00");
+  if (isNaN(t.getTime())) return null;
+  const now = new Date(todayStr() + "T00:00:00");
+  return Math.round((t - now) / 86400000);
+}
+export function ddayLabel(dateStr) {
+  const d = dday(dateStr);
+  if (d === null) return "";
+  if (d === 0) return "오늘";
+  if (d === 1) return "내일";
+  if (d === -1) return "어제";
+  if (d > 0) return d <= 7 ? `D-${d}` : `${d}일 뒤`;
+  return `${-d}일 지남`;
+}
+export function mdwLabel(dateStr) {
+  const s = String(dateStr || "").slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return "";
+  const d = new Date(s + "T00:00:00");
+  if (isNaN(d.getTime())) return s;
+  return `${d.getMonth() + 1}/${d.getDate()}(${DAY_KO[d.getDay()]})`;
+}
+export function addDaysStr(days) {
+  const d = new Date();
+  d.setDate(d.getDate() + Number(days || 0));
+  return todayStr(d);
+}
+
 export function relTime(ts) {
   if (!ts) return "";
   const diff = (Date.now() - ts) / 1000;
@@ -292,6 +323,44 @@ export function beep(pattern = "soft") {
 }
 
 export function vibrate(ms = 20) { if (navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} }
+
+/* ── 축하 색종이 (이미지 없이 이모지 + CSS, 데이터 0) ── */
+export function confetti({ count = 26 } = {}) {
+  if (document.body.classList.contains("calm")) return;
+  const ICONS = ["🎉", "⭐", "✨", "🎊", "💛", "🌟", "🩵"];
+  const wrap = el("div", { class: "confetti", "aria-hidden": "true" });
+  for (let i = 0; i < count; i++) {
+    const s = el("span", { text: ICONS[i % ICONS.length] });
+    s.style.left = (Math.random() * 100).toFixed(1) + "%";
+    s.style.fontSize = (13 + Math.random() * 15).toFixed(0) + "px";
+    s.style.animationDelay = (Math.random() * 0.4).toFixed(2) + "s";
+    s.style.animationDuration = (1.15 + Math.random() * 0.9).toFixed(2) + "s";
+    s.style.setProperty("--dx", (Math.random() * 130 - 65).toFixed(0) + "px");
+    wrap.append(s);
+  }
+  document.body.append(wrap);
+  setTimeout(() => wrap.remove(), 2600);
+}
+
+/* ── 소리 내어 읽기 (기기 안에서만, 데이터 0) ── */
+export function canSpeak() { return "speechSynthesis" in window && typeof SpeechSynthesisUtterance === "function"; }
+export function speak(text, { rate = 0.95 } = {}) {
+  if (!canSpeak()) return false;
+  const t = String(text || "").trim();
+  if (!t) return false;
+  try {
+    const u = new SpeechSynthesisUtterance(t.slice(0, 300));
+    u.lang = "ko-KR";
+    u.rate = rate;
+    u.pitch = 1.05;
+    const ko = (speechSynthesis.getVoices() || []).find((v) => /^ko/i.test(v.lang));
+    if (ko) u.voice = ko;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+    return true;
+  } catch (e) { return false; }
+}
+export function stopSpeak() { try { speechSynthesis.cancel(); } catch (e) { /* noop */ } }
 
 export function copyText(text) {
   if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);

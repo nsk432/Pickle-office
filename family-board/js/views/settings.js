@@ -70,6 +70,21 @@ function renderSettings() {
       </div>
 
       <div class="card">
+        <div class="card-h"><h3>🌟 칭찬 스티커</h3></div>
+        <div class="set-line">
+          <div><div class="sl-t">보상 목표</div><div class="sl-d">스티커 ${store.praiseGoal()}개 모으면 보상 1개</div></div>
+          <span class="spacer"></span>
+          <button class="btn sm soft" id="set-praise-goal">바꾸기</button>
+        </div>
+        <div class="set-line">
+          <div><div class="sl-t">보상</div><div class="sl-d">${esc(store.praiseReward())}</div></div>
+          <span class="spacer"></span>
+          <button class="btn sm soft" id="set-praise-reward">바꾸기</button>
+        </div>
+        <p class="hint" style="margin:10px 0 0">스티커는 보호자 폰이나 거실 보드에서 줄 수 있어요. 루틴을 모두 마치면 하루 한 번 자동으로 붙어요.</p>
+      </div>
+
+      <div class="card">
         <div class="card-h"><h3>📱 이 기기</h3></div>
         <div class="set-line">
           <div>
@@ -149,7 +164,7 @@ function renderSettings() {
         </div>
       </div>
 
-      <p class="hint center" style="margin:8px 0 4px">우리 가족 현황판 v1.0.0 · 무료 Firebase Spark 요금제 · 데이터는 가족 코드로만 접근</p>
+      <p class="hint center" style="margin:8px 0 4px">우리 가족 현황판 v1.1.0 · 무료 Firebase Spark 요금제 · 데이터는 가족 코드로만 접근</p>
     </section>`;
 
   renderMembers();
@@ -157,6 +172,8 @@ function renderSettings() {
 
   $("#set-name", root).addEventListener("click", editFamilyName);
   $("#set-add-member", root).addEventListener("click", () => memberForm());
+  $("#set-praise-goal", root).addEventListener("click", praiseGoalForm);
+  $("#set-praise-reward", root).addEventListener("click", praiseRewardForm);
   $("#set-me", root).addEventListener("click", () => { window.dispatchEvent(new CustomEvent("wb:pickme")); });
   $("#set-copy-code", root).addEventListener("click", async () => { await copyText(store.code); toast("가족 코드를 복사했어요", { icon: "📋" }); });
   $("#set-copy-link", root).addEventListener("click", async () => { await copyText(link); toast("초대 링크를 복사했어요", { icon: "🔗" }); });
@@ -216,6 +233,46 @@ function editFamilyName() {
   ]);
   const m = openModal({ title: "가족 이름", body: input, footer: foot });
   setTimeout(() => input.focus(), 100);
+}
+
+function praiseGoalForm() {
+  const n = el("input", { class: "input", type: "number", min: "2", max: "20", step: "1", value: String(store.praiseGoal()) });
+  const body = el("div");
+  body.append(el("p", { class: "hint", style: { marginTop: "0" }, text: "스티커를 몇 개 모으면 보상 하나를 줄까요? (2~20개)" }));
+  body.append(n);
+  const foot = el("div", { class: "modal-foot" }, [
+    el("button", { class: "btn soft", text: "취소", onclick: () => m.close() }),
+    el("button", {
+      class: "btn", text: "저장", onclick: async () => {
+        const v = Math.round(Number(n.value));
+        if (!(v >= 2 && v <= 20)) return toast("2~20 사이로 정해 주세요", { icon: "🔢" });
+        await mergePath(store.code, "meta", { praiseGoal: v, updatedAt: Date.now() });
+        m.close();
+        toast(`이제 스티커 ${v}개 = 보상 1개`, { icon: "🌟" });
+      },
+    }),
+  ]);
+  const m = openModal({ title: "칭찬 보상 목표", body, footer: foot });
+  setTimeout(() => n.focus(), 120);
+}
+
+function praiseRewardForm() {
+  const t = el("input", { class: "input", value: store.praiseReward(), maxlength: "20", placeholder: "예) 책 1권, 아이스크럼 1개" });
+  const body = el("div");
+  body.append(el("p", { class: "hint", style: { marginTop: "0" }, text: "도장판을 다 채웠을 때 아이가 받는 보상이에요." }));
+  body.append(t);
+  const foot = el("div", { class: "modal-foot" }, [
+    el("button", { class: "btn soft", text: "취소", onclick: () => m.close() }),
+    el("button", {
+      class: "btn", text: "저장", onclick: async () => {
+        await mergePath(store.code, "meta", { praiseReward: t.value.trim() || "책 1권", updatedAt: Date.now() });
+        m.close();
+        toast("보상을 바꿨어요", { icon: "🎁" });
+      },
+    }),
+  ]);
+  const m = openModal({ title: "칭찬 보상", body, footer: foot });
+  setTimeout(() => t.focus(), 120);
 }
 
 function memberForm(member = null) {

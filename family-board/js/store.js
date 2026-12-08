@@ -1,7 +1,13 @@
 // 앱 공용 상태 (모든 화면이 같은 데이터를 구독합니다)
-import { DAY_KO, todayStr, tripStart } from "./util.js";
+import { DAY_KO, todayStr, tripStart, dday } from "./util.js";
 
 export const COLORS = ["#ff7a59", "#1f9d92", "#6b7cff", "#f2a13a", "#e86aa6", "#59b95a", "#8a76e8", "#e2683c"];
+
+const isTodayTs = (ts) => {
+  if (!ts) return false;
+  const d = new Date(ts);
+  return todayStr(d) === todayStr();
+};
 
 /* 거실 공용 보드 — 구성원이 아닌 '기기 사용자'입니다.
    현황판 4명 카드는 그대로 두고, 접속 표시(presence)도 건드리지 않습니다. */
@@ -47,6 +53,9 @@ export const store = {
   events: {},
   routines: {},
   routineDone: {},   // 오늘 완료된 루틴
+  prep: {},          // 🎒 준비물
+  praise: {},        // 🌟 칭찬 스티커 (구성원별 누적)
+  days: {},          // 🎂 다가오는 날 (생일·행사)
   reward: {},        // 오늘 칭찬 스탬프 지급 여부
   messages: [],
   trips: {},
@@ -108,6 +117,64 @@ export const store = {
       .map(([id, t]) => ({ id, ...t }))
       .sort((a, b) => tripStart(b).localeCompare(tripStart(a)) || ((b.createdAt || 0) - (a.createdAt || 0)));
   },
+  /* ── 🎒 준비물 ── */
+  prepList() {
+    return Object.entries(this.prep || {})
+      .map(([id, p]) => ({ id, ...p }))
+      .sort((a, b) => {
+        if (!!a.done !== !!b.done) return a.done ? 1 : -1;
+        const da = a.dueDate || "9999-99-99";
+        const db = b.dueDate || "9999-99-99";
+        if (da !== db) return da.localeCompare(db);
+        return (a.createdAt || 0) - (b.createdAt || 0);
+      });
+  },
+  /* 오늘·내일 챙길 것 + 오늘 마친 것 */
+  prepToday(maxAhead = 1) {
+    const all = this.prepList();
+    return all.filter((p) => {
+      const d = p.dueDate ? dday(p.dueDate) : 0;
+      if (d === null) return !p.done;
+      if (d < -1 || d > maxAhead) return false;
+      if (p.done) {
+        // 마친 것은 오늘 마친 것만 보여 줍니다 (날짜 있는 준비물은 당일까지)
+        if (!p.dueDate) return isTodayTs(p.doneAt);
+        return d >= 0;
+      }
+      return true;
+    });
+  },
+  prepPendingRequests() {
+    return this.prepList().filter((p) => p.request && !p.done).length;
+  },
+  prepWho(memberId) {
+    if (!memberId || memberId === "family") return "가족";
+    return this.nameOf(memberId);
+  },
+
+  /* ── 🌟 칭찬 스티커 ── */
+  praiseGoal() { const n = Number(this.meta?.praiseGoal); return n >= 2 && n <= 20 ? Math.round(n) : 5; },
+  praiseReward() { return this.meta?.praiseReward || "책 1권"; },
+  praiseOf(memberId) { return this.praise?.[memberId] || {}; },
+  praiseStats(memberId) {
+    const total = Math.max(0, Number(this.praiseOf(memberId).total) || 0);
+    const goal = this.praiseGoal();
+    const books = Math.floor(total / goal);
+    return { total, goal, books, plate: total % goal, level: 1 + books };
+  },
+  /* 도장을 줄 수 있는가 — 보호자만 (거실 보드에서는 보여 주기만) */
+  canPraise() {
+    return this.roleOf(this.meId) === "parent";
+  },
+
+  /* ── 🎂 다가오는 날 ── */
+  daysList({ upcomingOnly = false } = {}) {
+    return Object.entries(this.days || {})
+      .map(([id, d]) => ({ id, ...d }))
+      .filter((d) => !upcomingOnly || (dday(d.date) !== null && dday(d.date) >= 0))
+      .sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));
+  },
+
   totalBest(memberId) {
     const s = this.scores?.[memberId] || {};
     return ["math", "geo", "eng"].reduce((acc, k) => acc + (s?.[k]?.best || 0), 0);
@@ -118,5 +185,6 @@ export function resetStore() {
   Object.assign(store, {
     meta: {}, members: {}, status: {}, pickup: {}, events: {}, routines: {}, routineDone: {},
     reward: {}, messages: [], trips: {}, scores: {}, presence: {}, notices: {}, unread: 0,
+    prep: {}, praise: {}, days: {},
   });
 }

@@ -753,3 +753,143 @@ body.dark .quiz-opt.no { background: #3a2320; }
   body.board-mode .mc-emoji { font-size: 1.8rem; }
   body.board-mode .mc-edit { font-size: .66rem; padding: 3px 8px; }
 }
+
+/* ────────────────────────────────────────────────
+   🎒 준비물 · 🌟 칭찬 스티커 · 🎂 다가오는 날
+   ──────────────────────────────────────────────── */
+.glance-wrap { display: block; }
+.glance-wrap > div { min-width: 0; }
+
+/* 🎒 준비물 */
+.prep-h, .praise-h, .days-h { margin-bottom: 8px; }
+.prep-reqbadge { font-size: .68rem; font-weight: 800; color: var(--accent); background: var(--accent-soft); padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+.prep-list { display: grid; gap: 6px; }
+.prep-item { display: flex; align-items: center; gap: 9px; padding: 8px 9px; border-radius: 13px; background: var(--bg2); }
+.prep-item.req { background: color-mix(in srgb, var(--sun) 15%, var(--bg2)); }
+.prep-item.done { opacity: .7; }
+.prep-ck {
+  width: 26px; height: 26px; flex: none; border-radius: 9px; border: 2px solid var(--line);
+  background: var(--card); display: grid; place-content: center; color: transparent; font-size: .78rem; font-weight: 900;
+}
+.prep-item.done .prep-ck { background: var(--teal); border-color: var(--teal); color: #fff; }
+.prep-main { flex: 1; min-width: 0; cursor: pointer; }
+.prep-t { font-weight: 800; font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prep-item.done .prep-t { text-decoration: line-through; color: var(--muted); }
+.prep-meta { display: flex; align-items: center; gap: 5px; font-size: .72rem; color: var(--muted); margin-top: 1px; flex-wrap: wrap; }
+.prep-dot { opacity: .6; }
+.prep-due.today { color: var(--accent); font-weight: 800; }
+.prep-due.late { color: #e2564a; font-weight: 800; }
+.prep-tag { color: var(--accent); font-weight: 800; }
+.prep-all { width: 100%; margin-top: 8px; padding: 6px; font-size: .74rem; font-weight: 800; color: var(--muted); }
+.prep-empty { font-size: .78rem; color: var(--muted); line-height: 1.55; padding: 4px 2px 2px; }
+.prep-chips { display: flex; gap: 5px; flex-wrap: wrap; }
+.prep-chip {
+  display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 999px;
+  background: var(--bg2); font-size: .74rem; font-weight: 700; color: var(--ink-soft); max-width: 100%; min-width: 0;
+}
+.prep-chip .pc-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.prep-chip .pc-ic { opacity: .55; font-size: .8rem; }
+.prep-chip .pc-d { color: var(--muted); font-size: .66rem; flex: none; }
+.prep-chip.done { opacity: .55; }
+.prep-chip.done .pc-t { text-decoration: line-through; }
+.prep-chip.req { background: color-mix(in srgb, var(--sun) 20%, var(--card)); }
+.prep-more { font-size: .7rem; color: var(--muted); font-weight: 800; align-self: center; }
+
+/* 🌟 칭찬 스티커 */
+.praise-goal { white-space: nowrap; }
+.praise-list { display: grid; gap: 5px; }
+.praise-row {
+  display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 13px;
+  background: var(--bg2); cursor: pointer;
+}
+.pr-emoji { font-size: 1.25rem; flex: none; }
+.pr-name { display: flex; flex-direction: column; flex: none; }
+.pr-n { font-weight: 800; font-size: .86rem; white-space: nowrap; }
+.pr-lv { font-size: .6rem; color: var(--muted); font-weight: 800; }
+.plate { display: flex; gap: 3px; flex: 1; min-width: 0; }
+.plate i { width: 16px; height: 16px; border-radius: 50%; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); flex: none; }
+.plate i.on { background: var(--sun); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--sun) 65%, #9c6f0d); }
+.praise-right { display: flex; align-items: center; gap: 6px; margin-left: auto; flex: none; }
+.praise-books { font-size: .74rem; color: var(--muted); font-weight: 700; white-space: nowrap; }
+.praise-books b { color: var(--ink); font-size: .9rem; }
+.praise-add {
+  display: inline-flex; align-items: center; gap: 3px; padding: 5px 9px; border-radius: 10px;
+  background: var(--accent-soft); color: var(--accent); font-weight: 900; font-size: .74rem; white-space: nowrap;
+}
+.praise-add:active { transform: scale(.94); }
+.plate.big { justify-content: center; gap: 7px; }
+.plate.big i { width: 34px; height: 34px; }
+.praise-sum { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; margin-bottom: 10px; }
+.ps-n { font-size: 1rem; }
+.ps-b { font-size: 1rem; }
+.ps-l { font-size: .74rem; color: var(--muted); }
+.stamp-done { text-align: center; padding: 4px 0 2px; }
+.sd-ring {
+  position: relative; width: 132px; height: 132px; margin: 0 auto 12px; border-radius: 50%;
+  border: 4px solid var(--accent); background: var(--accent-soft); display: grid; place-content: center;
+  animation: stampPop .5s cubic-bezier(.2,1.5,.4,1);
+}
+.sd-emoji { font-size: 3rem; }
+.sd-stamp { position: absolute; left: 0; right: 0; bottom: 14px; font-size: .62rem; font-weight: 900; color: var(--accent); letter-spacing: .04em; transform: rotate(-9deg); }
+@keyframes stampPop { from { transform: scale(.45) rotate(-14deg); opacity: 0 } }
+.sd-title { font-size: 1.28rem; font-weight: 900; }
+.sd-sub { font-size: .84rem; color: var(--muted); margin-top: 4px; }
+.sd-foot { font-size: .78rem; margin-top: 10px; color: var(--teal); font-weight: 800; }
+
+/* 🎂 다가오는 날 */
+.days-list { display: grid; gap: 5px; }
+.day-row { display: flex; align-items: center; gap: 9px; padding: 7px 9px; border-radius: 13px; background: var(--bg2); cursor: pointer; }
+.day-row.today { background: var(--accent-soft); }
+.day-dd { flex: none; min-width: 48px; text-align: center; font-size: .7rem; font-weight: 900; color: var(--muted); background: var(--card); border-radius: 9px; padding: 4px 5px; white-space: nowrap; }
+.day-dd.soon { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--card)); }
+.day-main { min-width: 0; }
+.day-t { font-weight: 800; font-size: .88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.day-meta { display: flex; gap: 6px; font-size: .7rem; color: var(--muted); flex-wrap: wrap; }
+.days-chips { display: flex; gap: 5px; flex-wrap: wrap; }
+.day-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px; background: var(--bg2); font-size: .74rem; font-weight: 700; max-width: 100%; min-width: 0; }
+.day-chip .dc-dd { color: var(--accent); font-weight: 900; flex: none; }
+.day-chip .dc-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.day-chip.today { background: var(--accent-soft); }
+
+/* 🌤️ 날씨 */
+.wx { margin-left: 7px; font-weight: 800; color: var(--ink-soft); white-space: nowrap; }
+
+/* ── 📺 거실 보드: 준비물·칭찬·다가오는 날을 한 줄 3칸으로 ── */
+body.board-mode .glance-wrap { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 7px; margin-bottom: 7px; align-items: stretch; }
+body.board-mode .glance-wrap .card { margin-bottom: 0; height: 100%; padding: 7px 10px; border-radius: 16px; }
+body.board-mode .prep-h, body.board-mode .praise-h, body.board-mode .days-h { margin-bottom: 5px; gap: 5px; }
+body.board-mode .prep-h h3, body.board-mode .praise-h h3, body.board-mode .days-h h3 { font-size: .78rem; }
+body.board-mode .prep-reqbadge { font-size: .6rem; padding: 2px 6px; }
+body.board-mode .glance-wrap .btn.sm { padding: 2px 8px; font-size: .68rem; border-radius: 8px; }
+body.board-mode .prep-chips, body.board-mode .days-chips { flex-wrap: nowrap; overflow: hidden; }
+body.board-mode .prep-chip, body.board-mode .day-chip { flex: none; font-size: .74rem; padding: 3px 8px; }
+body.board-mode .prep-empty { font-size: .76rem; padding: 1px 0; }
+body.board-mode .praise-list { gap: 2px; }
+body.board-mode .praise-row { padding: 2px 7px; border-radius: 10px; gap: 7px; }
+body.board-mode .pr-emoji { font-size: 1rem; }
+body.board-mode .pr-n { font-size: .82rem; }
+body.board-mode .pr-lv { display: none; }
+body.board-mode .plate { gap: 2px; flex: none; }
+body.board-mode .plate i { width: 11px; height: 11px; }
+body.board-mode .praise-books { font-size: .7rem; }
+body.board-mode .praise-add { padding: 3px 8px; font-size: .7rem; }
+body.board-mode .pa-t { display: none; }
+body.board-mode .praise-goal { display: none; }
+body.board-mode .day-dd { min-width: 40px; font-size: .68rem; }
+@media (max-width: 900px) {
+  body.board-mode .glance-wrap { grid-template-columns: 1fr 1fr; }
+  body.board-mode .glance-wrap > div:last-child { grid-column: 1 / -1; }
+}
+
+/* ── 🎉 색종이 ── */
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 440; overflow: hidden; }
+.confetti span { position: absolute; top: -28px; line-height: 1; animation: confFall 1.6s linear forwards; }
+@keyframes confFall {
+  to { transform: translate(var(--dx, 0px), 106vh) rotate(540deg); opacity: .85; }
+}
+
+/* ── 🔊 읽어 주기 ── */
+.tts-row { display: flex; align-items: center; gap: 8px; padding: 0 2px 4px; }
+.tts-row .chip { font-size: .72rem; padding: 5px 10px; }
+.msg-say { margin-left: 5px; font-size: .72rem; opacity: .65; vertical-align: -1px; }
+.msg-say:active { transform: scale(.9); }

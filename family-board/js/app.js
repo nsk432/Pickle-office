@@ -1,7 +1,7 @@
 // 앱 진입점 — 온보딩, 라우팅, 실시간 구독, 알림, 테마
 import {
   $, el, esc, toast, openModal, confirmDialog, todayStr, hhmm, dateLabel, randomCode, randomId,
-  copyText, beep, initAudio, DAY_KO,
+  copyText, beep, initAudio, DAY_KO, speak,
 } from "./util.js";
 import { initDb, listen, writePath, mergePath, readPath, setPresence } from "./db.js";
 import { store, resetStore, DEFAULT_MEMBERS, COLORS, BOARD_ID, BOARD_EMOJI, BOARD_LABEL, BOARD_DESC } from "./store.js";
@@ -28,6 +28,8 @@ let lastMsgCount = 0;
 let installPrompt = null;
 let draftMembers = [];
 let mePrompted = false;
+let firstPrep = true;
+let lastPrepOpen = 0;
 
 /* ───────── 부팅 ───────── */
 boot();
@@ -259,6 +261,9 @@ function attachListeners(code) {
   on("events", (v) => { store.events = v || {}; emit(); checkReminders(); });
   on("routines", (v) => { store.routines = v || {}; emit(); });
   on(`routineDone/${todayStr()}`, (v) => { store.routineDone = v || {}; emit(); });
+  on("prep", (v) => { store.prep = v || {}; emit(); onPrepChanged(); });
+  on("praise", (v) => { store.praise = v || {}; emit(); });
+  on("days", (v) => { store.days = v || {}; emit(); });
   on("messages", (v) => { store.messages = Object.values(v || {}) || []; emit(); onMessagesChanged(); }, { limit: 100 });
   on("trips", (v) => { store.trips = v || {}; emit(); });
   on("notices", (v) => { store.notices = v || {}; emit(); });
@@ -310,6 +315,7 @@ function applyBoardMode(id) {
       document.body.classList.add("board-mode");
       localStorage.setItem(KEY_BOARD, "1");
       localStorage.setItem(KEY_BOARD_AUTO, "1");
+      window.dispatchEvent(new CustomEvent("wb:layout"));
     }
     return;
   }
@@ -317,6 +323,7 @@ function applyBoardMode(id) {
     document.body.classList.remove("board-mode");
     localStorage.setItem(KEY_BOARD, "0");
     localStorage.removeItem(KEY_BOARD_AUTO);
+    window.dispatchEvent(new CustomEvent("wb:layout"));
   }
 }
 
@@ -404,6 +411,7 @@ function bindShell() {
     const on = document.body.classList.toggle("board-mode");
     localStorage.setItem(KEY_BOARD, on ? "1" : "0");
     localStorage.removeItem(KEY_BOARD_AUTO); // 직접 켜고 끄면 자동 설정은 해제
+    window.dispatchEvent(new CustomEvent("wb:layout"));
     toast(on ? "거실 보드 모드 (큰 글씨)" : "보드 모드 해제", { icon: "📺" });
   });
   window.addEventListener("wb:pickme", openMemberPicker);
@@ -452,8 +460,25 @@ function onMessagesChanged() {
       beep("ding");
       if (document.hidden) showSystemNotification(`${who} · 가족톡`, latest.text, "chat");
     }
+    // 🔊 읽어 주기를 켜 두면 새 메시지를 소리 내어 읽어 줍니다 (거실 태블릿)
+    if (latest.memberId !== store.meId && ttsOn()) speak(`${store.nameOf(latest.memberId)}: ${latest.text}`);
   }
   lastMsgCount = msgs.length;
+}
+
+function ttsOn() { try { return localStorage.getItem(`wb.tts.${store.code}`) === "1"; } catch (e) { return false; } }
+
+/* 🙋 아이가 준비물을 부탁하면 보호자 화면에 알려 줍니다 */
+function onPrepChanged() {
+  const n = store.prepList().filter((p) => p.request && !p.done).length;
+  if (firstPrep) { firstPrep = false; lastPrepOpen = n; return; }
+  if (n > lastPrepOpen && (store.isBoard() || store.roleOf(store.meId) === "parent")) {
+    const list = store.prepList().filter((p) => p.request && !p.done);
+    const latest = list.reduce((a, b) => ((b.createdAt || 0) > (a.createdAt || 0) ? b : a), {});
+    toast(`🙋 ${store.prepWho(latest.memberId)} 부탁 · ${latest.title}`, { icon: "🙋", sub: "준비물을 챙겨 주세요", ms: 5200 });
+    beep("ding");
+  }
+  lastPrepOpen = n;
 }
 
 function updateChatBadge(forceRead = false) {

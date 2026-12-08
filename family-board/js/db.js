@@ -3,7 +3,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
   getDatabase, ref, set, get, update, remove, push, onValue, onDisconnect, query, limitToLast,
-  serverTimestamp, off, goOnline,
+  serverTimestamp, off, goOnline, increment,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./config.js";
 
@@ -68,4 +68,4 @@ export async function setPresence(code, memberId) {
   window.addEventListener("beforeunload", () => { try { set(r, { online: false, at: Date.now() }); } catch (e) {} });
 }
 
-export { serverTimestamp };
+export { serverTimestamp, increment };

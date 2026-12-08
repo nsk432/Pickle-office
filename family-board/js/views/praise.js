@@ -1,0 +1,149 @@
+// 🌟 칭찬 스티커 — 보호자가 도장을 찍으면 판이 차고, 다 차면 보상(책 구입권)이 쌓입니다.
+import { el, toast, openModal, confirmDialog, confetti, beep, vibrate, speak } from "../util.js";
+import { mergePath, increment } from "../db.js";
+import { store } from "../store.js";
+
+export function renderCard(target, { compact = false } = {}) {
+  if (!target) return;
+  const box = target;
+  box.innerHTML = "";
+  const card = el("div", { class: "card praise-card" + (compact ? " compact" : "") });
+
+  const members = compact ? membersForBoard() : store.memberList();
+  card.append(el("div", { class: "card-h praise-h" }, [
+    el("h3", { html: "🌟 칭찬 스티커" }),
+    el("span", { class: "spacer" }),
+    el("span", { class: "praise-goal tiny muted", text: `${store.praiseGoal()}개 = ${store.praiseReward()}` }),
+  ]));
+
+  if (!members.length) {
+    card.append(el("div", { class: "prep-empty", text: "구성원을 추가하면 칭찬 스티커를 쓸 수 있어요." }));
+    box.append(card);
+    return;
+  }
+
+  const list = el("div", { class: "praise-list" });
+  for (const m of members) list.append(praiseRow(m, compact));
+  card.append(list);
+  box.append(card);
+}
+
+function membersForBoard() {
+  const kids = store.children();
+  return (kids.length ? kids : store.memberList()).slice(0, 4);
+}
+
+function praiseRow(m, compact) {
+  const st = store.praiseStats(m.id);
+  const can = store.canPraise();
+  const plate = el("div", { class: "plate" + (st.plate === 0 && st.total > 0 ? " full" : ""), title: `이번 판 ${st.plate}/${st.goal}` });
+  for (let i = 1; i <= st.goal; i++) {
+    plate.append(el("i", { class: i <= st.plate ? "on" : "" }));
+  }
+  const books = el("span", { class: "praise-books", title: `지금까지 ${st.total}개`, html: `📚 <b>${st.books}</b>` });
+
+  const right = el("div", { class: "praise-right" }, [
+    books,
+    can && m.id !== store.meId ? el("button", {
+      class: "praise-add", "aria-label": `${m.name} 칭찬 스티커 주기`,
+      onclick: (e) => { e.stopPropagation(); give(m); },
+    }, [el("span", { text: "🌟" }), el("span", { class: "pa-t", text: "도장" })]) : null,
+  ].filter(Boolean));
+
+  const row = el("div", {
+    class: "praise-row" + (st.plate === 0 && st.total > 0 ? " just-full" : ""),
+    onclick: () => openDetail(m),
+  }, [
+    el("span", { class: "pr-emoji", text: m.emoji || "🙂" }),
+    el("span", { class: "pr-name" }, [
+      el("span", { class: "pr-n", text: m.name }),
+      el("span", { class: "pr-lv", text: "Lv." + st.level }),
+    ]),
+    plate,
+    right,
+  ]);
+  return row;
+}
+
+async function give(m) {
+  if (!store.canPraise()) {
+    toast("칭찬 스티커는 부모님만 줄 수 있어요", { icon: "🔒", sub: "보호자 폰이나 거실 보드에서 찍어 주세요" });
+    return;
+  }
+  const goal = store.praiseGoal();
+  const before = store.praiseStats(m.id);
+  const total = before.total + 1;
+  try {
+    await mergePath(store.code, `praise/${m.id}`, {
+      total: increment(1), lastAt: Date.now(), lastBy: store.meId,
+    });
+  } catch (e) {
+    toast("스티커를 저장하지 못했어요", { icon: "⚠️", sub: e?.message || "" });
+    return;
+  }
+  const plate = total % goal;
+  beep(plate === 0 ? "win" : "ding");
+  vibrate(18);
+  if (plate === 0) {
+    confetti({ count: 34 });
+    celebrate(m, { ...before, total, plate, books: Math.floor(total / goal) });
+  } else {
+    confetti({ count: 14 });
+    toast(`${m.name} 칭찬 도장 +1`, { icon: "🌟", sub: `${goal - plate}개 더 모으면 ${store.praiseReward()}` });
+  }
+}
+
+/* 도장판이 다 찼을 때 — 아이가 보는 축하 화면 */
+function celebrate(m, st) {
+  const body = el("div", { class: "stamp-done" }, [
+    el("div", { class: "sd-ring" }, [el("span", { class: "sd-emoji", text: m.emoji || "🙂" }), el("span", { class: "sd-stamp", text: "참 잘했어요" })]),
+    el("div", { class: "sd-title", text: "도장판 완성!" }),
+    el("div", { class: "sd-sub", text: `${m.name} · ${st.books}번째 ${store.praiseReward()}` }),
+    el("div", { class: "sd-foot", html: "📚 책 사고 싶어서 스스로 움직여요" }),
+  ]);
+  speak(`${m.name}, 칭찬 도장 다 모았어요! ${store.praiseReward()} 받았어요. 정말 잘했어요!`);
+  const mm = openModal({
+    title: "🎉 칭찬 도장판 완성",
+    body,
+    footer: el("div", { class: "modal-foot" }, [
+      el("button", { class: "btn", text: "좋아요!", onclick: () => mm.close() }),
+    ]),
+  });
+}
+
+function openDetail(m) {
+  const st = store.praiseStats(m.id);
+  const body = el("div");
+  body.append(el("div", { class: "praise-sum" }, [
+    el("div", { class: "ps-n", html: `🌟 <b>${st.total}</b>개` }),
+    el("div", { class: "ps-b", html: `📚 ${store.praiseReward()} <b>${st.books}</b>` }),
+    el("div", { class: "ps-l", text: `Lv.${st.level} · 이번 판 ${st.plate}/${st.goal}` }),
+  ]));
+  const plate = el("div", { class: "plate big" });
+  for (let i = 1; i <= st.goal; i++) plate.append(el("i", { class: i <= st.plate ? "on" : "" }));
+  body.append(plate);
+  body.append(el("p", { class: "hint", style: { marginTop: "10px" }, text: `도장 ${st.goal}개가 모이면 ${store.praiseReward()}이(가) 하나 쌓여요. ${store.canPraise() ? "아래에서 바로 찍거나, 잘못 찍었으면 하나 되돌릴 수 있어요." : "스티커는 부모님이 찍어 주세요."}` }));
+
+  const last = store.praiseOf(m.id);
+  if (last.lastAt) body.append(el("p", { class: "hint", text: `마지막 도장 · ${new Date(last.lastAt).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}` }));
+
+  const foot = el("div", { class: "modal-foot" });
+  const canGive = store.canPraise() && m.id !== store.meId;
+  if (store.canPraise() && st.total > 0 && m.id !== store.meId) {
+    foot.append(el("button", {
+      class: "btn soft", text: "하나 되돌리기",
+      onclick: async () => {
+        if (!(await confirmDialog({ title: "도장 되돌리기", message: `“${m.name}” 님 도장을 하나 줄일까요?`, okText: "되돌리기", danger: true }))) return;
+        await mergePath(store.code, `praise/${m.id}`, { total: increment(-1), updatedAt: Date.now() });
+        mm.close();
+        toast("도장을 하나 되돌렸어요", { icon: "↩️" });
+      },
+    }));
+  }
+  if (canGive) {
+    foot.append(el("button", { class: "btn", text: "🌟 도장 찍기", onclick: () => { mm.close(); give(m); } }));
+  } else {
+    foot.append(el("button", { class: "btn soft", text: "닫기", onclick: () => mm.close() }));
+  }
+  const mm = openModal({ title: `${m.emoji || ""} ${m.name} 칭찬 스티커`, body, footer: foot });
+}
