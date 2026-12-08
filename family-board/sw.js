@@ -36,7 +36,8 @@ self.addEventListener("install", (e) => {
 
 self.addEventListener("activate", (e) => {
   e.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+    // 이 앱의 옛 버전 캐시만 지운다 (같은 주소의 비서실 캐시는 건드리지 않음)
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith("wb-") && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

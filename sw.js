@@ -1,5 +1,7 @@
 /* 승규 님 비서실 — 오프라인에서도 열리는 앱 셸 */
-var CACHE = "pickle-office-v39";
+/* v40: 새 배포가 열려 있는 창에도 자동으로 반영되도록 HTTP 캐시를 건너뛴다 */
+var CACHE = "pickle-office-v40";
+var CACHE_PREFIX = "pickle-office-";
 var SHELL = [
   "./",
   "./index.html",
@@ -12,10 +14,43 @@ var SHELL = [
   "./data/blog.json"
 ];
 
+function abs(url) {
+  return new URL(url, self.registration.scope).href;
+}
+
+/* HTTP 캐시를 거치지 않고 네트워크에서 직접 최신본을 받는 요청으로 바꾼다 */
+function fresh(req) {
+  try {
+    /* navigate 요청은 new Request(req, …) 가 브라우저에서 거부되므로 URL로 새로 만든다 */
+    if (req.mode === "navigate") {
+      return new Request(req.url, { cache: "no-store", credentials: "same-origin" });
+    }
+    return new Request(req, { cache: "no-store" });
+  } catch (e) {
+    return req;   // 만들 수 없는 요청은 원래대로
+  }
+}
+
+function save(req, res) {
+  if (!res || !res.ok) return;
+  var copy = res.clone();
+  caches.open(CACHE).then(function (c) { return c.put(req, copy); }).catch(function () {});
+}
+
 self.addEventListener("install", function (e) {
   e.waitUntil(
     caches.open(CACHE)
-      .then(function (c) { return c.addAll(SHELL); })
+      .then(function (c) {
+        return Promise.all(SHELL.map(function (url) {
+          var target = abs(url);
+          /* cache:"reload" — 브라우저 HTTP 캐시를 건너뛰고 GitHub Pages에서 새 파일을 받는다 */
+          return fetch(new Request(target, { cache: "reload" }))
+            .then(function (res) {
+              if (res && res.ok) return c.put(target, res);
+            })
+            .catch(function () {});   // 한 파일이 실패해도 설치·업데이트는 계속된다
+        }));
+      })
       .then(function () { return self.skipWaiting(); })
   );
 });
@@ -24,7 +59,9 @@ self.addEventListener("activate", function (e) {
   e.waitUntil(
     caches.keys()
       .then(function (keys) {
-        return Promise.all(keys.filter(function (k) { return k !== CACHE; })
+        /* 우리 앱의 옛 버전 캐시만 지운다 (같은 주소의 가족 현황판 캐시는 건드리지 않음) */
+        return Promise.all(keys
+          .filter(function (k) { return k !== CACHE && k.indexOf(CACHE_PREFIX) === 0; })
           .map(function (k) { return caches.delete(k); }));
       })
       .then(function () { return self.clients.claim(); })
@@ -38,22 +75,40 @@ self.addEventListener("fetch", function (e) {
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return;   // 폰트 CDN 등은 브라우저에 맡김
 
-  // 화면·데이터는 항상 새로 받고, 실패하면 캐시로
-  var networkFirst = req.mode === "navigate" ||
-    url.pathname.indexOf("/data/") >= 0 ||
-    url.pathname.indexOf("/manifest.json") >= 0;
+  var scope = new URL(self.registration.scope).pathname;   // 예: /Pickle-office/
 
-  if (networkFirst) {
+  // 화면·데이터는 항상 네트워크에서(HTTP 캐시도 거치지 않고) 새로 받고, 실패하면 캐시로
+  var isPage = req.mode === "navigate" ||
+    url.pathname === scope ||
+    url.pathname === scope + "index.html" ||
+    url.pathname.indexOf("/manifest.json") >= 0;
+  var isData = url.pathname.indexOf("/data/") >= 0;
+
+  if (isPage || isData) {
     e.respondWith(
-      fetch(req)
+      fetch(fresh(req))
         .then(function (res) {
-          var copy = res.clone();
-          caches.open(CACHE).then(function (c) { c.put(req, copy); });
+          save(req, res);
           return res;
         })
         .catch(function () {
           return caches.match(req).then(function (hit) {
-            return hit || caches.match("./index.html");
+            if (hit) return hit;
+            if (isPage) {
+              return caches.match(abs("./"))
+                .then(function (h) { return h || caches.match(abs("./index.html")); })
+                .then(function (h) {
+                  return h || new Response("오프라인 상태예요. 연결을 확인한 뒤 다시 열어 주세요.", {
+                    status: 503,
+                    headers: { "Content-Type": "text/plain; charset=utf-8" }
+                  });
+                });
+            }
+            /* 데이터는 HTML 대신 실패로 돌려준다 */
+            return new Response("{}", {
+              status: 503,
+              headers: { "Content-Type": "application/json; charset=utf-8" }
+            });
           });
         })
     );
@@ -64,8 +119,7 @@ self.addEventListener("fetch", function (e) {
     caches.match(req).then(function (hit) {
       if (hit) return hit;
       return fetch(req).then(function (res) {
-        var copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put(req, copy); });
+        save(req, res);
         return res;
       });
     })

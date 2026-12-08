@@ -2864,8 +2864,67 @@
     showTab(["office", "missions", "boxpick", "sidejob", "reels", "blog", "schedule", "memo"].indexOf(h) >= 0 ? h : "office");
   }
 
+  /* ---------- 서비스워커: 새 버전 자동 감지 → 자동 새로고침 ---------- */
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js").catch(function () {});
+    /* 첫 설치(제어자 없음)일 때는 새로고침하지 않고, 실제 새 버전으로 바뀔 때만 한 번 새로고침한다 */
+    var hadController = !!navigator.serviceWorker.controller;
+    var reloading = false;      /* 무한 새로고침 방지 */
+    var pendingReload = false;  /* 입력 중이라 미뤄 둔 새로고침 */
+
+    function isTyping() {
+      var el = document.activeElement;
+      if (!el) return false;
+      var tag = (el.tagName || "").toUpperCase();
+      if (tag === "TEXTAREA" || tag === "SELECT" || el.isContentEditable) return true;
+      if (tag !== "INPUT") return false;
+      var type = (el.getAttribute("type") || "text").toLowerCase();
+      return ["button", "submit", "reset", "checkbox", "radio", "file", "range", "color", "hidden"].indexOf(type) < 0;
+    }
+
+    function reloadNow() {
+      if (reloading) return;
+      reloading = true;
+      window.location.reload();
+    }
+
+    /* 새 서비스워커가 페이지를 넘겨받는 순간 */
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (!hadController) {          /* 최초 설치·claim 은 그냥 넘어감 */
+        hadController = true;
+        return;
+      }
+      if (isTyping()) {              /* 폼에 입력 중이면 입력이 끝난 뒤로 미룸 */
+        if (pendingReload) return;
+        pendingReload = true;
+        var onOut = function () {
+          setTimeout(function () {
+            if (isTyping()) return;
+            document.removeEventListener("focusout", onOut);
+            reloadNow();
+          }, 0);
+        };
+        document.addEventListener("focusout", onOut);
+        return;
+      }
+      reloadNow();
+    });
+
+    /* updateViaCache:"none" — sw.js 자체를 HTTP 캐시에서 꺼내지 않는다 */
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
+      .then(function (reg) {
+        function check() {
+          try { reg.update().catch(function () {}); } catch (e) {}
+        }
+        check();                                   /* 등록 직후 */
+        setInterval(function () {                  /* 5분마다(화면이 보일 때만) */
+          if (document.visibilityState === "visible") check();
+        }, 300000);
+        document.addEventListener("visibilitychange", function () {  /* 창으로 돌아올 때 */
+          if (document.visibilityState === "visible") check();
+        });
+        window.addEventListener("online", check);
+      })
+      .catch(function () {});
   }
 
   fetch("data/missions.json", { cache: "no-store" })
