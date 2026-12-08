@@ -99,8 +99,8 @@ function celebrate(m, st) {
   const body = el("div", { class: "stamp-done" }, [
     el("div", { class: "sd-ring" }, [el("span", { class: "sd-emoji", text: m.emoji || "🙂" }), el("span", { class: "sd-stamp", text: "참 잘했어요" })]),
     el("div", { class: "sd-title", text: "도장판 완성!" }),
-    el("div", { class: "sd-sub", text: `${m.name} · ${st.books}번째 ${store.praiseReward()}` }),
-    el("div", { class: "sd-foot", html: "📚 책 사고 싶어서 스스로 움직여요" }),
+    el("div", { class: "sd-sub", text: `${m.name} · ${store.praiseReward()} 받았어요!` }),
+    el("div", { class: "sd-foot", html: "🌟 스스로 해내는 힘이 자라고 있어요" }),
   ]);
   speak(`${m.name}, 칭찬 도장 다 모았어요! ${store.praiseReward()} 받았어요. 정말 잘했어요!`);
   const mm = openModal({
@@ -123,7 +123,7 @@ function openDetail(m) {
   const plate = el("div", { class: "plate big" });
   for (let i = 1; i <= st.goal; i++) plate.append(el("i", { class: i <= st.plate ? "on" : "" }));
   body.append(plate);
-  body.append(el("p", { class: "hint", style: { marginTop: "10px" }, text: `도장 ${st.goal}개가 모이면 ${store.praiseReward()}이(가) 하나 쌓여요. ${store.canPraise() ? "아래에서 바로 찍거나, 잘못 찍었으면 하나 되돌릴 수 있어요." : "스티커는 부모님이 찍어 주세요."}` }));
+  body.append(el("p", { class: "hint", style: { marginTop: "10px" }, text: `도장 ${st.goal}개를 다 채우면 보상이 하나 쌓여요. ${store.canPraise() ? "아래에서 바로 찍거나, 잘못 찍었으면 하나 되돌릴 수 있어요." : "스티커는 부모님이 찍어 주세요."}` }));
 
   const last = store.praiseOf(m.id);
   if (last.lastAt) body.append(el("p", { class: "hint", text: `마지막 도장 · ${new Date(last.lastAt).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}` }));
