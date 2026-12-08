@@ -10,7 +10,8 @@ export function renderCard(target, { compact = false, board = false } = {}) {
   box.innerHTML = "";
   const card = el("div", { class: "card praise-card" + (compact ? " compact" : "") });
 
-  const members = compact ? membersForBoard() : store.memberList();
+  // 엄마·아빠 줄은 빼고 자녀만 (자녀가 없으면 전체 구성원) — 카드 높이를 절반으로
+  const members = membersForBoard();
   card.append(el("div", { class: "card-h praise-h" }, [
     el("h3", { html: "🌟 칭찬 스티커" }),
     el("span", { class: "spacer" }),

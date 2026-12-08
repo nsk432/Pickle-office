@@ -2,7 +2,7 @@
 //  · 모든 구성원(거실 보드 포함)이 쓸 수 있어요.
 //  · 읽음은 notices/{id}/readBy/{memberId} = 시각 으로 남습니다.
 //  · 부모(role === "parent")는 모두의 공지를, 자녀·거실 보드는 본인이 쓴 공지만 지울 수 있어요.
-import { el, toast, openModal, confirmDialog, todayStr, relTime, shortMD } from "../util.js";
+import { el, toast, openModal, confirmDialog, todayStr, relTime, shortMD, dday } from "../util.js";
 import { pushPath, writePath, removePath } from "../db.js";
 import { store, BOARD_ID } from "../store.js";
 
@@ -138,10 +138,12 @@ function signature(kind) {
 /* ── 홈 요약 카드 ── */
 export function renderHome(box) {
   if (!box) return;
-  const sig = signature("home");
+  const compact = isNarrow();
+  const sig = signature(compact ? "home-narrow" : "home");
   if (sig === lastSig.home && box.childElementCount) return;
   lastSig.home = sig;
   box.innerHTML = "";
+  if (compact) return renderHomeCompact(box);
   const all = noticeList();
   const list = homeList();
   if (!all.length) {
@@ -166,6 +168,51 @@ export function renderHome(box) {
   card.append(el("div", { class: "nt-more" }, [
     el("button", { class: "btn sm soft", text: "전체 보기", onclick: openNoticesModal }),
     el("button", { class: "btn sm ghost", text: "+ 공지 쓰기", onclick: () => openNoticeForm() }),
+  ]));
+  box.append(card);
+}
+
+/* ── 휴대폰용 컴팩트 공지 — 제목·날짜·읽었어요 + 작은 칩 두 개 ── */
+function isNarrow() {
+  return window.matchMedia("(max-width: 820px)").matches && !document.body.classList.contains("board-mode");
+}
+
+function renderHomeCompact(box) {
+  const all = noticeList();
+  const list = homeList();
+  if (!all.length) {
+    box.append(el("div", { class: "notice-empty nc-empty" }, [
+      el("span", { class: "ne-ic", text: "📢" }),
+      el("span", { class: "ne-t", text: "가족에게 알릴 일이 있나요?" }),
+      el("button", { class: "btn sm ghost", text: "공지 쓰기", onclick: () => openNoticeForm() }),
+    ]));
+    return;
+  }
+
+  const n = list[0];
+  const card = el("div", { class: "card notice-card nc" + (isTodayNotice(n) ? " today" : "") });
+
+  const r1 = el("div", { class: "nc-r1" });
+  r1.append(el("span", { class: "nc-lab", text: "📢 가족 공지" }));
+  if (all.length > 1) r1.append(el("span", { class: "nc-cnt", text: `${all.length}건` }));
+  r1.append(el("span", { class: "spacer" }));
+  if (canMarkRead()) {
+    if (readAt(n)) r1.append(el("span", { class: "nc-read", text: "👀 읽음" }));
+    else r1.append(el("button", { class: "btn sm nc-read-b", text: "👀 읽었어요", onclick: () => markRead(n.id) }));
+  }
+  card.append(r1);
+
+  const r2 = el("button", { class: "nc-r2", type: "button", title: "공지 전체 보기", onclick: openNoticesModal });
+  r2.append(el("span", { class: "nc-ttl", text: n.title || "(제목 없음)" }));
+  const d = dateText(n);
+  if (d) r2.append(el("span", { class: "nt-date", text: `📅 ${d}` }));
+  const dd = n.startDate ? dday(n.startDate) : null;
+  if (dd !== null && dd >= 0) r2.append(el("span", { class: "nc-dd", text: dd === 0 ? "오늘" : `D-${dd}` }));
+  card.append(r2);
+
+  card.append(el("div", { class: "nc-r3" }, [
+    el("button", { class: "btn sm ghost", text: "+ 공지 쓰기", onclick: () => openNoticeForm() }),
+    el("button", { class: "btn sm soft", text: "전체 보기", onclick: openNoticesModal }),
   ]));
   box.append(card);
 }

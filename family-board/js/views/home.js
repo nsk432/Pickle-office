@@ -34,7 +34,9 @@ function blockEdit(memberId) {
   return true;
 }
 
-/* ── 일반(폰·태블릿) 레이아웃 ── */
+/* ── 일반(폰·태블릿) 레이아웃 ──
+   휴대폰(≤820px)에서는 hero를 CSS로 숨기고 상단 헤더가 그 역할을 합니다.
+   가족 카드는 공지 바로 아래(2×2)에 와서 스크롤 없이 네 명이 다 보입니다. */
 const normalMarkup = () => `
     <section class="home">
       <div class="card hero">
@@ -48,12 +50,12 @@ const normalMarkup = () => `
         </div>
       </div>
       <div id="h-notices"></div>
+      <div class="member-grid" id="h-members"></div>
       <div class="glance-wrap" id="h-glance">
         <div id="h-prep"></div>
         <div id="h-praise"></div>
         <div id="h-days"></div>
       </div>
-      <div class="member-grid" id="h-members"></div>
       <div class="card">
         <div class="card-h"><h3>🚗 오늘 픽업 담당</h3><span class="spacer"></span><span class="tiny muted" id="h-pickup-date"></span></div>
         <div id="h-pickup"></div>
@@ -102,6 +104,7 @@ export function mount(container) {
   renderedBoard = null;
   container.innerHTML = "";
   window.addEventListener("wb:layout", onLayout);
+  narrowMq.addEventListener?.("change", onNarrowChange);
   ensureLayout();
   tickClock();
   clockTimer = setInterval(tickClock, 1000 * 15);
@@ -109,6 +112,10 @@ export function mount(container) {
 }
 
 function onLayout() { if (root && root.isConnected) update(); }
+
+/* ── 휴대폰 폭(≤820px)에서만 다른 배치: 상단 헤더에 날씨, 공지는 한 줄 요약 ── */
+const narrowMq = window.matchMedia("(max-width: 820px)");
+function onNarrowChange() { wxAt = 0; if (root && root.isConnected) update(); }
 
 /* 보드 ↔ 일반 레이아웃이 바뀌면 뼈대를 다시 그립니다 */
 function ensureLayout() {
@@ -138,6 +145,7 @@ function syncBoardBtns() {
 export function unmount() {
   if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
   window.removeEventListener("wb:layout", onLayout);
+  narrowMq.removeEventListener?.("change", onNarrowChange);
 }
 
 function tickClock() {
@@ -212,11 +220,14 @@ function renderBoardGlance() {
 }
 
 function paintWeather(boardMode) {
-  const node = $("#h-wx", root);
+  // 휴대폰 일반 화면은 hero 카드가 없으므로 상단 헤더의 칩에 그립니다
+  const mobile = !boardMode && narrowMq.matches;
+  const node = mobile ? $("#tb-wx", document) : $("#h-wx", root);
   if (!node) return;
-  if (Date.now() - wxAt < 60000) return;
+  if (Date.now() - wxAt < 60000 && node.childElementCount) return;
   wxAt = Date.now();
   if (boardMode) Weather.paint(node, { compact: true, label: "파주", forcePop: true });
+  else if (mobile) Weather.paint(node, { compact: false, label: "파주" });
   else Weather.paint(node, { compact: false });
 }
 
@@ -235,6 +246,8 @@ function renderMembers() {
     const on = store.presence?.[m.id]?.online;
     const mine = m.id === store.meId;
     const card = el("div", { class: "member-card" + (mine ? " mine" : " readonly"), style: { "--mc": color } });
+    // 휴대폰에서는 카드를 눌러 상태를 바꿉니다 (빠른 상태 버튼은 CSS로 숨김)
+    if (mine) card.addEventListener("click", () => { if (narrowMq.matches) openBoardEdit(m.id); });
     const left = el("div", { class: "mc-left" });
     const head = [
       el("span", { class: "mc-emoji", text: m.emoji || "🙂" }),
@@ -270,6 +283,13 @@ function renderMembers() {
         el("span", { class: "mc-note-ic", text: "📝 " }),
         el("span", { text: st.note }),
       ]));
+    }
+    // 휴대폰에서는 이 작은 연필(또는 카드)로 상태·위치·귀가 시간을 한 창에서 바꿉니다
+    if (mine) {
+      left.append(el("button", {
+        class: "mc-more", type: "button", text: "✏️", title: "상태 바꾸기", "aria-label": "상태 바꾸기",
+        onclick: (e) => { e.stopPropagation(); openBoardEdit(m.id); },
+      }));
     }
     // 보드 모드 전용 — 카드 오른쪽 현재 상태 큰 뱃지
     const opt = STATUS_OPTIONS.find((o) => o.key === st.state);
