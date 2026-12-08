@@ -15,6 +15,25 @@ let renderedBoard = null; // 지금 그려 둔 레이아웃 (보드 / 일반)
 
 const isBoardLayout = () => document.body.classList.contains("board-mode");
 
+/* ── 상태 변경 권한 — 이 기기의 '나'(meId) 카드만 바꿀 수 있습니다 ──
+   meId가 비어 있거나 거실 보드(__board__)면 어떤 카드도 바꿀 수 없어요. */
+function canEditMember(memberId) {
+  return !!memberId && store.isMemberId(store.meId) && memberId === store.meId;
+}
+function lockNotice() {
+  const sub = store.isBoard()
+    ? "거실 보드는 보기 전용이에요"
+    : store.isMemberId(store.meId)
+      ? `${store.nameOf(store.meId)} 님 카드에서만 바꿀 수 있어요`
+      : "설정에서 이 기기의 사용자를 먼저 골라 주세요";
+  toast("본인 상태만 바꿀 수 있어요", { icon: "🔒", sub });
+}
+function blockEdit(memberId) {
+  if (canEditMember(memberId)) return false;
+  lockNotice();
+  return true;
+}
+
 /* ── 일반(폰·태블릿) 레이아웃 ── */
 const normalMarkup = () => `
     <section class="home">
@@ -214,34 +233,38 @@ function renderMembers() {
     const st = store.statusOf(m.id) || {};
     const color = m.color || store.colorOf(m.id);
     const on = store.presence?.[m.id]?.online;
-    const card = el("div", { class: "member-card", style: { "--mc": color } });
+    const mine = m.id === store.meId;
+    const card = el("div", { class: "member-card" + (mine ? " mine" : " readonly"), style: { "--mc": color } });
     const left = el("div", { class: "mc-left" });
-    left.append(el("div", { class: "mc-head" }, [
+    const head = [
       el("span", { class: "mc-emoji", text: m.emoji || "🙂" }),
-      el("span", { class: "mc-name", text: m.name + (m.id === store.meId ? " (나)" : "") }),
+      el("span", { class: "mc-name", text: m.name + (mine ? " (나)" : "") }),
       el("span", { class: "mc-online" + (on ? " on" : ""), title: on ? "앱 사용 중" : "오프라인" }),
-      el("button", { class: "mc-edit", text: "상태 바꾸기", title: `${m.name} 상태 바꾸기`, onclick: () => openBoardEdit(m.id) }),
-    ]));
-    const stLabel = st.state ? store.statusLabel(st, false) : "상태를 알려 주세요";
+    ];
+    if (mine) head.push(el("button", { class: "mc-edit", text: "상태 바꾸기", title: "내 상태 바꾸기", onclick: () => openBoardEdit(m.id) }));
+    left.append(el("div", { class: "mc-head" }, head));
+    const stLabel = st.state ? store.statusLabel(st, false) : (mine ? "상태를 알려 주세요" : "상태 없음");
     const stateLine = el("div", { class: "mc-state" }, [el("span", { text: stLabel })]);
     if (st.place) stateLine.append(el("span", { class: "mc-place", text: "📍 " + st.place }));
     left.append(stateLine);
     card.append(left);
-    const locBtn = el("button", {
-      class: "mc-loc" + (st.place ? " on" : ""),
-      text: st.place ? "📍 위치 바꾸기" : "📍 어디에요?",
-      onclick: () => openLocation(m.id),
-    });
-    left.append(locBtn);
+    // 위치·귀가 시간·한마디·상태 버튼은 본인 카드에만
+    if (mine) {
+      left.append(el("button", {
+        class: "mc-loc" + (st.place ? " on" : ""),
+        text: st.place ? "📍 위치 바꾸기" : "📍 어디에요?",
+        onclick: () => openLocation(m.id),
+      }));
+    }
     if (st.place) left.append(el("div", { class: "mc-place-b", text: "📍 " + st.place }));
-    const etaEl = el("div", { class: "mc-eta" });
     if (st.eta) {
+      const etaEl = el("div", { class: "mc-eta" });
       etaEl.innerHTML = `🕒 귀가 예정 <b>${esc(st.eta)}</b>`
         + (st.updatedAt ? `<span class="mc-eta-sub"> · ${esc(relTime(st.updatedAt))} 업데이트</span>` : "");
-    } else {
-      etaEl.textContent = "🕒 귀가 예정 시간 없음";
+      left.append(etaEl);
+    } else if (mine) {
+      left.append(el("div", { class: "mc-eta", text: "🕒 귀가 예정 시간 없음" }));
     }
-    left.append(etaEl);
     if (st.note) {
       left.append(el("div", { class: "mc-note" }, [
         el("span", { class: "mc-note-ic", text: "📝 " }),
@@ -255,20 +278,25 @@ function renderMembers() {
       el("span", { class: "mc-big-tx", text: opt ? opt.label : "상태 없음" }),
     ]));
 
-    const chips = el("div", { class: "mc-chips" });
-    for (const o of STATUS_OPTIONS) {
-      chips.append(el("button", {
-        class: st.state === o.key ? "on" : "",
-        text: `${o.icon} ${o.label}`,
-        onclick: () => setStatus(m.id, o.key),
-      }));
-    }
-    card.append(chips);
+    if (mine) {
+      const chips = el("div", { class: "mc-chips" });
+      for (const o of STATUS_OPTIONS) {
+        chips.append(el("button", {
+          class: st.state === o.key ? "on" : "",
+          text: `${o.icon} ${o.label}`,
+          onclick: () => setStatus(m.id, o.key),
+        }));
+      }
+      card.append(chips);
 
-    card.append(el("div", { class: "mc-foot" }, [
-      el("button", { class: "mini", text: "🕒 귀가 시간", onclick: () => openEta(m.id) }),
-      el("button", { class: "mini", text: "📝 한마디", onclick: () => openNote(m.id) }),
-    ]));
+      card.append(el("div", { class: "mc-foot" }, [
+        el("button", { class: "mini", text: "🕒 귀가 시간", onclick: () => openEta(m.id) }),
+        el("button", { class: "mini", text: "📝 한마디", onclick: () => openNote(m.id) }),
+      ]));
+    } else {
+      card.title = `${m.name} 님 상태 · 본인만 바꿀 수 있어요`;
+      card.addEventListener("click", () => lockNotice());
+    }
     box.append(card);
   }
 }
@@ -315,41 +343,46 @@ function renderBoardMembers() {
     const color = m.color || store.colorOf(m.id);
     const on = store.presence?.[m.id]?.online;
     const opt = STATUS_OPTIONS.find((o) => o.key === st.state);
+    const mine = m.id === store.meId;
     const card = el("div", {
-      class: "bm" + (opt ? "" : " none"),
-      role: "button", tabindex: "0",
-      title: `${m.name} 상태 바꾸기`,
-      onclick: () => openBoardEdit(m.id),
+      class: "bm" + (opt ? "" : " none") + (mine ? " mine" : " ro"),
+      title: mine ? "내 상태 바꾸기" : `${m.name} 님 상태 · 본인만 바꿀 수 있어요`,
+      role: mine ? "button" : null,
+      tabindex: mine ? "0" : null,
     });
     card.style.setProperty("--mc", color);
-    card.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openBoardEdit(m.id); }
-    });
+    card.addEventListener("click", () => { if (mine) openBoardEdit(m.id); else lockNotice(); });
+    if (mine) {
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openBoardEdit(m.id); }
+      });
+    }
     card.append(el("div", { class: "bm-top" }, [
       el("span", { class: "bm-av", text: m.emoji || "🙂" }),
-      el("span", { class: "bm-nm", text: m.name + (m.id === store.meId ? " (나)" : "") }),
+      el("span", { class: "bm-nm", text: m.name + (mine ? " (나)" : "") }),
       el("span", { class: "bm-on" + (on ? " on" : ""), title: on ? "앱 사용 중" : "오프라인" }),
     ]));
     card.append(el("div", { class: "bm-st" }, [
       el("span", { class: "bm-st-ic", text: opt ? opt.icon : "🙂" }),
       el("span", { class: "bm-st-tx", text: opt ? opt.label : "상태 없음" }),
     ]));
-    card.append(boardMetaEl(m, st));
+    const meta = boardMetaEl(m, st, mine);
+    if (meta) card.append(meta);
     card.append(el("div", { class: "bm-line" }));
     box.append(card);
   }
 }
 
-/* 카드 아래 한 줄 — 픽업 담당 · 귀가 예정 · 지금 있는 곳 */
-function boardMetaEl(m, st) {
+/* 카드 아래 한 줄 — 픽업 담당 · 귀가 예정 · 지금 있는 곳 (mutable: 본인 카드에만 조작 안내) */
+function boardMetaEl(m, st, mine = false) {
   const pick = store.pickup || {};
   const kids = store.children();
-  const mine = kids.find((k) => pick[k.id]?.by === m.id);
+  const pickMine = kids.find((k) => pick[k.id]?.by === m.id);
   let ic = "", strong = "", txt = "";
-  if (mine) {
+  if (pickMine) {
     ic = "🚗";
-    strong = pick[mine.id]?.time || "";
-    txt = kids.length > 1 && pick[mine.id]?.time ? `${mine.name} 픽업` : "오늘 픽업 담당";
+    strong = pick[pickMine.id]?.time || "";
+    txt = kids.length > 1 && pick[pickMine.id]?.time ? `${pickMine.name} 픽업` : "오늘 픽업 담당";
   } else if (m.role === "child" && pick[m.id]?.time) {
     ic = "🚸";
     strong = pick[m.id].time;
@@ -362,6 +395,7 @@ function boardMetaEl(m, st) {
     ic = "📍";
     txt = st.place;
   }
+  if (!txt && !mine) return null; // 다른 사람 카드에는 조작 안내를 띄우지 않아요
   const node = el("div", { class: "bm-meta" + (txt ? "" : " is-none") });
   if (!txt) {
     node.append(el("span", { class: "bm-meta-none", text: "눌러서 상태 바꾸기" }));
@@ -400,6 +434,7 @@ function renderBoardTimeline() {
 }
 
 async function setStatus(memberId, state) {
+  if (blockEdit(memberId)) return;
   try {
     const patch = { state, updatedAt: Date.now(), by: store.meId };
     // 집·잠으로 바뀌면 위치는 자동으로 지웁니다
@@ -417,6 +452,7 @@ async function setStatus(memberId, state) {
 
 /* ── 거실 보드: 카드에서 한 번에 상태·위치·귀가시간·한마디 바꾸기 ── */
 function openBoardEdit(memberId) {
+  if (blockEdit(memberId)) return;
   const st = store.statusOf(memberId) || {};
   const who = store.nameOf(memberId);
   let state = st.state || null;
@@ -518,6 +554,7 @@ function addRecentPlace(p) {
 }
 
 async function savePlace(memberId, place) {
+  if (blockEdit(memberId)) return false;
   const val = String(place || "").trim().slice(0, 30);
   const st = store.statusOf(memberId) || {};
   const patch = { place: val || null, updatedAt: Date.now(), by: store.meId };
@@ -534,6 +571,7 @@ async function savePlace(memberId, place) {
 }
 
 function openLocation(memberId) {
+  if (blockEdit(memberId)) return;
   const st = store.statusOf(memberId) || {};
   const who = store.nameOf(memberId);
   const input = el("input", {
@@ -589,6 +627,7 @@ function openLocation(memberId) {
 }
 
 function openEta(memberId) {
+  if (blockEdit(memberId)) return;
   const cur = store.statusOf(memberId)?.eta || "";
   const wrap = el("div");
   wrap.append(el("p", { class: "hint", text: `${store.nameOf(memberId)} 님이 몇 시쯤 집에 오나요?` }));
@@ -603,7 +642,7 @@ function openEta(memberId) {
   }
   wrap.append(quick);
   const foot = el("div", { class: "modal-foot" }, [
-    el("button", { class: "btn soft", text: "지우기", onclick: async () => { await mergePath(store.code, `status/${memberId}`, { eta: "" }); m.close(); } }),
+    el("button", { class: "btn soft", text: "지우기", onclick: async () => { await mergePath(store.code, `status/${memberId}`, { eta: "", updatedAt: Date.now(), by: store.meId }); m.close(); } }),
     el("button", {
       class: "btn", text: "저장",
       onclick: async () => {
@@ -617,6 +656,7 @@ function openEta(memberId) {
 }
 
 function openNote(memberId) {
+  if (blockEdit(memberId)) return;
   const cur = store.statusOf(memberId)?.note || "";
   const ta = el("textarea", { class: "input", placeholder: "예) 야근해서 9시쯤 들어가요", value: cur });
   const foot = el("div", { class: "modal-foot" }, [

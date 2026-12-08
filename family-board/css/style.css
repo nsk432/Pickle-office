@@ -323,6 +323,9 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .member-card::before {
   content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--mc, var(--accent));
 }
+/* 상태는 이 기기의 '나' 카드에서만 바꿀 수 있어요 — 다른 사람 카드는 보기 전용 */
+.member-card.readonly { cursor: default; }
+body.board-mode .bm.ro { cursor: default; }
 .mc-head { display: flex; align-items: center; gap: 8px; }
 .mc-emoji { font-size: 1.7rem; line-height: 1; }
 .mc-name { font-weight: 800; font-size: 1.02rem; }

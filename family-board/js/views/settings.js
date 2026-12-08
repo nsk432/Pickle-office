@@ -2,6 +2,7 @@
 import { $, el, esc, toast, openModal, confirmDialog, copyText, sha256, beep } from "../util.js";
 import { mergePath, writePath, removePath, readPath } from "../db.js";
 import { store, COLORS, BOARD_LABEL } from "../store.js";
+import { APP_VERSION } from "../config.js";
 
 let root = null;
 
@@ -164,7 +165,7 @@ function renderSettings() {
         </div>
       </div>
 
-      <p class="hint center" style="margin:8px 0 4px">우리 가족 현황판 v1.1.0 · 무료 Firebase Spark 요금제 · 데이터는 가족 코드로만 접근</p>
+      <p class="hint center" style="margin:8px 0 4px">우리 가족 현황판 v${esc(APP_VERSION)} · 무료 Firebase Spark 요금제 · 데이터는 가족 코드로만 접근</p>
     </section>`;
 
   renderMembers();

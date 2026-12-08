@@ -94,6 +94,11 @@ function renderRoutines() {
 }
 
 async function toggleRoutine(memberId, routineId, next) {
+  // 다른 사람 루틴은 본인 또는 보호자만 체크할 수 있어요 (아이끼리 서로 체크 금지)
+  const canOversee = store.isBoard() || store.roleOf(store.meId) === "parent";
+  if (memberId !== store.meId && !canOversee) {
+    return toast("본인 루틴만 체크할 수 있어요", { icon: "🔒", sub: "보호자는 가족 모두의 루틴을 체크할 수 있어요" });
+  }
   const today = todayStr();
   try {
     if (next) {
