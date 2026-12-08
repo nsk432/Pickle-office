@@ -55,25 +55,27 @@ export async function getWeather() {
   }
 }
 
-/** node 안에 날씨 칩을 그립니다. 실패하면 숨김. */
-export async function paint(node, { compact = false } = {}) {
+/** node 안에 날씨 칩을 그립니다. 실패하면 숨깁니다.
+ *  label: 앞에 붙일 지역 이름(거실 보드: "파주"), forcePop: 강수확률을 항상 함께 */
+export async function paint(node, { compact = false, label = "", forcePop = false } = {}) {
   if (!node) return;
+  const opts = { compact, label, forcePop };
   const d = readCache();
-  if (d) paintNow(node, d, compact);
+  if (d) paintNow(node, d, opts);
   const fresh = await getWeather();
-  if (fresh && node.isConnected) paintNow(node, fresh, compact);
+  if (fresh && node.isConnected) paintNow(node, fresh, opts);
 }
 
-function paintNow(node, d, compact) {
+function paintNow(node, d, { compact = false, label = "", forcePop = false } = {}) {
   const ic = wxIcon(d.code);
   const t = Math.round(Number(d.t));
   const pop = Number(d.pop);
   node.classList.remove("hidden");
   node.innerHTML = "";
   node.append(
-    document.createTextNode(`${ic} ${t}°`),
+    document.createTextNode(`${ic} ${label ? label + " " : ""}${t}°`),
   );
-  if (!compact && Number.isFinite(pop) && pop >= 30) {
+  if (Number.isFinite(pop) && (forcePop || (!compact && pop >= 30))) {
     node.append(document.createTextNode(` ☔${pop}%`));
   }
   const bits = [wxText(d.code)];

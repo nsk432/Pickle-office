@@ -1,8 +1,8 @@
 // 홈 — 가족 현황판
-import { $, el, esc, toast, openModal, todayStr, dateLabel, hhmm, toMin, addMinutes, nowMin, DAY_KO, relTime } from "../util.js";
+import { $, el, esc, toast, openModal, todayStr, dateLabel, hhmm, toMin, addMinutes, nowMin, DAY_KO, relTime, shortMD, dday } from "../util.js";
 import { mergePath, writePath } from "../db.js";
 import { store, STATUS_OPTIONS } from "../store.js";
-import { renderHome as renderNotices } from "./notices.js";
+import { renderHome as renderNotices, noticeList, openNoticeForm, openNoticesModal } from "./notices.js";
 import * as Prep from "./prep.js";
 import * as Praise from "./praise.js";
 import * as Days from "./days.js";
@@ -11,13 +11,12 @@ import * as Weather from "../weather.js";
 let root = null;
 let clockTimer = null;
 let wxAt = 0;
+let renderedBoard = null; // 지금 그려 둔 레이아웃 (보드 / 일반)
 
 const isBoardLayout = () => document.body.classList.contains("board-mode");
 
-export function mount(container) {
-  root = container;
-  wxAt = 0;
-  container.innerHTML = `
+/* ── 일반(폰·태블릿) 레이아웃 ── */
+const normalMarkup = () => `
     <section class="home">
       <div class="card hero">
         <div>
@@ -49,13 +48,73 @@ export function mount(container) {
         <div id="h-today-events"></div>
       </div>
     </section>`;
+
+/* ── 📺 거실 보드 레이아웃 (2안: 상단 4열 가로형 + 하단 3열 위젯) ── */
+const boardMarkup = () => `
+    <section class="home board-home">
+      <header class="bh">
+        <div class="bh-brand">
+          <span class="bh-logo">🏠</span>
+          <span class="bh-brand-t"><b id="h-fam">우리 가족</b><i>현황판</i></span>
+        </div>
+        <div class="bh-now">
+          <b class="num" id="h-time">--:--</b>
+          <span class="num" id="h-date"></span>
+        </div>
+        <div class="bh-right">
+          <div class="bh-wx" id="h-wx" title="파주 날씨"></div>
+          <button class="bh-btn" id="bh-dark" type="button" title="낮/밤 모드" aria-label="낮/밤 모드">🌙</button>
+          <button class="bh-btn" id="bh-board" type="button" title="보드 모드 끄기" aria-label="보드 모드">📺</button>
+        </div>
+      </header>
+      <div class="bh-banner" id="h-banner"></div>
+      <div class="bh-members" id="h-members"></div>
+      <div class="bh-widgets">
+        <div class="bh-w" id="h-prep"></div>
+        <div class="bh-w" id="h-praise"></div>
+        <div class="bh-w" id="h-days"></div>
+      </div>
+      <div class="bh-tl" id="h-timeline"></div>
+    </section>`;
+
+export function mount(container) {
+  root = container;
+  wxAt = 0;
+  renderedBoard = null;
+  container.innerHTML = "";
+  window.addEventListener("wb:layout", onLayout);
+  ensureLayout();
   tickClock();
   clockTimer = setInterval(tickClock, 1000 * 15);
-  window.addEventListener("wb:layout", onLayout);
   update();
 }
 
 function onLayout() { if (root && root.isConnected) update(); }
+
+/* 보드 ↔ 일반 레이아웃이 바뀌면 뼈대를 다시 그립니다 */
+function ensureLayout() {
+  if (!root) return;
+  const board = isBoardLayout();
+  if (renderedBoard === board) return;
+  renderedBoard = board;
+  wxAt = 0;
+  root.innerHTML = board ? boardMarkup() : normalMarkup();
+  if (board) {
+    $("#bh-dark", root)?.addEventListener("click", () => {
+      window.dispatchEvent(new CustomEvent("wb:toggletheme"));
+      setTimeout(syncBoardBtns, 40);
+    });
+    $("#bh-board", root)?.addEventListener("click", () => window.dispatchEvent(new CustomEvent("wb:toggleboard")));
+    syncBoardBtns();
+  }
+}
+
+function syncBoardBtns() {
+  const dark = $("#bh-dark", root || document);
+  if (dark) dark.textContent = document.body.classList.contains("dark") ? "☀️" : "🌙";
+  const bb = $("#bh-board", root || document);
+  if (bb) bb.classList.toggle("on", document.body.classList.contains("board-mode"));
+}
 
 export function unmount() {
   if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
@@ -69,7 +128,9 @@ function tickClock() {
   t.textContent = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
   const dt = $("#h-date", root || document);
   if (dt) dt.textContent = dateLabel(d);
-  paintNowLine();
+  if (isBoardLayout()) renderBoardTimeline();
+  else paintNowLine();
+  syncBoardBtns();
 }
 
 function paintNowLine() {
@@ -87,6 +148,8 @@ function posPct(min) {
 
 export function update() {
   if (!root || !root.isConnected) return;
+  ensureLayout();
+  if (isBoardLayout()) { updateBoard(); return; }
   const fam = $("#h-fam", root);
   if (fam) fam.textContent = store.meta?.name || "우리 가족";
   const sub = $("#h-sub", root);
@@ -98,26 +161,44 @@ export function update() {
   renderMembers();
   renderNotices($("#h-notices", root));
   renderGlance();
-  renderPickup();
+  renderPickup($("#h-pickup", root));
   renderTimeline();
   renderTodayEvents();
 }
 
-/* ── 🎒 준비물 · 🌟 칭찬 · 🎂 다가오는 날 (거실 보드에서는 한 줄로) ── */
-function renderGlance() {
-  const compact = isBoardLayout();
-  Prep.renderCard($("#h-prep", root), { compact });
-  Praise.renderCard($("#h-praise", root), { compact });
-  Days.renderCard($("#h-days", root), { compact });
-  paintWeather(compact);
+/* ── 📺 보드 레이아웃 갱신 ── */
+function updateBoard() {
+  const fam = $("#h-fam", root);
+  if (fam) fam.textContent = store.meta?.name || "우리 가족";
+  renderBoardBanner();
+  renderBoardMembers();
+  renderBoardGlance();
+  renderBoardTimeline();
+  paintWeather(true);
 }
 
-function paintWeather(compact) {
+/* ── 🎒 준비물 · 🌟 칭찬 · 🎂 다가오는 날 · 🚗 픽업 (보드는 3칸 위젯) ── */
+function renderGlance() {
+  Prep.renderCard($("#h-prep", root), {});
+  Praise.renderCard($("#h-praise", root), {});
+  Days.renderCard($("#h-days", root), {});
+  paintWeather(false);
+}
+
+function renderBoardGlance() {
+  Prep.renderCard($("#h-prep", root), { board: true });
+  Praise.renderCard($("#h-praise", root), { board: true });
+  Days.renderCard($("#h-days", root), { board: true, renderPickup: (node) => renderPickup(node, { board: true }) });
+  paintWeather(true);
+}
+
+function paintWeather(boardMode) {
   const node = $("#h-wx", root);
   if (!node) return;
   if (Date.now() - wxAt < 60000) return;
   wxAt = Date.now();
-  Weather.paint(node, { compact });
+  if (boardMode) Weather.paint(node, { compact: true, label: "파주", forcePop: true });
+  else Weather.paint(node, { compact: false });
 }
 
 function renderMembers() {
@@ -190,6 +271,132 @@ function renderMembers() {
     ]));
     box.append(card);
   }
+}
+
+/* ── 📺 보드: 전폭 공지 배너 ── */
+function renderBoardBanner() {
+  const box = $("#h-banner", root);
+  if (!box) return;
+  box.innerHTML = "";
+  const list = noticeList();
+  const n = list.find((x) => x.pinned) || list[0];
+
+  box.append(el("span", { class: "bn-lab" }, [el("em", { text: "📢" }), el("span", { text: "가족 공지" })]));
+  if (!n) {
+    box.append(el("span", { class: "bn-txt bn-empty", text: "가족에게 알릴 일을 남겨 보세요" }));
+  } else {
+    box.append(el("span", { class: "bn-txt", text: n.title || "(제목 없음)", title: n.title || "" }));
+    if (n.startDate) {
+      const s = shortMD(n.startDate);
+      const e = n.endDate && n.endDate !== n.startDate ? shortMD(n.endDate) : "";
+      box.append(el("span", { class: "bn-sub num", text: e ? `${s} ~ ${e}` : s }));
+      const d = dday(n.startDate);
+      if (d !== null && d >= 0) box.append(el("span", { class: "bn-dd num", text: d === 0 ? "오늘" : `D-${d}` }));
+    }
+  }
+  box.append(el("span", { class: "spacer" }));
+  box.append(el("button", { class: "bn-btn", type: "button", text: "+ 공지 쓰기", onclick: () => openNoticeForm() }));
+  box.append(el("button", { class: "bn-btn ghost", type: "button", text: "전체 보기", onclick: () => openNoticesModal() }));
+}
+
+/* ── 📺 보드: 가족 4명 가로 카드 ── */
+function renderBoardMembers() {
+  const box = $("#h-members", root);
+  if (!box) return;
+  const members = store.memberList();
+  box.style.setProperty("--cols", String(Math.min(Math.max(members.length, 1), 4) || 4));
+  box.innerHTML = "";
+  if (!members.length) {
+    box.append(el("div", { class: "bm-empty", html: "<b>👪 구성원을 먼저 추가해 주세요</b><span>설정 화면에서 추가할 수 있어요</span>" }));
+    return;
+  }
+  for (const m of members) {
+    const st = store.statusOf(m.id) || {};
+    const color = m.color || store.colorOf(m.id);
+    const on = store.presence?.[m.id]?.online;
+    const opt = STATUS_OPTIONS.find((o) => o.key === st.state);
+    const card = el("div", {
+      class: "bm" + (opt ? "" : " none"),
+      role: "button", tabindex: "0",
+      title: `${m.name} 상태 바꾸기`,
+      onclick: () => openBoardEdit(m.id),
+    });
+    card.style.setProperty("--mc", color);
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openBoardEdit(m.id); }
+    });
+    card.append(el("div", { class: "bm-top" }, [
+      el("span", { class: "bm-av", text: m.emoji || "🙂" }),
+      el("span", { class: "bm-nm", text: m.name + (m.id === store.meId ? " (나)" : "") }),
+      el("span", { class: "bm-on" + (on ? " on" : ""), title: on ? "앱 사용 중" : "오프라인" }),
+    ]));
+    card.append(el("div", { class: "bm-st" }, [
+      el("span", { class: "bm-st-ic", text: opt ? opt.icon : "🙂" }),
+      el("span", { class: "bm-st-tx", text: opt ? opt.label : "상태 없음" }),
+    ]));
+    card.append(boardMetaEl(m, st));
+    card.append(el("div", { class: "bm-line" }));
+    box.append(card);
+  }
+}
+
+/* 카드 아래 한 줄 — 픽업 담당 · 귀가 예정 · 지금 있는 곳 */
+function boardMetaEl(m, st) {
+  const pick = store.pickup || {};
+  const kids = store.children();
+  const mine = kids.find((k) => pick[k.id]?.by === m.id);
+  let ic = "", strong = "", txt = "";
+  if (mine) {
+    ic = "🚗";
+    strong = pick[mine.id]?.time || "";
+    txt = kids.length > 1 && pick[mine.id]?.time ? `${mine.name} 픽업` : "오늘 픽업 담당";
+  } else if (m.role === "child" && pick[m.id]?.time) {
+    ic = "🚸";
+    strong = pick[m.id].time;
+    txt = "하원";
+  } else if (st.eta) {
+    ic = "🕗";
+    strong = st.eta;
+    txt = "귀가 예정";
+  } else if (st.place) {
+    ic = "📍";
+    txt = st.place;
+  }
+  const node = el("div", { class: "bm-meta" + (txt ? "" : " is-none") });
+  if (!txt) {
+    node.append(el("span", { class: "bm-meta-none", text: "눌러서 상태 바꾸기" }));
+    return node;
+  }
+  node.append(el("span", { class: "bm-meta-ic", text: ic }));
+  if (strong) node.append(el("b", { class: "num", text: strong }));
+  node.append(el("span", { class: "bm-meta-tx", text: txt }));
+  return node;
+}
+
+/* ── 📺 보드: 맨 아래 슬림 타임라인 바 ── */
+function renderBoardTimeline() {
+  const box = $("#h-timeline", root);
+  if (!box || !box.isConnected) return;
+  box.innerHTML = "";
+  box.append(el("span", { class: "btl-lab" }, [el("span", { text: "🕗" }), el("span", { text: "오늘의 타임라인" })]));
+  const strip = el("div", { class: "btl-evs" });
+  const day = new Date().getDay();
+  const events = store.eventsFor(null, day).filter((e) => e.start);
+  if (!events.length) {
+    strip.append(el("span", { class: "btl-none", text: "오늘 등록된 일정이 없어요" }));
+  } else {
+    const now = nowMin(new Date());
+    let nextIdx = events.findIndex((e) => (toMin(e.start) ?? 0) >= now);
+    if (nextIdx < 0) nextIdx = events.length - 1;
+    events.slice(0, 7).forEach((ev, i) => {
+      strip.append(el("span", { class: "btl-ev" + (i === nextIdx ? " on" : "") }, [
+        el("span", { class: "btl-t num", text: ev.start }),
+        el("span", { class: "btl-dot" }),
+        el("span", { class: "btl-l", text: [store.emojiOf(ev.memberId), ev.title].filter(Boolean).join(" ") }),
+      ]));
+    });
+  }
+  box.append(strip);
 }
 
 async function setStatus(memberId, state) {
@@ -424,23 +631,23 @@ function openNote(memberId) {
   const m = openModal({ title: `${store.nameOf(memberId)} 한마디`, body: ta, footer: foot });
 }
 
-function renderPickup() {
-  const box = $("#h-pickup", root);
-  const dateEl = $("#h-pickup-date", root);
+function renderPickup(box, { board = false } = {}) {
   if (!box) return;
+  const dateEl = $("#h-pickup-date", root);
   if (dateEl) dateEl.textContent = dateLabel();
   const today = todayStr();
   box.innerHTML = "";
+  if (board) box.append(el("div", { class: "bpk-cap" }, [el("span", { text: "🚗" }), el("span", { text: "오늘 픽업 담당" })]));
   const kids = store.children();
   if (!kids.length) {
-    box.append(el("div", { class: "empty", text: "자녀 구성원을 추가하면 픽업 담당을 정할 수 있어요." }));
+    box.append(el("div", { class: board ? "bempty-s" : "empty", text: board ? "자녀를 추가하면 픽업 담당을 정할 수 있어요" : "자녀 구성원을 추가하면 픽업 담당을 정할 수 있어요." }));
     return;
   }
   const parents = store.parents().length ? store.parents() : store.memberList();
   for (const kid of kids) {
     const saved = (store.pickup || {})[kid.id] || {};
     const select = el("select", { class: "input" }, [
-      el("option", { value: "", text: "아직 없음" }),
+      el("option", { value: "", text: board ? "담당 없음" : "아직 없음" }),
       ...parents.map((p) => el("option", { value: p.id, text: `${p.emoji || ""} ${p.name}`, selected: saved.by === p.id })),
       ...store.memberList().filter((m) => m.role !== "parent").map((p) => el("option", { value: p.id, text: `${p.emoji || ""} ${p.name}`, selected: saved.by === p.id })),
     ]);
@@ -454,11 +661,11 @@ function renderPickup() {
     time.addEventListener("change", save);
     box.append(el("div", { class: "pickup-item" }, [
       el("span", { class: "who", text: `${kid.emoji || "🧒"} ${kid.name}` }),
-      el("span", { class: "muted tiny", text: "→" }),
+      board ? null : el("span", { class: "muted tiny", text: "→" }),
       select, time,
     ]));
   }
-  box.append(el("div", { class: "hint", style: { marginTop: "8px" }, text: "날짜가 바뀌면 자동으로 새로 시작해요. 아이가 둘 이상이면 각각 정할 수 있어요." }));
+  if (!board) box.append(el("div", { class: "hint", style: { marginTop: "8px" }, text: "날짜가 바뀌면 자동으로 새로 시작해요. 아이가 둘 이상이면 각각 정할 수 있어요." }));
 }
 
 function renderTimeline() {

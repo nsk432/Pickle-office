@@ -1,10 +1,11 @@
 // 🌟 칭찬 스티커 — 보호자가 도장을 찍으면 판이 차고, 다 차면 보상(책 구입권)이 쌓입니다.
-import { el, toast, openModal, confirmDialog, confetti, beep, vibrate, speak } from "../util.js";
+import { el, toast, openModal, confirmDialog, confetti, beep, vibrate, speak, sha256 } from "../util.js";
 import { mergePath, increment } from "../db.js";
 import { store } from "../store.js";
 
-export function renderCard(target, { compact = false } = {}) {
+export function renderCard(target, { compact = false, board = false } = {}) {
   if (!target) return;
+  if (board) return renderBoardCard(target);
   const box = target;
   box.innerHTML = "";
   const card = el("div", { class: "card praise-card" + (compact ? " compact" : "") });
@@ -68,9 +69,46 @@ function praiseRow(m, compact) {
 
 async function give(m) {
   if (!store.canPraise()) {
+    // 거실 공용 보드 — 보호자만 찍을 수 있게 한 번 더 확인합니다
+    if (store.isBoard()) return boardGive(m);
     toast("칭찬 스티커는 부모님만 줄 수 있어요", { icon: "🔒", sub: "보호자 폰이나 거실 보드에서 찍어 주세요" });
     return;
   }
+  return applyGive(m);
+}
+
+/* 거실 보드에서 도장 찍기 — 보호자 확인 (PIN이 있으면 PIN까지) */
+async function boardGive(m) {
+  const pin = store.meta?.pinHash;
+  if (!pin) {
+    const ok = await confirmDialog({
+      title: "🌟 칭찬 도장",
+      message: `‘${m.name}’에게 칭찬 도장을 하나 찍을까요? 거실 보드에서는 보호자만 찍어 주세요.`,
+      okText: "도장 찍기",
+    });
+    if (ok) applyGive(m);
+    return;
+  }
+  const input = el("input", { class: "input pin-input", type: "password", inputmode: "numeric", maxlength: "6", placeholder: "••••" });
+  const body = el("div");
+  body.append(el("p", { class: "hint", text: `‘${m.name}’에게 도장을 찍으려면 보호자 PIN이 필요해요.` }), input);
+  const foot = el("div", { class: "modal-foot" }, [
+    el("button", { class: "btn soft", text: "취소", onclick: () => mm.close() }),
+    el("button", {
+      class: "btn", text: "도장 찍기",
+      onclick: async () => {
+        const h = await sha256(`${store.code}:${input.value.trim()}`);
+        if (h !== pin) { toast("PIN이 맞지 않아요", { icon: "🔒" }); input.value = ""; input.focus(); return; }
+        mm.close();
+        applyGive(m);
+      },
+    }),
+  ]);
+  const mm = openModal({ title: "🌟 칭찬 도장", body, footer: foot });
+  setTimeout(() => input.focus(), 120);
+}
+
+async function applyGive(m) {
   const goal = store.praiseGoal();
   const before = store.praiseStats(m.id);
   const total = before.total + 1;
@@ -129,8 +167,8 @@ function openDetail(m) {
   if (last.lastAt) body.append(el("p", { class: "hint", text: `마지막 도장 · ${new Date(last.lastAt).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}` }));
 
   const foot = el("div", { class: "modal-foot" });
-  const canGive = store.canPraise() && m.id !== store.meId;
-  if (store.canPraise() && st.total > 0 && m.id !== store.meId) {
+  const canGive = (store.canPraise() || store.isBoard()) && m.id !== store.meId;
+  if ((store.canPraise() || store.isBoard()) && st.total > 0 && m.id !== store.meId) {
     foot.append(el("button", {
       class: "btn soft", text: "하나 되돌리기",
       onclick: async () => {
@@ -147,4 +185,43 @@ function openDetail(m) {
     foot.append(el("button", { class: "btn soft", text: "닫기", onclick: () => mm.close() }));
   }
   const mm = openModal({ title: `${m.emoji || ""} ${m.name} 칭찬 스티커`, body, footer: foot });
+}
+
+/* ── 📺 거실 보드 위젯 — 칭찬 스티커 판 ── */
+function renderBoardCard(box) {
+  box.innerHTML = "";
+  const kids = membersForBoard();
+  const card = el("div", { class: "card praise-card bcard" });
+  card.append(el("div", { class: "card-h bh-h" }, [
+    el("h3", { html: "🌟 칭찬 스티커" }),
+    el("span", { class: "spacer" }),
+    el("span", { class: "bchip", text: `${store.praiseGoal()}칸` }),
+  ]));
+  if (!kids.length) {
+    card.append(el("div", { class: "bempty" }, [el("b", { text: "구성원이 아직 없어요" })]));
+    box.append(card);
+    return;
+  }
+  const list = el("div", { class: "bpraise-list" });
+  for (const m of kids) list.append(boardRow(m));
+  card.append(list);
+  card.append(el("div", { class: "bpraise-cap", text: `칸을 다 채우면 ${store.praiseReward()}` }));
+  box.append(card);
+}
+
+function boardRow(m) {
+  const st = store.praiseStats(m.id);
+  const can = store.canPraise() || store.isBoard();
+  const plate = el("span", { class: "bpr-plate", title: `이번 판 ${st.plate}/${st.goal}` });
+  for (let i = 1; i <= st.goal; i++) plate.append(el("i", { class: i <= st.plate ? "on" : "" }));
+  return el("div", { class: "bpraise-row" }, [
+    el("span", { class: "bpr-n", text: m.name, title: m.name }),
+    plate,
+    el("span", { class: "bpr-books", html: `📚 <b>${st.books}</b>`, title: `도장 ${st.total}개 · ${store.praiseReward()} ${st.books}` }),
+    can && m.id !== store.meId ? el("button", {
+      class: "bpr-go", type: "button", text: "🌟",
+      title: `${m.name} 칭찬 도장 찍기`, "aria-label": `${m.name} 칭찬 도장 찍기`,
+      onclick: () => give(m),
+    }) : null,
+  ].filter(Boolean));
 }

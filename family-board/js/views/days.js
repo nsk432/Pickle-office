@@ -3,8 +3,9 @@ import { el, toast, openModal, confirmDialog, dday, ddayLabel, mdwLabel, addDays
 import { pushPath, mergePath, removePath } from "../db.js";
 import { store } from "../store.js";
 
-export function renderCard(target, { compact = false } = {}) {
+export function renderCard(target, { compact = false, board = false, renderPickup = null } = {}) {
   if (!target) return;
+  if (board) return renderBoardCard(target, renderPickup);
   const box = target;
   box.innerHTML = "";
   const card = el("div", { class: "card days-card" + (compact ? " compact" : "") });
@@ -88,6 +89,45 @@ function openAll() {
       el("button", { class: "btn", text: "+ 추가", onclick: () => { m.close(); openForm(); } }),
     ]),
   });
+}
+
+/* ── 📺 거실 보드 위젯 — 다가오는 날 + 오늘 픽업 담당 ── */
+function renderBoardCard(box, renderPickup) {
+  box.innerHTML = "";
+  const all = store.daysList({ upcomingOnly: true });
+  const card = el("div", { class: "card days-card bcard" });
+
+  card.append(el("div", { class: "card-h bh-h" }, [
+    el("h3", { html: "🎂 다가오는 날" }),
+    el("span", { class: "spacer" }),
+    el("button", { class: "badd", type: "button", text: "+", "aria-label": "다가오는 날 추가", title: "다가오는 날 추가", onclick: () => openForm() }),
+  ]));
+
+  if (!all.length) {
+    card.append(el("div", { class: "bempty bempty-mini" }, [
+      el("b", { text: "다가오는 날 없음" }),
+      el("span", { text: "생일·행사 날짜를 적어 두면 여기에 보여요" }),
+    ]));
+  } else {
+    const d = all[0];
+    const n = dday(d.date);
+    card.append(el("button", { class: "bdays-main", type: "button", onclick: () => openForm(d) }, [
+      el("span", { class: "bdays-dd num", text: n === 0 ? "오늘" : ddayLabel(d.date) }),
+      el("span", { class: "bdays-tx" }, [
+        el("b", { text: d.title }),
+        el("span", { text: mdwLabel(d.date) }),
+      ]),
+    ]));
+    if (all.length > 1) {
+      card.append(el("button", { class: "bdays-more", type: "button", text: `+ ${all.length - 1}개 더`, onclick: openAll }));
+    }
+  }
+
+  card.append(el("div", { class: "bsplit" }));
+  const pickupBox = el("div", { class: "bpickup" });
+  card.append(pickupBox);
+  box.append(card);
+  if (typeof renderPickup === "function") renderPickup(pickupBox);
 }
 
 export function openForm(item = null) {

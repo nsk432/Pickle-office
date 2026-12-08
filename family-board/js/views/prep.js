@@ -5,8 +5,9 @@ import { pushPath, mergePath, removePath } from "../db.js";
 import { store } from "../store.js";
 
 /* 메인 카드 — home.js가 #h-prep 에 그립니다 */
-export function renderCard(target, { compact = false } = {}) {
+export function renderCard(target, { compact = false, board = false } = {}) {
   if (!target) return;
+  if (board) return renderBoardCard(target);
   const box = target;
   box.innerHTML = "";
   const items = store.prepToday(1);
@@ -202,3 +203,50 @@ function openAll() {
   });
 }
   // (준비물 카드 끝)
+
+/* ── 📺 거실 보드 위젯 — 큰 글씨 한 칸 ── */
+function renderBoardCard(box) {
+  box.innerHTML = "";
+  const items = store.prepToday(1);
+  const reqN = store.prepPendingRequests();
+  const card = el("div", { class: "card prep-card bcard" });
+
+  card.append(el("div", { class: "card-h bh-h" }, [
+    el("h3", { html: "🎒 준비물" }),
+    reqN ? el("span", { class: "bchip req", text: `🙋 ${reqN}` }) : null,
+    el("span", { class: "spacer" }),
+    items.length ? el("span", { class: "bchip", text: `${items.filter((p) => p.done).length}/${items.length}` }) : null,
+    el("button", { class: "badd", type: "button", text: "+", "aria-label": "준비물 추가", title: "준비물 추가", onclick: () => openForm() }),
+  ].filter(Boolean)));
+
+  if (!items.length) {
+    card.append(el("div", { class: "bempty" }, [
+      el("b", { text: "오늘 챙길 준비물 없음" }),
+      el("span", { text: "‘+’를 누르면 여기에 바로 보여요" }),
+    ]));
+    box.append(card);
+    return;
+  }
+
+  const shown = items.slice(0, 3);
+  const list = el("div", { class: "bprep-list" });
+  for (const p of shown) {
+    const who = p.memberId && p.memberId !== "family" ? store.nameOf(p.memberId) : "";
+    list.append(el("div", { class: "bprep-row" + (p.done ? " done" : "") + (p.request ? " req" : "") }, [
+      el("button", {
+        class: "bprep-ck", type: "button",
+        "aria-label": p.done ? `${p.title} 완료 취소` : `${p.title} 챙겼어요`,
+        onclick: () => toggle(p),
+      }, [el("span", { text: "✓" })]),
+      el("button", { class: "bprep-main", type: "button", onclick: () => openForm(p) }, [
+        el("span", { class: "bprep-t", text: p.title }),
+        el("span", { class: "bprep-m", text: [who, p.dueDate ? ddayLabel(p.dueDate) : "오늘", p.request && !p.done ? "🙋 부탁" : ""].filter(Boolean).join(" · ") }),
+      ]),
+    ]));
+  }
+  card.append(list);
+  if (items.length > shown.length) {
+    card.append(el("button", { class: "bprep-more", type: "button", text: `전체 ${items.length}개 보기`, onclick: openAll }));
+  }
+  box.append(card);
+}
