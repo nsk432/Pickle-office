@@ -133,6 +133,7 @@ function ensureLayout() {
     $("#bh-board", root)?.addEventListener("click", () => window.dispatchEvent(new CustomEvent("wb:toggleboard")));
     syncBoardBtns();
   }
+  tickClock(); // 보드 ↔ 일반 전환 직후에도 시계가 --:--로 남지 않게
 }
 
 function syncBoardBtns() {
