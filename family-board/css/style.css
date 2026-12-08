@@ -1337,7 +1337,7 @@ body.board-mode .bh-tl .btl-none { font-size: clamp(12px, 2.1vh, 16.5px); color:
   body:not(.board-mode) .mc-emoji { font-size: 1.5rem; }
   body:not(.board-mode) .mc-name { font-size: 1.04rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   body:not(.board-mode) .mc-state { margin-top: 4px; font-size: 1.32rem; line-height: 1.14; flex-wrap: wrap; align-items: flex-start; }
-  body:not(.board-mode) .mc-place { font-size: .8rem; padding: 1px 8px; }
+  body:not(.board-mode) .mc-place { font-size: .8rem; padding: 1px 8px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   body:not(.board-mode) .mc-eta { font-size: .8rem; }
   body:not(.board-mode) .mc-note {
     font-size: .78rem; margin-top: 4px; padding: 5px 8px; line-height: 1.35;
