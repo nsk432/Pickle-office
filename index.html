@@ -2668,7 +2668,12 @@
 
   /* ---------- 벤치마킹 인스타 계정 ---------- */
   var BM_KEY = "pickle_office_bench_ig_accounts";
-  var BM_SEED = [{ handle: "hometem_honeytem", memo: "살림·육아 꿀템 1.6만" }];
+  var BM_REMOVED_KEY = "pickle_office_bench_ig_removed";
+  var BM_SEED = [
+    { handle: "hometem_honeytem", memo: "살림·육아 꿀템 1.6만" },
+    { handle: "attractive_ilsang", memo: "" },
+    { handle: "habom_official", memo: "" }
+  ];
   var BM_RESERVED = {
     reels: 1, reel: 1, p: 1, tv: 1, explore: 1, stories: 1, accounts: 1, direct: 1,
     about: 1, developer: 1, api: 1, legal: 1, web: 1, session: 1, challenge: 1
@@ -2735,14 +2740,64 @@
     try { localStorage.setItem(BM_KEY, JSON.stringify(BENCH)); } catch (e) {}
   }
 
+  /* 사용자가 직접 지운 계정은 다시 넣지 않는다 */
+  function bmRemovedLoad() {
+    var raw = null;
+    try { raw = localStorage.getItem(BM_REMOVED_KEY); } catch (e) { raw = null; }
+    var out = {};
+    if (!raw) return out;
+    try {
+      var arr = JSON.parse(raw);
+      (Array.isArray(arr) ? arr : []).forEach(function (h) {
+        if (typeof h === "string" && h) out[h.replace(/^@+/, "").toLowerCase()] = 1;
+      });
+    } catch (e) {}
+    return out;
+  }
+
+  function bmRemovedSave(map) {
+    try {
+      var arr = Object.keys(map || {});
+      if (arr.length) localStorage.setItem(BM_REMOVED_KEY, JSON.stringify(arr));
+      else localStorage.removeItem(BM_REMOVED_KEY);
+    } catch (e) {}
+  }
+
+  function bmMarkRemoved(handle) {
+    var map = bmRemovedLoad();
+    map[String(handle == null ? "" : handle).replace(/^@+/, "").toLowerCase()] = 1;
+    bmRemovedSave(map);
+  }
+
+  function bmUnmarkRemoved(handle) {
+    var map = bmRemovedLoad();
+    var key = String(handle == null ? "" : handle).replace(/^@+/, "").toLowerCase();
+    if (!map[key]) return;
+    delete map[key];
+    bmRemovedSave(map);
+  }
+
+  /* 기본 계정 중 저장 목록에 아직 없는 것만 뒤에 붙인다(아이디 기준 중복 제거, 지운 계정 제외) */
+  function bmMergeSeed(list) {
+    var removed = bmRemovedLoad();
+    var have = {};
+    list.forEach(function (a) { have[a.handle.toLowerCase()] = 1; });
+    var add = [];
+    BM_SEED.forEach(function (s) {
+      var key = s.handle.toLowerCase();
+      if (have[key] || removed[key]) return;
+      have[key] = 1;
+      add.push({ id: bmNewId(), handle: s.handle, memo: s.memo || "", added: new Date().toISOString() });
+    });
+    return add.length ? list.concat(add) : list;
+  }
+
   function bmLoad() {
     var raw = null;
     try { raw = localStorage.getItem(BM_KEY); } catch (e) { raw = null; }
     if (raw === null || raw === undefined) {
-      /* 저장된 적이 없을 때만 기본 계정 1개를 시드 */
-      BENCH = bmClean(BM_SEED.map(function (s) {
-        return { id: bmNewId(), handle: s.handle, memo: s.memo, added: new Date().toISOString() };
-      }));
+      /* 저장된 적이 없을 때만 기본 계정을 시드 */
+      BENCH = bmClean(bmMergeSeed([]));
       bmSave();
       return;
     }
@@ -2751,6 +2806,10 @@
     } catch (e) {
       BENCH = [];
     }
+    /* 다른 기기에서 예전에 저장해 둔 목록에도 새 기본 계정을 합쳐 준다 */
+    var before = BENCH.length;
+    BENCH = bmClean(bmMergeSeed(BENCH));
+    if (BENCH.length !== before) bmSave();
   }
 
   function bmRender() {
@@ -2803,6 +2862,7 @@
       memo: String(memo || "").replace(/\s+/g, " ").trim().slice(0, 40),
       added: new Date().toISOString()
     });
+    bmUnmarkRemoved(parsed.handle);   /* 지웠던 계정을 다시 넣으면 기록을 지운다 */
     bmSave();
     bmRender();
     return true;
@@ -2840,6 +2900,7 @@
       if (idx < 0) return;
       var gone = BENCH[idx];
       BENCH.splice(idx, 1);
+      bmMarkRemoved(gone.handle);   /* 기본 계정이면 다시 자동으로 들어오지 않게 */
       bmSave();
       bmRender();
       toast("삭제했어요 — @" + gone.handle);
