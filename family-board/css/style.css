@@ -875,6 +875,13 @@ body.board-mode .praise-books { font-size: .7rem; }
 body.board-mode .praise-add { padding: 3px 8px; font-size: .7rem; }
 body.board-mode .pa-t { display: none; }
 body.board-mode .praise-goal { display: none; }
+/* 보드에서 타임라인을 조금 더 납작하게 — 가족 카드·픽업과 함께 한눈에 */
+body.board-mode .tl-track { height: 24px; }
+body.board-mode .tl-bar { top: 4px; bottom: 4px; }
+body.board-mode .tl-row { margin-bottom: 3px; }
+body.board-mode #h-timeline .hint { display: none; }
+body.board-mode .member-card { padding: 4px 13px 5px; }
+body.board-mode .member-grid { gap: 6px; margin-bottom: 4px; }
 body.board-mode .day-dd { min-width: 40px; font-size: .68rem; }
 @media (max-width: 900px) {
   body.board-mode .glance-wrap { grid-template-columns: 1fr 1fr; }
