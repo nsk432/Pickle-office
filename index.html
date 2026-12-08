@@ -2838,10 +2838,16 @@
       if (!key) return;
       var cur = states[key];
       at = +at || 0;
+      if (!cur || at > cur.at) { states[key] = { at: at, kind: kind, item: item }; return; }
+      if (at < cur.at) return;
       /* 같은 시각이면 지운 쪽을 따른다(지운 기본 계정이 되살아나지 않게) */
-      if (!cur || at > cur.at || (at === cur.at && kind === "del")) {
-        states[key] = { at: at, kind: kind, item: item };
-      }
+      if (kind === "del" && cur.kind !== "del") { states[key] = { at: at, kind: kind, item: item }; return; }
+      if (kind === "del" || cur.kind === "del") return;
+      /* 둘 다 항목이면 내 기기·클라우드가 같은 결과를 내도록 정해진 규칙으로 고른다
+         (id가 달라 두 기기가 서로 밀어내며 끝없이 덮어쓰는 것을 막는다) */
+      var sa = [cur.item.added || "", cur.item.memo || "", cur.item.id || ""].join("\u0001");
+      var sb = [item.added || "", item.memo || "", item.id || ""].join("\u0001");
+      if (sb > sa) states[key] = { at: at, kind: kind, item: item };
     }
     local.forEach(function (a) { put(bmKey(a.handle), a.at, "item", a); });
     var lr = bmRemovedLoad();
