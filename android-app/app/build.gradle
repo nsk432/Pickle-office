@@ -1,0 +1,38 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.woori.familyboard'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.woori.familyboard"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+        resConfigs "ko", "en"
+    }
+
+    buildTypes {
+        debug {
+            // 바로 설치해 쓸 수 있는 debug 서명 APK
+            minifyEnabled false
+        }
+        release {
+            minifyEnabled false
+            // 아직 배포용 키가 없으므로 debug 키로 서명한다 (추후 Play 스토어 배포 시 교체)
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+    }
+}
