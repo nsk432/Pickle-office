@@ -1,6 +1,7 @@
 /* 승규 님 비서실 — 오프라인에서도 열리는 앱 셸 */
+/* v41: 상단 '업데이트' 날짜를 데이터 파일 중 최신 시각으로 표시 */
 /* v40: 새 배포가 열려 있는 창에도 자동으로 반영되도록 HTTP 캐시를 건너뛴다 */
-var CACHE = "pickle-office-v40";
+var CACHE = "pickle-office-v41";
 var CACHE_PREFIX = "pickle-office-";
 var SHELL = [
   "./",

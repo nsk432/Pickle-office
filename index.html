@@ -1525,6 +1525,73 @@
     return n;
   }
 
+  /* ---------- 상단 '업데이트' 표시: 데이터 파일 중 가장 최근 시각 ---------- */
+  /* "12/8 10:02", "12월 8일 10:02", "2026-12-03 22:57", ISO 문자열을 모두 Date로 읽는다 */
+  function toUpdatedDate(label, iso) {
+    var s = String(label == null ? "" : label).trim();
+    var d = null;
+    if (iso) {
+      d = new Date(iso);
+      if (isNaN(d.getTime())) d = null;
+    }
+    if (!s) return d;
+    var now = new Date();
+    var y = null, mo = null, dd = null, hh = 0, mi = 0, m = null;
+    if ((m = s.match(/(20\d{2})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})/))) {
+      y = +m[1]; mo = +m[2]; dd = +m[3];
+    } else if ((m = s.match(/(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})\s*일?/))) {
+      mo = +m[1]; dd = +m[2];
+    } else {
+      return d;
+    }
+    if ((m = s.match(/(\d{1,2}):(\d{2})/))) { hh = +m[1]; mi = +m[2]; }
+    if (mo < 1 || mo > 12 || dd < 1 || dd > 31) return d;
+    if (y == null) {
+      /* 연도가 없으면 올해로 보고, 지금보다 이틀 넘게 미래면 작년으로 본다 */
+      y = now.getFullYear();
+      if (new Date(y, mo - 1, dd, hh, mi).getTime() - now.getTime() > 2 * 86400000) y = y - 1;
+    }
+    return new Date(y, mo - 1, dd, hh, mi);
+  }
+
+  function stampLabel(d) {
+    return (d.getMonth() + 1) + "/" + d.getDate() + " " +
+      ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+  }
+
+  /* missions·boxpick·reels·blog 의 updatedLabel/updatedAt 중 가장 최근 것 */
+  function latestUpdated() {
+    var list = [];
+    function add(src, obj) {
+      if (!obj) return;
+      var meta = obj.meta || null;
+      var label = (meta && meta.updatedLabel) || obj.updatedLabel || null;
+      var iso = (meta && meta.updatedAt) || obj.updatedAt || null;
+      if (!label && !iso) return;
+      var d = toUpdatedDate(label, iso);
+      if (!d) return;
+      list.push({ src: src, t: d.getTime(), label: label ? String(label).trim() : stampLabel(d) });
+    }
+    add("미션", DATA);
+    add("박스픽", BP);
+    add("릴스", RL);
+    add("블로그", BG);
+    if (!list.length) return null;
+    list.sort(function (a, b) { return b.t - a.t; });
+    list[0].all = list.map(function (x) { return x.src + " " + x.label; }).join(" · ");
+    return list[0];
+  }
+
+  function setUpdated() {
+    var u = latestUpdated();
+    var main = $("updated"), foot = $("footUpdated");
+    if (main) {
+      main.textContent = u ? u.label + " 업데이트" : "업데이트 확인 중";
+      if (u) main.setAttribute("title", "데이터별 최근 갱신 — " + u.all);
+    }
+    if (foot) foot.textContent = u ? u.label : "—";
+  }
+
   /* ---------- render: office ---------- */
   function renderOffice() {
     var ms = DATA.missions;
@@ -1584,8 +1651,7 @@
       bindCard(card, m);
       list.appendChild(card);
     });
-    $("updated").textContent = DATA.meta.updatedLabel + " 업데이트";
-    $("footUpdated").textContent = DATA.meta.updatedLabel;
+    setUpdated();
   }
 
   /* ---------- render: missions ---------- */
@@ -2856,8 +2922,7 @@
       var hh = (location.hash || "").replace("#", "");
       if (["office", "missions", "boxpick", "sidejob", "reels", "blog", "schedule", "memo"].indexOf(hh) >= 0) showTab(hh);
     });
-    $("updated").textContent = DATA.meta.updatedLabel + " 업데이트";
-    $("footUpdated").textContent = DATA.meta.updatedLabel;
+    setUpdated();
     bindBench();
     bindReelsForm();
     renderOffice();
