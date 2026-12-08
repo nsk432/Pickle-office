@@ -1383,7 +1383,7 @@
           <button class="bm-add" id="bmAdd" type="submit">➕ 저장</button>
         </form>
         <div class="bm-list" id="bmList" aria-live="polite"></div>
-        <p class="bm-hint">저장한 계정은 이 기기 브라우저에만 보관돼요. 🔗 채널 열기를 누르면 새 탭에서 그 계정의 릴스 피드가 열립니다.</p>
+        <p class="bm-hint">저장한 계정은 PC·모바일에 자동 동기화돼요. 🔗 채널 열기를 누르면 새 탭에서 그 계정의 릴스 피드가 열립니다.</p>
       </div>
     </details>
 
@@ -2666,9 +2666,12 @@
     } catch (e) {}
   }
 
-  /* ---------- 벤치마킹 인스타 계정 ---------- */
+  /* ---------- 벤치마킹 인스타 계정 (PC·모바일 자동 동기화) ---------- */
   var BM_KEY = "pickle_office_bench_ig_accounts";
   var BM_REMOVED_KEY = "pickle_office_bench_ig_removed";
+  /* 무료 Realtime Database(woori-family-board)의 office-benchmarks 경로만 규칙에 열어 두었다 */
+  var BM_API = "https://woori-family-board-default-rtdb.asia-southeast1.firebasedatabase.app/office-benchmarks.json";
+  var BM_SYNC_MS = 12000;
   var BM_SEED = [
     { handle: "hometem_honeytem", memo: "살림·육아 꿀템 1.6만" },
     { handle: "attractive_ilsang", memo: "" },
@@ -2679,6 +2682,13 @@
     about: 1, developer: 1, api: 1, legal: 1, web: 1, session: 1, challenge: 1
   };
   var BENCH = null;
+  var BM_TIMER = null;
+  var BM_BUSY = false;
+
+  /* RTDB 키로 쓸 수 없는 글자는 바꿔 쓴다(아이디는 소문자 기준으로 맞춘다) */
+  function bmKey(handle) {
+    return String(handle == null ? "" : handle).toLowerCase().replace(/[.#$\[\]\/@]/g, "_");
+  }
 
   function bmNewId() {
     return "ig" + new Date().getTime().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -2730,7 +2740,8 @@
         id: typeof a.id === "string" && a.id ? a.id : bmNewId(),
         handle: handle,
         memo: typeof a.memo === "string" ? a.memo.slice(0, 40) : "",
-        added: typeof a.added === "string" ? a.added : ""
+        added: typeof a.added === "string" ? a.added : "",
+        at: typeof a.at === "number" ? a.at : 0
       });
     });
     return out;
@@ -2740,39 +2751,45 @@
     try { localStorage.setItem(BM_KEY, JSON.stringify(BENCH)); } catch (e) {}
   }
 
-  /* 사용자가 직접 지운 계정은 다시 넣지 않는다 */
+  /* 사용자가 직접 지운 계정은 다시 넣지 않는다. {키: 지운 시각(ms)} 로 보관 */
   function bmRemovedLoad() {
     var raw = null;
     try { raw = localStorage.getItem(BM_REMOVED_KEY); } catch (e) { raw = null; }
     var out = {};
     if (!raw) return out;
     try {
-      var arr = JSON.parse(raw);
-      (Array.isArray(arr) ? arr : []).forEach(function (h) {
-        if (typeof h === "string" && h) out[h.replace(/^@+/, "").toLowerCase()] = 1;
-      });
+      var v = JSON.parse(raw);
+      if (Array.isArray(v)) {
+        /* 예전 형식(아이디 배열) */
+        v.forEach(function (h) {
+          if (typeof h === "string" && h) out[bmKey(h.replace(/^@+/, ""))] = 0;
+        });
+      } else if (v && typeof v === "object") {
+        Object.keys(v).forEach(function (k) { out[k] = typeof v[k] === "number" ? v[k] : 0; });
+      }
     } catch (e) {}
     return out;
   }
 
   function bmRemovedSave(map) {
     try {
-      var arr = Object.keys(map || {});
-      if (arr.length) localStorage.setItem(BM_REMOVED_KEY, JSON.stringify(arr));
+      var keys = Object.keys(map || {});
+      if (keys.length) localStorage.setItem(BM_REMOVED_KEY, JSON.stringify(map));
       else localStorage.removeItem(BM_REMOVED_KEY);
     } catch (e) {}
   }
 
   function bmMarkRemoved(handle) {
     var map = bmRemovedLoad();
-    map[String(handle == null ? "" : handle).replace(/^@+/, "").toLowerCase()] = 1;
+    map[bmKey(String(handle == null ? "" : handle).replace(/^@+/, ""))] = new Date().getTime();
     bmRemovedSave(map);
+    return map;
   }
 
   function bmUnmarkRemoved(handle) {
     var map = bmRemovedLoad();
-    var key = String(handle == null ? "" : handle).replace(/^@+/, "").toLowerCase();
-    if (!map[key]) return;
+    var key = bmKey(String(handle == null ? "" : handle).replace(/^@+/, ""));
+    if (!map.hasOwnProperty(key)) return;
     delete map[key];
     bmRemovedSave(map);
   }
@@ -2781,13 +2798,14 @@
   function bmMergeSeed(list) {
     var removed = bmRemovedLoad();
     var have = {};
-    list.forEach(function (a) { have[a.handle.toLowerCase()] = 1; });
+    list.forEach(function (a) { have[bmKey(a.handle)] = 1; });
     var add = [];
     BM_SEED.forEach(function (s) {
-      var key = s.handle.toLowerCase();
-      if (have[key] || removed[key]) return;
+      var key = bmKey(s.handle);
+      if (have[key] || removed.hasOwnProperty(key)) return;
       have[key] = 1;
-      add.push({ id: bmNewId(), handle: s.handle, memo: s.memo || "", added: new Date().toISOString() });
+      /* 기본 계정은 at=0 — 다른 기기에서 지운 기록이 있으면 그것이 이긴다 */
+      add.push({ id: bmNewId(), handle: s.handle, memo: s.memo || "", added: new Date().toISOString(), at: 0 });
     });
     return add.length ? list.concat(add) : list;
   }
@@ -2810,6 +2828,114 @@
     var before = BENCH.length;
     BENCH = bmClean(bmMergeSeed(BENCH));
     if (BENCH.length !== before) bmSave();
+  }
+
+  /* ---------- 클라우드 동기화 (Realtime Database REST) ---------- */
+  /* 기기마다 다른 시각으로 같은 계정을 건드려도 합쳐지도록 항목마다 at(마지막 변경), 지움마다 시각을 둔다 */
+  function bmMergeState(local, cloud) {
+    var states = {};
+    function put(key, at, kind, item) {
+      if (!key) return;
+      var cur = states[key];
+      at = +at || 0;
+      /* 같은 시각이면 지운 쪽을 따른다(지운 기본 계정이 되살아나지 않게) */
+      if (!cur || at > cur.at || (at === cur.at && kind === "del")) {
+        states[key] = { at: at, kind: kind, item: item };
+      }
+    }
+    local.forEach(function (a) { put(bmKey(a.handle), a.at, "item", a); });
+    var lr = bmRemovedLoad();
+    Object.keys(lr).forEach(function (k) { put(k, lr[k], "del", null); });
+    var ci = (cloud && cloud.items) || {};
+    var cr = (cloud && cloud.removed) || {};
+    Object.keys(ci).forEach(function (k) {
+      var c = ci[k];
+      if (!c || typeof c.handle !== "string") return;
+      put(k, c.at, "item", {
+        id: typeof c.id === "string" && c.id ? c.id : bmNewId(),
+        handle: c.handle,
+        memo: typeof c.memo === "string" ? c.memo.slice(0, 40) : "",
+        added: typeof c.added === "string" ? c.added : "",
+        at: +c.at || 0
+      });
+    });
+    Object.keys(cr).forEach(function (k) { put(k, cr[k], "del", null); });
+
+    var items = [], removed = {};
+    Object.keys(states).forEach(function (k) {
+      if (states[k].kind === "item") items.push(states[k].item);
+      else removed[k] = states[k].at;
+    });
+    items.sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+    return { items: bmClean(items), removed: removed };
+  }
+
+  /* "기본 계정 시드까지 포함한" 내 쪽 상태를 비교용 문자열로 */
+  function bmLocalSig(items, removed) {
+    var it = bmClean(bmMergeSeed(items || [])).map(function (a) {
+      return [bmKey(a.handle), a.handle, a.memo || "", a.id || "", a.at || 0, a.added || ""].join("|");
+    }).sort();
+    var rm = Object.keys(removed || {}).sort().map(function (k) { return k + "|" + (+removed[k] || 0); });
+    return JSON.stringify({ i: it, r: rm });
+  }
+
+  function bmCloudSig(cloud) {
+    var ci = (cloud && cloud.items) || {};
+    var cr = (cloud && cloud.removed) || {};
+    var it = Object.keys(ci).map(function (k) {
+      var c = ci[k] || {};
+      return [k, String(c.handle || ""), String(c.memo || ""), String(c.id || ""), +c.at || 0, String(c.added || "")].join("|");
+    }).sort();
+    var rm = Object.keys(cr).sort().map(function (k) { return k + "|" + (+cr[k] || 0); });
+    return JSON.stringify({ i: it, r: rm });
+  }
+
+  function bmPush(items, removed) {
+    var body = { items: {}, removed: {} };
+    (items || []).forEach(function (a) {
+      body.items[bmKey(a.handle)] = {
+        handle: a.handle, memo: a.memo || "", id: a.id || "", added: a.added || "", at: a.at || 0
+      };
+    });
+    body.removed = removed || {};
+    return fetch(BM_API, {
+      method: "PUT",
+      cache: "no-store",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    }).catch(function () {});
+  }
+
+  /* 클라우드와 합치고, 내 쪽이 더 새로우면 클라우드에 올린다 */
+  function bmSync() {
+    if (BM_BUSY || !BENCH) return;
+    BM_BUSY = true;
+    fetch(BM_API, { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (cloud) {
+        var before = JSON.stringify(BENCH.map(function (a) { return a.handle; }));
+        var merged = bmMergeState(BENCH, cloud);
+        BENCH = merged.items;
+        bmRemovedSave(merged.removed);
+        bmSave();
+        if (bmLocalSig(BENCH, merged.removed) !== bmCloudSig(cloud)) bmPush(BENCH, merged.removed);
+        var after = JSON.stringify(BENCH.map(function (a) { return a.handle; }));
+        if (before !== after) bmRender();
+      })
+      .catch(function () {})
+      .then(function () { BM_BUSY = false; });
+  }
+
+  function bmStartSync() {
+    bmSync();
+    if (BM_TIMER) return;
+    BM_TIMER = setInterval(function () {
+      if (document.visibilityState === "visible") bmSync();
+    }, BM_SYNC_MS);
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible") bmSync();
+    });
+    window.addEventListener("online", function () { bmSync(); });
   }
 
   function bmRender() {
@@ -2860,10 +2986,12 @@
       id: bmNewId(),
       handle: parsed.handle,
       memo: String(memo || "").replace(/\s+/g, " ").trim().slice(0, 40),
-      added: new Date().toISOString()
+      added: new Date().toISOString(),
+      at: new Date().getTime()
     });
     bmUnmarkRemoved(parsed.handle);   /* 지웠던 계정을 다시 넣으면 기록을 지운다 */
     bmSave();
+    bmPush(BENCH, bmRemovedLoad());   /* 다른 기기에도 바로 반영 */
     bmRender();
     return true;
   }
@@ -2872,6 +3000,7 @@
     if (!$("bmForm")) return;
     bmLoad();
     bmRender();
+    bmStartSync();   /* PC·모델과 맞추고, 12초마다·화면 복귀 시 다시 맞춘다 */
 
     $("bmForm").addEventListener("submit", function (e) {
       e.preventDefault();
@@ -2900,8 +3029,9 @@
       if (idx < 0) return;
       var gone = BENCH[idx];
       BENCH.splice(idx, 1);
-      bmMarkRemoved(gone.handle);   /* 기본 계정이면 다시 자동으로 들어오지 않게 */
+      var removedMap = bmMarkRemoved(gone.handle);   /* 기본 계정이면 다시 자동으로 들어오지 않게 */
       bmSave();
+      bmPush(BENCH, removedMap);   /* 다른 기기에서도 같이 지워진다 */
       bmRender();
       toast("삭제했어요 — @" + gone.handle);
     });
