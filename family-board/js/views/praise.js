@@ -13,7 +13,7 @@ export function renderCard(target, { compact = false } = {}) {
   card.append(el("div", { class: "card-h praise-h" }, [
     el("h3", { html: "🌟 칭찬 스티커" }),
     el("span", { class: "spacer" }),
-    el("span", { class: "praise-goal tiny muted", text: `${store.praiseGoal()}개 = ${store.praiseReward()}` }),
+    el("span", { class: "praise-goal tiny muted", text: store.canPraise() ? `${store.praiseGoal()}개 = ${store.praiseReward()}` : "부모님이 도장을 찍어 주세요" }),
   ]));
 
   if (!members.length) {

@@ -1,5 +1,5 @@
 // 🎂 다가오는 날 — 생일·행사·시험처럼 날짜가 정해진 일을 D-day로 보여 줍니다.
-import { el, toast, openModal, confirmDialog, dday, ddayLabel, mdwLabel } from "../util.js";
+import { el, toast, openModal, confirmDialog, dday, ddayLabel, mdwLabel, addDaysStr } from "../util.js";
 import { pushPath, mergePath, removePath } from "../db.js";
 import { store } from "../store.js";
 
@@ -93,6 +93,13 @@ function openAll() {
 export function openForm(item = null) {
   const title = el("input", { class: "input", placeholder: "예) 다온 생일, 주짓수 대회, 기말고사", value: item?.title || "", maxlength: "40" });
   const date = el("input", { class: "input", type: "date", value: item?.date || "" });
+  const quick = el("div", { class: "row wrap", style: { gap: "6px", marginTop: "6px" } });
+  for (const [label, days] of [["오늘", 0], ["내일", 1], ["이번 주", 7]]) {
+    quick.append(el("button", {
+      class: "chip", type: "button", text: label,
+      onclick: () => { date.value = addDaysStr(days); },
+    }));
+  }
   const chips = el("div", { class: "row wrap", style: { gap: "6px" } });
   const picked = new Set(item?.memberIds || []);
   for (const m of store.memberList()) {
@@ -106,7 +113,7 @@ export function openForm(item = null) {
 
   const body = el("div");
   body.append(el("label", { class: "fld" }, [el("span", { class: "lb", text: "무슨 날인가요" }), title]));
-  body.append(el("label", { class: "fld" }, [el("span", { class: "lb", text: "날짜" }), date]));
+  body.append(el("label", { class: "fld" }, [el("span", { class: "lb", text: "날짜" }), date, quick]));
   body.append(el("div", { class: "fld" }, [el("span", { class: "lb", text: "누구의 날인가요 (선택)" }), chips]));
   body.append(el("p", { class: "hint", text: "생일·행사·시험처럼 날짜가 정해진 일을 적어 두면 며칠 남았는지 보여 드려요." }));
 

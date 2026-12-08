@@ -16,6 +16,7 @@ const isBoardLayout = () => document.body.classList.contains("board-mode");
 
 export function mount(container) {
   root = container;
+  wxAt = 0;
   container.innerHTML = `
     <section class="home">
       <div class="card hero">

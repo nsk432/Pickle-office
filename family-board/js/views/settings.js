@@ -81,7 +81,7 @@ function renderSettings() {
           <span class="spacer"></span>
           <button class="btn sm soft" id="set-praise-reward">바꾸기</button>
         </div>
-        <p class="hint" style="margin:10px 0 0">스티커는 보호자 폰이나 거실 보드에서 줄 수 있어요. 루틴을 모두 마치면 하루 한 번 자동으로 붙어요.</p>
+        <p class="hint" style="margin:10px 0 0">스티커는 보호자(역할이 ‘보호자’인 폰)에서 줄 수 있어요. 아이가 루틴을 모두 마치면 하루 한 번 자동으로 붙어요.</p>
       </div>
 
       <div class="card">

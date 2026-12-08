@@ -475,8 +475,10 @@ function onPrepChanged() {
   if (n > lastPrepOpen && (store.isBoard() || store.roleOf(store.meId) === "parent")) {
     const list = store.prepList().filter((p) => p.request && !p.done);
     const latest = list.reduce((a, b) => ((b.createdAt || 0) > (a.createdAt || 0) ? b : a), {});
-    toast(`🙋 ${store.prepWho(latest.memberId)} 부탁 · ${latest.title}`, { icon: "🙋", sub: "준비물을 챙겨 주세요", ms: 5200 });
-    beep("ding");
+    if (latest.createdBy !== store.meId) {
+      toast(`🙋 ${store.prepWho(latest.memberId)} 부탁 · ${latest.title}`, { icon: "🙋", sub: "준비물을 챙겨 주세요", ms: 5200 });
+      beep("ding");
+    }
   }
   lastPrepOpen = n;
 }
