@@ -1254,6 +1254,12 @@ body.board-mode .bh-tl .btl-ev.on .btl-l { color: var(--ink-soft); }
 body.board-mode .bh-tl .btl-ev.on .btl-dot { background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
 body.board-mode .bh-tl .btl-none { font-size: clamp(11px, 1.9vh, 15px); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+/* Hermit 상단바 등으로 높이가 더 줄어든 태블릿 — 준비물은 앞의 두 개만 */
+@media (max-height: 620px) {
+  body.board-mode .board-home .bprep-list { justify-content: flex-start; }
+  body.board-mode .board-home .bprep-list .bprep-row:nth-child(n+3) { display: none; }
+}
+
 /* ── 휴대폰에서 보드를 켰을 때는 세로로 흐르게 ── */
 @media (max-width: 820px) {
   body.board-mode .view { display: block; height: auto; min-height: 100dvh; overflow: visible; padding-bottom: calc(70px + var(--safe-b)); }
