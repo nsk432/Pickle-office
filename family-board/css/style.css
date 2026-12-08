@@ -912,15 +912,15 @@ body.board-mode .plate-done { font-size: .7rem; }
 body.board-mode {
   --bh-gap: clamp(5px, 1.05vh, 11px);
   --bh-r: clamp(13px, 1.9vh, 20px);
-  --bh-name: clamp(17px, 3.5vh, 30px);
-  --bh-av: clamp(28px, 5.2vh, 46px);
-  --bh-state: clamp(22px, 6.1vh, 52px);
-  --bh-state-ic: clamp(20px, 4.8vh, 42px);
-  --bh-meta: clamp(13px, 1.05vw + 1px, 16px);
-  --bh-clock: clamp(22px, 4.3vh, 36px);
-  --bh-wfs: clamp(15px, 1.15vw + 1.5px, 17.5px);
-  --bh-wfs2: clamp(13px, 1.05vw + .6px, 14.5px);
-  --bh-wh: clamp(14.5px, 2.25vh, 19px);
+  --bh-name: clamp(19px, 3.9vh, 33px);
+  --bh-av: clamp(31px, 5.7vh, 50px);
+  --bh-state: clamp(26px, 7.2vh, 62px);
+  --bh-state-ic: clamp(24px, 5.8vh, 51px);
+  --bh-meta: clamp(15px, 1.05vw + 3.8px, 18px);
+  --bh-clock: clamp(24px, 4.75vh, 40px);
+  --bh-wfs: clamp(17px, 1.3vw + 1.7px, 19.5px);
+  --bh-wfs2: clamp(15px, 1.2vw + 1.3px, 17px);
+  --bh-wh: clamp(16.5px, 2.55vh, 21.5px);
 }
 body.board-mode .topbar { display: none; }
 body.board-mode .view {
@@ -959,11 +959,11 @@ body.board-mode .bh-logo {
 }
 body.board-mode .bh-brand-t { display: flex; align-items: baseline; gap: 5px; min-width: 0; }
 body.board-mode .bh-brand-t b {
-  font-size: clamp(14px, 2.5vh, 21px); font-weight: 900; letter-spacing: -.03em;
+  font-size: clamp(15px, 2.65vh, 22.5px); font-weight: 900; letter-spacing: -.03em;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 30vw;
 }
 body.board-mode .bh-brand-t i {
-  font-style: normal; font-size: clamp(10.5px, 1.7vh, 14px); font-weight: 600;
+  font-style: normal; font-size: clamp(11.5px, 1.8vh, 15px); font-weight: 600;
   color: var(--muted); white-space: nowrap;
 }
 body.board-mode .bh-now { display: flex; align-items: baseline; gap: clamp(6px, .9vw, 12px); margin-left: clamp(2px, 1vw, 18px); min-width: 0; }
@@ -972,7 +972,7 @@ body.board-mode .bh-now b {
   font-variant-numeric: tabular-nums;
 }
 body.board-mode .bh-now span {
-  font-size: clamp(11.5px, 2vh, 16px); font-weight: 700; color: var(--ink-soft); white-space: nowrap;
+  font-size: clamp(13px, 2.3vh, 18px); font-weight: 700; color: var(--ink-soft); white-space: nowrap;
 }
 body.board-mode .bh-right { margin-left: auto; display: flex; align-items: center; gap: clamp(4px, .7vw, 10px); }
 body.board-mode .bh-wx {
@@ -980,13 +980,13 @@ body.board-mode .bh-wx {
   height: clamp(28px, 5.2vh, 44px); padding: 0 clamp(8px, 1vw, 15px);
   border-radius: clamp(8px, 1.5vh, 14px);
   background: var(--card); border: 1px solid var(--line);
-  font-size: clamp(11.5px, 2vh, 16px); font-weight: 800;
+  font-size: clamp(13px, 2.3vh, 18px); font-weight: 800;
 }
 body.board-mode .bh-wx:empty { display: none; }
 body.board-mode .bh-btn {
   width: clamp(28px, 5.2vh, 44px); height: clamp(28px, 5.2vh, 44px); flex: none;
   border-radius: clamp(8px, 1.5vh, 14px); background: var(--card); border: 1px solid var(--line);
-  font-size: clamp(12px, 2.1vh, 19px); display: grid; place-items: center;
+  font-size: clamp(13px, 2.3vh, 20px); display: grid; place-items: center;
 }
 
 /* ── 전폭 공지 배너 ── */
@@ -999,24 +999,24 @@ body.board-mode .bh-banner {
 }
 body.board-mode .bh-banner .bn-lab {
   display: flex; align-items: center; gap: 5px; flex: none;
-  font-size: clamp(11.5px, 1.9vh, 15px); font-weight: 900; color: var(--accent); white-space: nowrap;
+  font-size: clamp(12.5px, 2.15vh, 17px); font-weight: 900; color: var(--accent); white-space: nowrap;
 }
 body.board-mode .bh-banner .bn-lab em { font-style: normal; font-size: 1.2em; }
 body.board-mode .bh-banner .bn-txt {
-  font-size: clamp(14.5px, 2.85vh, 24px); font-weight: 900; letter-spacing: -.03em;
+  font-size: clamp(16.5px, 3.2vh, 27px); font-weight: 900; letter-spacing: -.03em;
   min-width: 0; max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 body.board-mode .bh-banner .bn-txt.bn-empty { font-weight: 700; color: var(--ink-soft); }
 body.board-mode .bh-banner .bn-sub {
-  flex: none; font-size: clamp(11px, 1.85vh, 15px); font-weight: 700; color: var(--ink-soft); white-space: nowrap;
+  flex: none; font-size: clamp(12px, 2.1vh, 16.5px); font-weight: 700; color: var(--ink-soft); white-space: nowrap;
 }
 body.board-mode .bh-banner .bn-dd {
-  flex: none; font-size: clamp(11px, 1.9vh, 16px); font-weight: 900; color: #fff;
+  flex: none; font-size: clamp(12px, 2.15vh, 17.5px); font-weight: 900; color: #fff;
   background: var(--accent); border-radius: 8px; padding: 2px 8px; letter-spacing: -.01em;
 }
 body.board-mode .bh-banner .spacer { flex: 1; min-width: 4px; }
 body.board-mode .bh-banner .bn-btn {
-  flex: none; font-size: clamp(10.5px, 1.7vh, 14px); font-weight: 800; border-radius: 9px;
+  flex: none; font-size: clamp(11.5px, 1.9vh, 15.5px); font-weight: 800; border-radius: 9px;
   padding: clamp(3px, .6vh, 6px) clamp(6px, .8vw, 11px); white-space: nowrap;
   background: var(--accent-soft); color: var(--accent);
 }
@@ -1065,13 +1065,13 @@ body.board-mode .bm-st-tx {
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 body.board-mode .bm.none .bm-st-tx {
-  font-size: clamp(12px, 2.4vh, 22px); color: var(--muted); font-weight: 800; letter-spacing: -.02em;
+  font-size: clamp(13px, 2.6vh, 24px); color: var(--muted); font-weight: 800; letter-spacing: -.02em;
 }
 body.board-mode .bm.none .bm-st-ic { opacity: .45; font-size: calc(var(--bh-state-ic) * .74); }
 body.board-mode .bm-meta {
-  flex: none; display: flex; align-items: center; gap: 5px;
-  align-self: flex-start; max-width: 100%; white-space: nowrap; overflow: hidden;
-  font-size: var(--bh-meta); font-weight: 800; color: var(--ink-soft);
+  flex: none; display: flex; align-items: center; justify-content: center; gap: 5px;
+  align-self: center; margin-inline: auto; max-width: 100%; white-space: nowrap; overflow: hidden;
+  font-size: var(--bh-meta); font-weight: 800; color: var(--ink-soft); text-align: center;
   background: color-mix(in srgb, var(--mc) 8%, var(--bg2));
   border: 1px solid color-mix(in srgb, var(--line) 90%, transparent);
   border-radius: 9px; padding: clamp(2px, .45vh, 6px) clamp(6px, .7vw, 10px);
@@ -1079,8 +1079,8 @@ body.board-mode .bm-meta {
 body.board-mode .bm-meta b { font-size: 1.14em; color: var(--ink); font-variant-numeric: tabular-nums; }
 body.board-mode .bm-meta-ic { flex: none; }
 body.board-mode .bm-meta-tx { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-body.board-mode .bm-meta.is-none { background: transparent; border-color: transparent; padding-left: 1px; }
-body.board-mode .bm-meta-none { color: var(--muted); font-weight: 700; font-size: .95em; }
+body.board-mode .bm-meta.is-none { background: transparent; border-color: transparent; padding: 0; }
+body.board-mode .bm-meta-none { color: var(--muted); font-weight: 700; font-size: 1em; }
 body.board-mode .bm-line { position: absolute; inset: auto 0 0; height: clamp(4px, .8vh, 6px); background: var(--mc); opacity: .85; }
 body.board-mode .bm-empty {
   grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
@@ -1090,7 +1090,7 @@ body.board-mode .bm-empty b { font-size: var(--bh-wfs); color: var(--ink-soft); 
 
 /* ── 하단 3열 위젯 ── */
 body.board-mode .bh-widgets {
-  flex: none; height: clamp(124px, 29vh, 226px); min-height: 0;
+  flex: none; height: clamp(124px, 30vh, 226px); min-height: 0;
   display: grid; grid-template-columns: 1fr 1fr 1.12fr; gap: var(--bh-gap);
 }
 body.board-mode .bh-w { min-width: 0; min-height: 0; display: flex; }
@@ -1217,12 +1217,12 @@ body.board-mode .board-home .bpickup .pickup-item .who {
 }
 body.board-mode .board-home .bpickup select.input {
   flex: 1 1 auto; min-width: 0; width: auto;
-  height: clamp(20px, 3.1vh, 27px); padding: 0 6px; font-size: var(--bh-wfs2); border-radius: 7px;
+  height: clamp(22px, 3.5vh, 30px); padding: 0 6px; font-size: var(--bh-wfs2); border-radius: 7px;
   border-width: 1px;
   background-position: calc(100% - 12px) 50%, calc(100% - 8px) 50%;
 }
 body.board-mode .board-home .bpickup input[type=time] {
-  flex: none; width: clamp(92px, 8vw, 112px); height: clamp(20px, 3.1vh, 27px);
+  flex: none; width: clamp(96px, 8.4vw, 118px); height: clamp(22px, 3.5vh, 30px);
   padding: 0 4px; font-size: var(--bh-wfs2); border-radius: 7px; border-width: 1px;
 }
 body.board-mode .board-home .bpickup .hint { display: none; }
@@ -1237,7 +1237,7 @@ body.board-mode .bh-tl {
 }
 body.board-mode .bh-tl .btl-lab {
   flex: none; display: flex; align-items: center; gap: 5px;
-  font-size: clamp(10.5px, 1.75vh, 14.5px); font-weight: 900; color: var(--muted); white-space: nowrap;
+  font-size: clamp(11.5px, 1.95vh, 16px); font-weight: 900; color: var(--muted); white-space: nowrap;
 }
 body.board-mode .bh-tl .btl-evs {
   flex: 1; min-width: 0; display: flex; align-items: center;
@@ -1245,19 +1245,21 @@ body.board-mode .bh-tl .btl-evs {
 }
 body.board-mode .bh-tl .btl-ev { flex: none; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
 body.board-mode .bh-tl .btl-t {
-  font-size: clamp(12px, 2.05vh, 17px); font-weight: 900; letter-spacing: -.02em; font-variant-numeric: tabular-nums;
+  font-size: clamp(13px, 2.3vh, 19px); font-weight: 900; letter-spacing: -.02em; font-variant-numeric: tabular-nums;
 }
 body.board-mode .bh-tl .btl-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--line); flex: none; }
-body.board-mode .bh-tl .btl-l { font-size: clamp(11px, 1.9vh, 15px); font-weight: 700; color: var(--muted); }
+body.board-mode .bh-tl .btl-l { font-size: clamp(12px, 2.1vh, 16.5px); font-weight: 700; color: var(--muted); }
 body.board-mode .bh-tl .btl-ev.on .btl-t { color: var(--accent); }
 body.board-mode .bh-tl .btl-ev.on .btl-l { color: var(--ink-soft); }
 body.board-mode .bh-tl .btl-ev.on .btl-dot { background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
-body.board-mode .bh-tl .btl-none { font-size: clamp(11px, 1.9vh, 15px); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.board-mode .bh-tl .btl-none { font-size: clamp(12px, 2.1vh, 16.5px); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Hermit 상단바 등으로 높이가 더 줄어든 태블릿 — 준비물은 앞의 두 개만 */
 @media (max-height: 620px) {
   body.board-mode .board-home .bprep-list { justify-content: flex-start; }
   body.board-mode .board-home .bprep-list .bprep-row:nth-child(n+3) { display: none; }
+  /* 글이 커진 만큼 낮은 화면에서는 위젯칸을 조금 더 준다 */
+  body.board-mode .bh-widgets { height: clamp(150px, 30.5vh, 226px); }
 }
 
 /* ── 휴대폰에서 보드를 켰을 때는 세로로 흐르게 ── */
