@@ -9,7 +9,7 @@ export function renderCard(target, { compact = false } = {}) {
   if (!target) return;
   const box = target;
   box.innerHTML = "";
-  const items = store.prepToday(compact ? 0 : 1);
+  const items = store.prepToday(1);
   const reqN = store.prepPendingRequests();
   const canEdit = true;
 
@@ -19,7 +19,7 @@ export function renderCard(target, { compact = false } = {}) {
     el("h3", { html: "🎒 준비물" }),
     reqN ? el("span", { class: "prep-reqbadge", text: "🙋 부탁 " + reqN }) : null,
     el("span", { class: "spacer" }),
-    compact ? null : el("span", { class: "tiny muted", id: "prep-count", text: items.length ? `${items.filter((p) => !p.done).length}/${items.length}` : "" }),
+    compact ? null : el("span", { class: "tiny muted", id: "prep-count", text: items.length ? `${items.filter((p) => p.done).length}/${items.length} 완료` : "" }),
     el("button", { class: "btn sm ghost", text: compact ? "+" : "+ 추가", "aria-label": "준비물 추가", onclick: () => openForm() }),
   ].filter(Boolean));
   card.append(head);
@@ -32,7 +32,7 @@ export function renderCard(target, { compact = false } = {}) {
 
   if (compact) {
     const row = el("div", { class: "prep-chips" });
-    const shown = items.slice(0, 4);
+    const shown = items.slice(0, compact ? 3 : 4);
     for (const p of shown) {
       const who = p.memberId && p.memberId !== "family" ? store.nameOf(p.memberId) : "";
       row.append(el("button", {

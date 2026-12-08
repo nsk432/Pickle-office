@@ -856,13 +856,13 @@ body.dark .quiz-opt.no { background: #3a2320; }
 
 /* ── 📺 거실 보드: 준비물·칭찬·다가오는 날을 한 줄 3칸으로 ── */
 body.board-mode .glance-wrap { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 7px; margin-bottom: 7px; align-items: stretch; }
-body.board-mode .glance-wrap .card { margin-bottom: 0; height: 100%; padding: 7px 10px; border-radius: 16px; }
-body.board-mode .prep-h, body.board-mode .praise-h, body.board-mode .days-h { margin-bottom: 5px; gap: 5px; }
+body.board-mode .glance-wrap .card { margin-bottom: 0; height: 100%; padding: 6px 9px; border-radius: 16px; }
+body.board-mode .prep-h, body.board-mode .praise-h, body.board-mode .days-h { margin-bottom: 4px; gap: 5px; }
 body.board-mode .prep-h h3, body.board-mode .praise-h h3, body.board-mode .days-h h3 { font-size: .78rem; }
 body.board-mode .prep-reqbadge { font-size: .6rem; padding: 2px 6px; }
 body.board-mode .glance-wrap .btn.sm { padding: 2px 8px; font-size: .68rem; border-radius: 8px; }
 body.board-mode .prep-chips, body.board-mode .days-chips { flex-wrap: nowrap; overflow: hidden; }
-body.board-mode .prep-chip, body.board-mode .day-chip { flex: none; font-size: .74rem; padding: 3px 8px; }
+body.board-mode .prep-chip, body.board-mode .day-chip { flex: none; font-size: .74rem; padding: 2px 8px; }
 body.board-mode .prep-empty { font-size: .76rem; padding: 1px 0; }
 body.board-mode .praise-list { gap: 2px; }
 body.board-mode .praise-row { padding: 2px 7px; border-radius: 10px; gap: 7px; }
