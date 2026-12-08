@@ -125,3 +125,5 @@ self.addEventListener("fetch", function (e) {
     })
   );
 });
+
+/* auto-update verification marker: 1796695725 */
