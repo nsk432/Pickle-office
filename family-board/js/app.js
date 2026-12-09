@@ -36,6 +36,7 @@ boot();
 
 async function boot() {
   initTheme();
+  initViewport();
   registerSW();
   initInstall();
   try { initDb(); } catch (e) { console.error(e); }
@@ -567,6 +568,21 @@ function initTheme() {
   if (localStorage.getItem(KEY_BOARD) === "1") document.body.classList.add("board-mode");
   applyTheme();
   setInterval(applyTheme, 60 * 1000);
+}
+
+/* 키보드가 올라와도 가족톡 입력창이 가려지지 않게, 지금 보이는 화면 높이를 --vvh로 알려 줍니다.
+   (안드로이드 앱 WebView·크롬 모두: 화면이 줄어들면 여기서 다시 계산) */
+function initViewport() {
+  const sync = () => {
+    const vv = window.visualViewport;
+    const h = Math.round((vv && vv.height) || window.innerHeight || 0);
+    if (h > 0) document.documentElement.style.setProperty("--vvh", h + "px");
+  };
+  sync();
+  window.addEventListener("resize", sync);
+  window.addEventListener("orientationchange", sync);
+  window.visualViewport?.addEventListener("resize", sync);
+  window.visualViewport?.addEventListener("scroll", sync);
 }
 
 function applyTheme() {

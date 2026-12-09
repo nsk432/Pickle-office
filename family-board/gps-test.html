@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<title>family-board GPS 위치 날씨 검증</title>
+<!-- 임시 검증용 페이지 (검증 후 삭제) — 가족보드의 날씨 칩을 모의 좌표로 확인합니다.
+     ?lat=37.4979&lon=127.0276&deny=1 처럼 씁니다. -->
+<style>
+  html,body{margin:0;background:#1b1a1f}
+  iframe{border:0;display:block;background:#fff}
+</style>
+<iframe id="f" width="390" height="844" src="./?code=CFM6LU"></iframe>
+<script>
+  const q = new URLSearchParams(location.search);
+  const lat = Number(q.get("lat") || 37.4979);
+  const lon = Number(q.get("lon") || 127.0276);
+  const deny = q.get("deny") === "1";
+  const mock = (w) => {
+    try {
+      Object.defineProperty(w.navigator, "geolocation", {
+        configurable: true,
+        value: {
+          getCurrentPosition(ok, err) {
+            if (deny) return setTimeout(() => err && err({ code: 1, message: "User denied Geolocation" }), 30);
+            setTimeout(() => ok({ coords: { latitude: lat, longitude: lon, accuracy: 12 }, timestamp: Date.now() }), 30);
+          },
+          watchPosition(ok, err) { this.getCurrentPosition(ok, err); return 1; },
+          clearWatch() {},
+        },
+      });
+      Object.defineProperty(w.navigator, "permissions", {
+        configurable: true,
+        value: { query: () => Promise.resolve({ state: deny ? "denied" : "granted" }) },
+      });
+    } catch (e) { console.error(e); }
+  };
+  const f = document.getElementById("f");
+  f.addEventListener("load", () => mock(f.contentWindow));
+</script>
+</html>
