@@ -220,10 +220,10 @@ function renderBoardCard(box) {
   for (const m of kids) list.append(boardRow(m));
   card.append(list);
   const ownKids = kids.filter((k) => store.praiseOwnReward(k.id));
-  const capText = ownKids.length
-    ? "칸을 다 채우면 아이마다 보상 1개"
-    : `칸을 다 채우면 ${store.praiseReward()}`;
-  card.append(el("div", { class: "bpraise-cap", title: ownKids.length ? ownKids.map((k) => `${k.name} · ${store.praiseOwnReward(k.id)}`).join(" / ") : "", text: capText }));
+  // 아이별 보상이 있으면 줄마다 보여 주니 하단 안내는 생략 (낮은 보드에서 글이 넘치지 않게)
+  if (!ownKids.length) {
+    card.append(el("div", { class: "bpraise-cap", text: `칸을 다 채우면 ${store.praiseReward()}` }));
+  }
   box.append(card);
 }
 
