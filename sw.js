@@ -1,11 +1,12 @@
 /* 승규 님 비서실 — 오프라인에서도 열리는 앱 셸 */
+/* v50: 식약처 튼튼먹거리 이벤트 당첨 확인(미당첨) 반영 */
 /* v48: 꿀템공략 005번(벽타는 RC카) 3채널 게시 반영 */
 /* v44: 기기 간 병합을 한 가지 결과로 고정 — 같은 계정을 두 기기가 번갈아 덮어쓰지 않게 */
 /* v43: 벤치마킹 인스타 계정을 Firebase Realtime Database로 PC·모바일 동기화 */
 /* v42: 벤치마킹 인스타 기본 계정 3곳(localStorage 병합) */
 /* v41: 상단 '업데이트' 날짜를 데이터 파일 중 최신 시각으로 표시 */
 /* v40: 새 배포가 열려 있는 창에도 자동으로 반영되도록 HTTP 캐시를 건너뛴다 */
-var CACHE = "pickle-office-v49";
+var CACHE = "pickle-office-v50";
 var CACHE_PREFIX = "pickle-office-";
 var SHELL = [
   "./",
