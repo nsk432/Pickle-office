@@ -183,7 +183,7 @@ function routineForm() {
   const title = el("input", { class: "input", placeholder: "예) 숙제하기, 양치질, 가방 챙기기" });
   const emoji = el("input", { class: "input", placeholder: "🌱", value: "🌱", maxlength: "2" });
   const body = el("div");
-  body.append(el("div", { class: "fld" }, [
+  body.append(el("div", { class: "fld who-block" }, [
     el("div", { class: "who-head" }, [el("span", { class: "lb", text: "누구의 루틴인가요" }), whoCount]),
     chips,
     quick,
