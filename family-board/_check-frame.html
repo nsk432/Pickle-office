@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8" /><title>mobile check (temp)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  html, body { margin: 0; padding: 0; background: #333; }
+  #f { width: 390px; height: 844px; border: 0; display: block; background: #fff; }
+</style></head>
+<body><iframe id="f" title="mobile"></iframe>
+<script>
+  const q = new URLSearchParams(location.search);
+  const code = q.get("code") || "CFM6LU";
+  const tab = q.get("tab");
+  document.getElementById("f").src = "./?code=" + encodeURIComponent(code) + (tab ? "#" + encodeURIComponent(tab) : "");
+</script>
+</body></html>
