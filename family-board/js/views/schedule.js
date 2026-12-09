@@ -89,7 +89,7 @@ function renderRoutines() {
   if (!any) {
     box.append(el("div", { class: "empty", html: "<span class='big'>🌱</span>아직 루틴이 없어요.<br/>‘+ 루틴’으로 양치·숙제·가방 챙기기를 더해 보세요." }));
   } else {
-    box.append(el("div", { class: "stamp-row", html: `🌟 루틴을 <b>모두</b> 마치면 칭찬 스티커가 하루 한 번 붙어요 (지금 내 스티커 ${stamps}개) · 날짜가 바뀌면 체크가 새로 시작돼요` }));
+    box.append(el("div", { class: "stamp-row" }, [el("span", { html: `🌟 루틴을 <b>모두</b> 마치면 칭찬 스티커가 하루 한 번 붙어요 (지금 내 스티커 ${stamps}개) · 날짜가 바뀌면 체크가 새로 시작돼요` })]));
   }
 }
 
