@@ -101,33 +101,29 @@ async function removeRoutine(id, title) {
   await removePath(store.code, `routines/${id}`);
 }
 
-export function routineForm() {
-  const members = store.memberList();
-  if (!members.length) return toast("구성원을 먼저 추가해 주세요", { icon: "👪" });
-
-  /* 누구의 루틴인가요 — 여러 명을 한 번에 고를 수 있는 칩 */
-  const picked = new Set([store.defaultMemberId() || members[0].id]);
+/* 여러 명을 한 번에 고르는 '누구' 칩 — 루틴과 고정 일정이 함께 쓴다 */
+function whoPicker({ members, initial = [], label, aria }) {
+  const picked = new Set(initial.filter(Boolean));
   const chipOf = new Map();
-  const whoCount = el("span", { class: "who-count" });
-  const chips = el("div", { class: "who-chips", role: "group", "aria-label": "루틴을 받을 가족" });
-  const pickedNames = () => members.filter((m) => picked.has(m.id)).map((m) => m.name);
+  const count = el("span", { class: "who-count" });
+  const chips = el("div", { class: "who-chips", role: "group", "aria-label": aria });
 
-  const syncWho = () => {
+  const sync = () => {
     for (const [id, b] of chipOf) {
       const on = picked.has(id);
       b.classList.toggle("on", on);
       b.setAttribute("aria-pressed", on ? "true" : "false");
     }
     const n = picked.size;
-    whoCount.textContent = n ? `${n}명 선택` : "아무도 없음";
-    whoCount.classList.toggle("warn", !n);
+    count.textContent = n ? `${n}명 선택` : "아무도 없음";
+    count.classList.toggle("warn", !n);
   };
 
   for (const mem of members) {
     const b = el("button", { type: "button", class: "chip who-chip", "aria-pressed": "false", onclick: () => {
       if (picked.has(mem.id)) picked.delete(mem.id); else picked.add(mem.id);
       vibrate(8);
-      syncWho();
+      sync();
     } }, [
       el("span", { text: `${mem.emoji || "🙂"} ${mem.name}` }),
       el("span", { class: "tick", text: "✓" }),
@@ -139,23 +135,44 @@ export function routineForm() {
   const setPick = (list) => {
     picked.clear();
     list.forEach((mem) => picked.add(mem.id));
-    syncWho();
+    sync();
   };
   const kids = store.children();
   const quick = el("div", { class: "who-quick" });
   if (kids.length) quick.append(el("button", { type: "button", class: "chip", text: "👦👧 아이들만", onclick: () => setPick(kids) }));
   quick.append(el("button", { type: "button", class: "chip", text: "👪 모두", onclick: () => setPick(members) }));
   quick.append(el("button", { type: "button", class: "chip", text: "선택 해제", onclick: () => setPick([]) }));
-  syncWho();
+  sync();
+
+  const block = el("div", { class: "fld who-block" }, [
+    el("div", { class: "who-head" }, [el("span", { class: "lb", text: label }), count]),
+    chips,
+    quick,
+  ]);
+  return {
+    block,
+    ids: () => members.filter((mem) => picked.has(mem.id)).map((mem) => mem.id),
+    names: () => members.filter((mem) => picked.has(mem.id)).map((mem) => mem.name),
+    size: () => picked.size,
+  };
+}
+
+export function routineForm() {
+  const members = store.memberList();
+  if (!members.length) return toast("구성원을 먼저 추가해 주세요", { icon: "👪" });
+
+  /* 누구의 루틴인가요 — 여러 명을 한 번에 고를 수 있는 칩 */
+  const who = whoPicker({
+    members,
+    initial: [store.defaultMemberId() || members[0].id],
+    label: "누구의 루틴인가요",
+    aria: "루틴을 받을 가족",
+  });
 
   const title = el("input", { class: "input", placeholder: "예) 숙제하기, 양치질, 가방 챙기기" });
   const emoji = el("input", { class: "input", placeholder: "🌱", value: "🌱", maxlength: "2" });
   const body = el("div");
-  body.append(el("div", { class: "fld who-block" }, [
-    el("div", { class: "who-head" }, [el("span", { class: "lb", text: "누구의 루틴인가요" }), whoCount]),
-    chips,
-    quick,
-  ]));
+  body.append(who.block);
   body.append(el("div", { class: "field-row" }, [
     el("label", { class: "fld" }, [el("span", { class: "lb", text: "루틴 이름" }), title]),
     el("label", { class: "fld" }, [el("span", { class: "lb", text: "이모지" }), emoji]),
@@ -165,9 +182,9 @@ export function routineForm() {
   const addBtn = el("button", { class: "btn", text: "추가" });
   addBtn.addEventListener("click", async () => {
     if (addBtn.disabled) return;
-    if (!picked.size) return toast("루틴을 받을 가족을 1명 이상 골라 주세요", { icon: "👪", sub: "이름을 눌러 켜고 끌 수 있어요" });
+    if (!who.size()) return toast("루틴을 받을 가족을 1명 이상 골라 주세요", { icon: "👪", sub: "이름을 눌러 켜고 끌 수 있어요" });
     if (!title.value.trim()) return toast("루틴 이름을 적어 주세요", { icon: "✏️" });
-    const ids = members.filter((m) => picked.has(m.id)).map((m) => m.id);
+    const ids = who.ids();
     const name = title.value.trim();
     const icon = emoji.value.trim() || "🌱";
     const base = Date.now();
@@ -184,7 +201,7 @@ export function routineForm() {
     }
     m.close();
     if (ids.length > 1) {
-      toast(`${pickedNames().join("·")} 루틴을 함께 만들었어요`, { icon: "🌱", sub: `${ids.length}명에게 같은 루틴을 넣었어요`, ms: 4000 });
+      toast(`${who.names().join("·")} 루틴을 함께 만들었어요`, { icon: "🌱", sub: `${ids.length}명에게 같은 루틴을 넣었어요`, ms: 4000 });
     } else {
       toast("루틴을 추가했어요", { icon: "🌱" });
     }
@@ -236,8 +253,14 @@ function renderEvents() {
 function eventForm(ev = null) {
   const members = store.memberList();
   if (!members.length) return toast("구성원을 먼저 추가해 주세요", { icon: "👪" });
-  const memberSel = el("select", { class: "input" }, members.map((m) => el("option", { value: m.id, text: `${m.emoji || ""} ${m.name}` })));
-  memberSel.value = ev?.memberId || store.defaultMemberId() || members[0].id;
+
+  /* 누구 일정인가요 — 아이들 2명처럼 같은 일정은 여러 명을 한 번에 고른다 */
+  const who = whoPicker({
+    members,
+    initial: [ev?.memberId || store.defaultMemberId() || members[0].id],
+    label: "누구 일정인가요",
+    aria: "일정을 넣을 가족",
+  });
   const title = el("input", { class: "input", placeholder: "예) 수학 학원, 태권도, 피아노", value: ev?.title || "" });
   const start = el("input", { class: "input", type: "time", value: ev?.start || "16:00" });
   const end = el("input", { class: "input", type: "time", value: ev?.end || "18:00" });
@@ -255,7 +278,7 @@ function eventForm(ev = null) {
   });
   const notify = el("input", { type: "checkbox", checked: ev ? ev.notify !== false : true, style: { width: "20px", height: "20px" } });
   const body = el("div");
-  body.append(el("label", { class: "fld" }, [el("span", { class: "lb", text: "누구 일정인가요" }), memberSel]));
+  body.append(who.block);
   body.append(el("label", { class: "fld" }, [el("span", { class: "lb", text: "일정 이름" }), title]));
   body.append(el("div", { class: "field-row" }, [
     el("label", { class: "fld" }, [el("span", { class: "lb", text: "시작" }), start]),
@@ -267,6 +290,7 @@ function eventForm(ev = null) {
     el("label", { class: "fld" }, [el("span", { class: "lb", text: "준비물" }), supplies]),
   ]));
   body.append(el("label", { class: "row", style: { gap: "8px", margin: "4px 0 12px" } }, [notify, el("span", { text: "시작 10분 전에 알림 받기", style: { fontSize: ".88rem" } })]));
+  body.append(el("p", { class: "hint", text: "여러 명을 고르면 같은 일정이 각자에게 하나씩 생겨요. 나중에 한 사람 것만 고쳐도 다른 사람 일정은 그대로예요." }));
 
   const foot = el("div", { class: "modal-foot" });
   if (ev) {
@@ -279,12 +303,14 @@ function eventForm(ev = null) {
     }));
   }
   foot.append(el("button", { class: "btn soft", text: "취소", onclick: () => m.close() }));
-  foot.append(el("button", {
+  const saveBtn = el("button", {
     class: "btn", text: ev ? "저장" : "추가", onclick: async () => {
+      if (saveBtn.disabled) return;
       if (!title.value.trim()) return toast("일정 이름을 적어 주세요", { icon: "✏️" });
       if (!days.size) return toast("요일을 하나 이상 골라 주세요", { icon: "🗓️" });
+      if (!who.size()) return toast("일정을 넣을 가족을 1명 이상 골라 주세요", { icon: "👪", sub: "이름을 눌러 켜고 끌 수 있어요" });
+      const ids = who.ids();
       const data = {
-        memberId: memberSel.value,
         title: title.value.trim(),
         start: start.value,
         end: end.value,
@@ -294,12 +320,26 @@ function eventForm(ev = null) {
         notify: notify.checked,
         updatedAt: Date.now(),
       };
-      if (ev) await mergePath(store.code, `events/${ev.id}`, data);
-      else await pushPath(store.code, "events", { ...data, createdAt: Date.now(), createdBy: store.meId });
+      saveBtn.disabled = true;
+      saveBtn.textContent = ev ? "저장 중…" : "추가 중…";
+      try {
+        if (ev) {
+          await mergePath(store.code, `events/${ev.id}`, { ...data, memberId: ids[0] });
+          await Promise.all(ids.slice(1).map((memberId, i) => pushPath(store.code, "events", { ...data, memberId, createdAt: Date.now() + i, createdBy: store.meId })));
+        } else {
+          await Promise.all(ids.map((memberId, i) => pushPath(store.code, "events", { ...data, memberId, createdAt: Date.now() + i, createdBy: store.meId })));
+        }
+      } catch (e) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = ev ? "저장" : "추가";
+        return toast("저장하지 못했어요", { icon: "⚠️", sub: e?.message || "" });
+      }
       m.close();
-      toast(ev ? "일정을 저장했어요" : "일정을 추가했어요", { icon: "🗓️" });
+      if (ids.length > 1) toast(`${who.names().join("·")}에게 같은 일정을 넣었어요`, { icon: "🗓️", sub: `${ids.length}명에게 하나씩 등록했어요`, ms: 4000 });
+      else toast(ev ? "일정을 저장했어요" : "일정을 추가했어요", { icon: "🗓️" });
     },
-  }));
+  });
+  foot.append(saveBtn);
   const m = openModal({ title: ev ? "일정 수정" : "새 고정 일정", body, footer: foot });
   setTimeout(() => title.focus(), 100);
 }
