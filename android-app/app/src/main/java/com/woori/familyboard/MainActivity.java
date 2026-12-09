@@ -19,6 +19,10 @@ import android.webkit.WebViewClient;
 import android.widget.ProgressBar;
 import android.widget.Toast;
 
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+
 /**
  * 우리 가족 현황판 — 독립 WebView 앱.
  *
@@ -61,6 +65,22 @@ public class MainActivity extends Activity {
         webView = findViewById(R.id.webview);
         progress = findViewById(R.id.progress);
         errorView = findViewById(R.id.error_view);
+
+        // 키보드(IME)가 올라올 때 웹 화면 아래쪽을 키보드 높이만큼 실제로 줄인다.
+        //  → 가족톡 입력창과 화면 아래쪽이 키보드에 가리지 않고, visualViewport도 함께 줄어든다.
+        //  (adjustResize로 이미 창이 줄어든 경우에는 인셋이 0이므로 두 번 줄지 않는다.)
+        View root = findViewById(R.id.root);
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
+            int bottom = Math.max(ime.bottom, bars.bottom);
+            if (v.getPaddingTop() != bars.top || v.getPaddingBottom() != bottom
+                    || v.getPaddingLeft() != bars.left || v.getPaddingRight() != bars.right) {
+                v.setPadding(bars.left, bars.top, bars.right, bottom);
+            }
+            return WindowInsetsCompat.CONSUMED;
+        });
+        ViewCompat.requestApplyInsets(root);
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);

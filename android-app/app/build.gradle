@@ -51,3 +51,8 @@ android {
         abortOnError false
     }
 }
+
+dependencies {
+    // 키보드(IME) 인셋 처리용 — ViewCompat/WindowInsetsCompat
+    implementation "androidx.core:core:1.13.1"
+}
