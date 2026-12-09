@@ -221,9 +221,9 @@ function renderBoardCard(box) {
   card.append(list);
   const ownKids = kids.filter((k) => store.praiseOwnReward(k.id));
   const capText = ownKids.length
-    ? ownKids.map((k) => `🎁 ${k.name} ${store.praiseOwnReward(k.id)}`).join("  ·  ")
+    ? "칸을 다 채우면 아이마다 보상 1개"
     : `칸을 다 채우면 ${store.praiseReward()}`;
-  card.append(el("div", { class: "bpraise-cap", title: ownKids.length ? capText : "", text: capText }));
+  card.append(el("div", { class: "bpraise-cap", title: ownKids.length ? ownKids.map((k) => `${k.name} · ${store.praiseOwnReward(k.id)}`).join(" / ") : "", text: capText }));
   box.append(card);
 }
 

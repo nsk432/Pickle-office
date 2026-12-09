@@ -485,6 +485,7 @@ async function deleteMember(member) {
   if (!ok) return;
   await removePath(store.code, `members/${member.id}`);
   await removePath(store.code, `status/${member.id}`);
+  await removePath(store.code, `meta/praiseRewards/${member.id}`);
   if (store.meId === member.id) { localStorage.removeItem(`wb.member.${store.code}`); location.reload(); }
   toast("삭제했어요", { icon: "🗑️" });
 }

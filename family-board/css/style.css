@@ -1405,7 +1405,7 @@ body.board-mode .board-home .bpraise-list {
   justify-content: center; gap: clamp(3px, .7vh, 9px); overflow: hidden;
 }
 body.board-mode .board-home .bpraise-row { display: flex; align-items: center; gap: clamp(5px, .7vw, 10px); min-width: 0; flex: none; }
-body.board-mode .board-home .bpr-nm { flex: none; display: flex; flex-direction: column; min-width: 0; max-width: 30%; }
+body.board-mode .board-home .bpr-nm { flex: 0 0 34%; max-width: 34%; display: flex; flex-direction: column; min-width: 0; }
 body.board-mode .board-home .bpr-n {
   flex: none; font-size: var(--bh-wfs); font-weight: 800; color: var(--ink-soft);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
