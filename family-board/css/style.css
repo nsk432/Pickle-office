@@ -279,6 +279,24 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .chip.on { background: var(--accent-soft); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
 .chip.toggle-day { min-width: 34px; justify-content: center; padding: 7px 0; flex: 1; }
 
+/* ── 루틴 대상 다중 선택(칩) ── */
+.who-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.who-head .lb { font-size: .78rem; font-weight: 800; color: var(--muted); }
+.who-count { margin-left: auto; font-size: .78rem; font-weight: 800; color: var(--accent); background: var(--accent-soft); padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+.who-count.warn { color: #d0473a; background: rgba(226, 86, 74, .12); }
+.who-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.chip.who-chip {
+  gap: 6px; padding: 10px 14px; font-size: .9rem; font-weight: 800; line-height: 1.15;
+  background: var(--bg); color: var(--ink-soft); border: 1.5px solid var(--line);
+}
+.chip.who-chip:active { transform: scale(.96); }
+.chip.who-chip.on { background: var(--accent-soft); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.who-chip .tick { display: none; font-size: .8rem; }
+.who-chip.on .tick { display: inline; }
+.who-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.who-quick .chip { padding: 6px 10px; font-size: .76rem; background: transparent; border: 1.5px dashed var(--line); color: var(--muted); }
+.who-quick .chip:active { transform: scale(.96); }
+
 .empty { text-align: center; color: var(--muted); padding: 22px 10px; font-size: .88rem; }
 .empty .big { font-size: 1.7rem; display: block; margin-bottom: 6px; }
 

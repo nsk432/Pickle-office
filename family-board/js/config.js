@@ -12,4 +12,4 @@ export const firebaseConfig = {
 };
 
 export const APP_NAME = "우리 가족 현황판";
-export const APP_VERSION = "1.3.0";
+export const APP_VERSION = "1.3.1";
