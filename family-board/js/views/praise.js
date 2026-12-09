@@ -168,8 +168,8 @@ function openDetail(m) {
   const body = el("div");
   body.append(el("div", { class: "praise-sum" }, [
     el("div", { class: "ps-n", html: `🌟 <b>${st.total}</b>개` }),
-    el("div", { class: "ps-b" }, [el("span", { text: `🎁 ${reward} ` }), el("b", { text: String(st.books) })]),
-    el("div", { class: "ps-l", text: `Lv.${st.level} · 이번 판 ${st.plate}/${st.goal}` }),
+    el("div", { class: "ps-b" }, [el("span", { text: `🎁 ${reward}` })]),
+    el("div", { class: "ps-l", text: `Lv.${st.level} · 이번 판 ${st.plate}/${st.goal} · 받은 보상 ${st.books}개` }),
   ]));
   const plate = el("div", { class: "plate big" });
   for (let i = 1; i <= st.goal; i++) plate.append(el("i", { class: i <= st.plate ? "on" : "" }));
