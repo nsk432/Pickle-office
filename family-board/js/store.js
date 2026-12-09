@@ -1,5 +1,6 @@
 // 앱 공용 상태 (모든 화면이 같은 데이터를 구독합니다)
 import { DAY_KO, todayStr, tripStart, dday } from "./util.js";
+import { GAME_KEYS } from "./games-data.js";
 
 export const COLORS = ["#ff7a59", "#1f9d92", "#6b7cff", "#f2a13a", "#e86aa6", "#59b95a", "#8a76e8", "#e2683c"];
 
@@ -177,7 +178,12 @@ export const store = {
 
   totalBest(memberId) {
     const s = this.scores?.[memberId] || {};
-    return ["math", "geo", "eng"].reduce((acc, k) => acc + (s?.[k]?.best || 0), 0);
+    return GAME_KEYS.reduce((acc, k) => acc + (s?.[k]?.best || 0), 0);
+  },
+  /* 놀이를 하나라도 해 본 종류 수 */
+  playedGames(memberId) {
+    const s = this.scores?.[memberId] || {};
+    return GAME_KEYS.filter((k) => (s?.[k]?.best || 0) > 0).length;
   },
 };
 
