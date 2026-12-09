@@ -233,10 +233,7 @@ function boardRow(m) {
   const plate = el("span", { class: "bpr-plate", title: `이번 판 ${st.plate}/${st.goal}` });
   for (let i = 1; i <= st.goal; i++) plate.append(el("i", { class: i <= st.plate ? "on" : "" }));
   return el("div", { class: "bpraise-row" }, [
-    el("span", { class: "bpr-nm" }, [
-      el("span", { class: "bpr-n", text: m.name, title: m.name }),
-      store.praiseOwnReward(m.id) ? el("span", { class: "bpr-rw", text: `🎁 ${store.praiseRewardFor(m.id)}`, title: `${m.name} 보상 · ${store.praiseRewardFor(m.id)}` }) : null,
-    ]),
+    el("span", { class: "bpr-n", text: m.name, title: m.name }),
     plate,
     el("span", { class: "bpr-books", html: `📚 <b>${st.books}</b>`, title: `도장 ${st.total}개 · ${store.praiseRewardFor(m.id)} ${st.books}` }),
     can && m.id !== store.meId ? el("button", {
@@ -244,5 +241,6 @@ function boardRow(m) {
       title: `${m.name} 칭찬 도장 찍기`, "aria-label": `${m.name} 칭찬 도장 찍기`,
       onclick: () => give(m),
     }) : null,
+    store.praiseOwnReward(m.id) ? el("span", { class: "bpr-rw", text: `🎁 ${store.praiseRewardFor(m.id)}`, title: `${m.name} 보상 · ${store.praiseRewardFor(m.id)}` }) : null,
   ].filter(Boolean));
 }
