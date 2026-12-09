@@ -108,8 +108,7 @@ function renderLanding() {
   root.innerHTML = `
     <section>
       <div class="card">
-        <div class="card-h"><h3>🎲 오늘의 놀이</h3><span class="spacer"></span><span class="tiny muted">${me ? store.emojiOf(me) + " " + store.nameOf(me) : ""}</span></div>
-        <p class="hint g-hint" style="margin:0 0 10px">여덟 가지 놀이 · 고른 난이도가 모든 놀이에 바로 적용돼요.</p>
+        <div class="card-h"><h3>🎲 오늘의 놀이</h3><span class="spacer"></span><span class="tiny muted">${me ? store.emojiOf(me) + " " + store.nameOf(me) : "여덟 가지"}</span></div>
         <div class="diff-seg" id="g-diff" role="group" aria-label="난이도">
           ${LEVELS.map((l, i) => `<button class="diff-btn lv-${l.key}${i === level ? " on" : ""}" data-lv="${i}" type="button"><span class="di">${l.icon}</span>${l.label}</button>`).join("")}
         </div>
@@ -548,7 +547,7 @@ function startMatch() {
         <span class="chip" id="m-miss">실수 0</span>
       </div>
       <div class="match-grid" id="m-grid" style="grid-template-columns:repeat(${cfg.cols},1fr)"></div>
-      <p class="hint" style="text-align:center;margin-top:10px">카드를 눌러 같은 그림을 찾아 보세요. 빨리 찾을수록 점수가 높아요.</p>
+      <p class="hint g-hint" style="text-align:center;margin-top:10px">카드를 눌러 같은 그림을 찾아 보세요. 빨리 찾을수록 점수가 높아요.</p>
     </section>`;
   $("#q-quit", root).addEventListener("click", quitToLanding);
   const grid = $("#m-grid", root);
