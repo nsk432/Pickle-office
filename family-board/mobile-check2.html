@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>family-board size check 2</title>
+<!-- 임시 검증용 페이지 (검증 후 삭제) : ?w=390&h=844&code=CFM6LU&scroll=600 -->
+<style>
+  html,body{margin:0;background:#1b1a1f}
+  iframe{border:0;display:block;background:#fff}
+</style>
+<div id="wrap"></div>
+<script>
+  const q = new URLSearchParams(location.search);
+  const w = Number(q.get("w") || 390), h = Number(q.get("h") || 844);
+  const code = q.get("code") || "CFM6LU";
+  const scroll = Number(q.get("scroll") || 0);
+  const f = document.createElement("iframe");
+  f.width = w; f.height = h;
+  f.src = "./?code=" + encodeURIComponent(code);
+  document.getElementById("wrap").appendChild(f);
+  if (scroll) {
+    const go = () => { try { f.contentWindow.scrollTo(0, scroll); } catch (e) {} };
+    f.addEventListener("load", () => { go(); setTimeout(go, 700); setTimeout(go, 1600); setTimeout(go, 2600); });
+  }
+</script>
