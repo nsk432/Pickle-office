@@ -652,7 +652,8 @@ body[data-tab="chat"] .install-bar { display: none !important; }
 }
 .game-card .gc-top { display: flex; align-items: center; gap: 6px; }
 .game-card .gc-ic { font-size: 1.12rem; line-height: 1; flex: none; }
-.game-card h3 { font-size: .84rem; margin: 0; line-height: 1.22; letter-spacing: -.01em; }
+.game-card h3 { font-size: .84rem; margin: 0; line-height: 1.22; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.g-hint { word-break: keep-all; overflow-wrap: anywhere; line-height: 1.5; }
 .game-card .gc-meta { display: flex; flex-direction: column; gap: 1px; margin: 7px 0 6px; font-size: .69rem; line-height: 1.35; }
 .game-card .gc-meta .m1 { color: var(--muted); }
 .game-card .gc-meta .m2 { color: var(--accent); font-weight: 800; }

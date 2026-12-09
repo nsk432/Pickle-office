@@ -61,8 +61,8 @@ const GAMES = {
     meta: () => [`10문제 · ${cur().sec}초`, ["힌트 있는 초성", "초성 + 힌트", "초성만 보고"][level]],
   },
   match: {
-    icon: "🃏", title: "같은 그림 짝맞추기",
-    meta: () => [MATCH_CFG[level].label, `짝 ${MATCH_CFG[level].pairs}쌍`],
+    icon: "🃏", title: "그림 짝맞추기",
+    meta: () => [MATCH_CFG[level].label, `같은 그림 ${MATCH_CFG[level].pairs}쌍`],
   },
   stroop: {
     icon: "🎨", title: "색깔·글자 순발력",
@@ -109,7 +109,7 @@ function renderLanding() {
     <section>
       <div class="card">
         <div class="card-h"><h3>🎲 오늘의 놀이</h3><span class="spacer"></span><span class="tiny muted">${me ? store.emojiOf(me) + " " + store.nameOf(me) : ""}</span></div>
-        <p class="hint" style="margin:0 0 10px">초2·초3 눈높이의 여덟 가지 놀이. 난이도를 고르면 모든 놀이에 바로 적용돼요.</p>
+        <p class="hint g-hint" style="margin:0 0 10px">여덟 가지 놀이 · 고른 난이도가 모든 놀이에 바로 적용돼요.</p>
         <div class="diff-seg" id="g-diff" role="group" aria-label="난이도">
           ${LEVELS.map((l, i) => `<button class="diff-btn lv-${l.key}${i === level ? " on" : ""}" data-lv="${i}" type="button"><span class="di">${l.icon}</span>${l.label}</button>`).join("")}
         </div>
