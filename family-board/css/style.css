@@ -216,6 +216,7 @@ h1, h2, h3, h4 { margin: 0; font-weight: 800; letter-spacing: -.02em; }
   border-top: 1px solid var(--line);
   max-width: 1180px; margin: 0 auto;
   border-radius: 22px 22px 0 0;
+  transition: transform .18s ease, opacity .18s ease;
 }
 .tab {
   position: relative; display: grid; justify-items: center; gap: 2px;
@@ -523,6 +524,23 @@ body.board-mode .bm.ro { cursor: default; }
 .chat-input-bar { display: flex; gap: 8px; padding: 8px; background: var(--card); border-radius: 18px; box-shadow: var(--shadow); align-items: flex-end; }
 .chat-input-bar textarea { flex: 1; border: 0; background: transparent; resize: none; max-height: 90px; padding: 9px 10px; outline: none; font-size: .93rem; }
 .send-btn { width: 42px; height: 42px; border-radius: 14px; background: var(--accent); color: #fff; display: grid; place-content: center; font-size: 1.1rem; }
+
+/* 키보드가 올라온 동안(가족톡) — 하단 탭바는 잠깐 내리고, 화면을 키보드 바로 위까지만 씁니다.
+   그래야 입력창과 방금 쓴 글자가 가려지지 않고 그대로 보여요. (데스크톱·거실 보드는 그대로) */
+body[data-tab="chat"].kbd-open:not(.board-mode) .main {
+  position: fixed; left: 0; right: 0; top: var(--vvt, 0px);
+  height: var(--vvh, 100dvh); min-height: 0;
+}
+body[data-tab="chat"].kbd-open:not(.board-mode) .view {
+  display: flex; flex-direction: column; min-height: 0;
+  padding: 4px 14px calc(8px + var(--safe-b));
+}
+body[data-tab="chat"].kbd-open:not(.board-mode) .chat-wrap {
+  flex: 1 1 auto; height: auto; min-height: 0;
+}
+body.kbd-open .tabbar {
+  transform: translateY(112%); opacity: 0; pointer-events: none;
+}
 
 /* ── 여행/지도 ── */
 .kr-map {

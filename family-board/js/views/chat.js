@@ -27,11 +27,28 @@ export function mount(container) {
   listEl = $("#c-list", root);
   mounted = true;
 
+  // 전송·빠른 버튼을 눌러도 입력창 포커스(키보드)가 유지되게 — 누르는 순간 포커스가 빠져 화면이 들떴다 돌아오지 않아요
+  let keepFocus = false;
+  const holdFocus = (e) => {
+    keepFocus = document.activeElement === inputEl;
+    if (keepFocus) e.preventDefault(); // 포커스를 빼앗기지 않음 (클릭은 그대로 동작)
+  };
+  const sendFromButton = () => {
+    send(inputEl.value);
+    if (keepFocus) inputEl.focus({ preventScroll: true });
+  };
+
   const quick = $("#c-quick", root);
   for (const q of QUICK_MESSAGES) {
-    quick.append(el("button", { text: q, onclick: () => send(q) }));
+    const b = el("button", { text: q, onclick: () => { send(q); if (keepFocus) inputEl.focus({ preventScroll: true }); } });
+    b.addEventListener("pointerdown", holdFocus);
+    b.addEventListener("mousedown", holdFocus);
+    quick.append(b);
   }
-  $("#c-send", root).addEventListener("click", () => send(inputEl.value));
+  const sendBtn = $("#c-send", root);
+  sendBtn.addEventListener("pointerdown", holdFocus);
+  sendBtn.addEventListener("mousedown", holdFocus);
+  sendBtn.addEventListener("click", sendFromButton);
   $("#c-tts", root).addEventListener("click", () => toggleTts());
   paintTts();
   inputEl.addEventListener("keydown", (e) => {
@@ -40,6 +57,8 @@ export function mount(container) {
   inputEl.addEventListener("input", () => {
     inputEl.style.height = "auto";
     inputEl.style.height = Math.min(90, inputEl.scrollHeight) + "px";
+    // 글이 길어져 입력창이 커지면 메시지 목록도 같이 올려 방금 쓴 글자가 가려지지 않게
+    if (listEl) listEl.scrollTop = listEl.scrollHeight;
   });
   update();
 }

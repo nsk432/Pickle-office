@@ -30,6 +30,7 @@ let draftMembers = [];
 let mePrompted = false;
 let firstPrep = true;
 let lastPrepOpen = 0;
+let syncViewport = () => {}; // 화면 높이·키보드 상태 다시 계산 (initViewport가 채워 넣습니다)
 
 /* ───────── 부팅 ───────── */
 boot();
@@ -412,6 +413,7 @@ function bindShell() {
     const on = document.body.classList.toggle("board-mode");
     localStorage.setItem(KEY_BOARD, on ? "1" : "0");
     localStorage.removeItem(KEY_BOARD_AUTO); // 직접 켜고 끄면 자동 설정은 해제
+    syncViewport();
     window.dispatchEvent(new CustomEvent("wb:layout"));
     toast(on ? "거실 보드 모드 (큰 글씨)" : "보드 모드 해제", { icon: "📺" });
   });
@@ -436,6 +438,7 @@ function showTab(name) {
   if (prev && prev.unmount) prev.unmount();
   activeTab = name;
   document.body.dataset.tab = name; // 가족톡에서는 하단 설치 배너를 CSS로 숨김
+  syncViewport();                   // 탭을 옮기면 키보드 상태도 다시 계산 (다른 탭에서 키보드가 올라와도 안전)
   document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
   const view = $("#view");
   view.innerHTML = "";
@@ -570,19 +573,50 @@ function initTheme() {
   setInterval(applyTheme, 60 * 1000);
 }
 
-/* 키보드가 올라와도 가족톡 입력창이 가려지지 않게, 지금 보이는 화면 높이를 --vvh로 알려 줍니다.
-   (안드로이드 앱 WebView·크롬 모두: 화면이 줄어들면 여기서 다시 계산) */
+/* 키보드가 올라와도 가족톡 입력창이 가려지지 않게, 지금 보이는 화면(visualViewport) 높이를 --vvh로 알려 줍니다.
+   키보드가 올라온 것으로 보이면 body.kbd-open을 켜서 가족톡 화면을 키보드 바로 위까지만 쓰고
+   하단 탭바는 잠깐 내립니다. 키보드가 닫히면(포커스가 빠지면) 원래대로 돌아옵니다. */
 function initViewport() {
-  const sync = () => {
+  const root = document.documentElement;
+  let baseH = 0;   // 키보드가 없을 때의 화면 높이 (입력 중이 아닐 때 계속 갱신)
+  let raf = 0;
+
+  const typing = () => {
+    const a = document.activeElement;
+    return !!a && (a.tagName === "TEXTAREA" || !!a.closest?.(".chat-input-bar"));
+  };
+
+  const apply = () => {
+    raf = 0;
     const vv = window.visualViewport;
     const h = Math.round((vv && vv.height) || window.innerHeight || 0);
-    if (h > 0) document.documentElement.style.setProperty("--vvh", h + "px");
+    const top = Math.round((vv && vv.offsetTop) || 0);
+    if (h > 0) {
+      root.style.setProperty("--vvh", h + "px");
+      root.style.setProperty("--vvt", top + "px");
+    }
+    const onChat = activeTab === "chat" && !document.body.classList.contains("board-mode");
+    const isTyping = onChat && typing();
+    if (!isTyping) baseH = h; // 입력 중이 아니면 이 높이가 ‘키보드 없을 때’ 높이
+    // 화면이 120px 넘게 줄었는데 입력 중이면 키보드가 올라온 것으로 봅니다 (크롬·안드로이드 앱 모두)
+    const kbd = isTyping && baseH - h >= 120;
+    if (kbd !== document.body.classList.contains("kbd-open")) {
+      document.body.classList.toggle("kbd-open", kbd);
+      const box = $("#c-list");
+      if (box) box.scrollTop = box.scrollHeight; // 방금 온 메시지가 키보드 위에서 바로 보이게
+    }
   };
+
+  const sync = () => { if (!raf) raf = requestAnimationFrame(apply); };
+  syncViewport = sync;
+
   sync();
   window.addEventListener("resize", sync);
-  window.addEventListener("orientationchange", sync);
+  window.addEventListener("orientationchange", () => { baseH = 0; sync(); });
   window.visualViewport?.addEventListener("resize", sync);
   window.visualViewport?.addEventListener("scroll", sync);
+  document.addEventListener("focusin", sync);
+  document.addEventListener("focusout", () => setTimeout(sync, 60));
 }
 
 function applyTheme() {
