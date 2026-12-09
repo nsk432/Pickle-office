@@ -12,10 +12,12 @@ export function renderCard(target, { compact = false, board = false } = {}) {
 
   // 엄마·아빠 줄은 빼고 자녀만 (자녀가 없으면 전체 구성원) — 카드 높이를 절반으로
   const members = membersForBoard();
+  const rewards = members.map((m) => store.praiseRewardFor(m.id));
+  const sameReward = rewards.length > 0 && rewards.every((r) => r === rewards[0]);
   card.append(el("div", { class: "card-h praise-h" }, [
     el("h3", { html: "🌟 칭찬 스티커" }),
     el("span", { class: "spacer" }),
-    el("span", { class: "praise-goal tiny muted", text: store.canPraise() ? `${store.praiseGoal()}개 = ${store.praiseReward()}` : "부모님이 도장을 찍어 주세요" }),
+    el("span", { class: "praise-goal tiny muted", text: store.canPraise() ? `${store.praiseGoal()}개 = ${sameReward ? rewards[0] : "보상 1개"}` : "부모님이 도장을 찍어 주세요" }),
   ]));
 
   if (!members.length) {
@@ -65,6 +67,12 @@ function praiseRow(m, compact) {
     plate,
     right,
   ]);
+  // 아이별 보상을 따로 정한 아이만 이름 아래 한 줄로 보여 줍니다 (기본 보상이면 위 제목에 있어요)
+  const own = store.praiseOwnReward(m.id);
+  if (own) row.append(el("span", { class: "praise-rw", title: `${m.name} 보상 · ${own}` }, [
+    el("span", { class: "pw-ic", text: "🎁" }),
+    el("span", { class: "pw-t", text: own }),
+  ]));
   return row;
 }
 
@@ -122,6 +130,7 @@ async function applyGive(m) {
     return;
   }
   const plate = total % goal;
+  const reward = store.praiseRewardFor(m.id);
   beep(plate === 0 ? "win" : "ding");
   vibrate(18);
   if (plate === 0) {
@@ -129,19 +138,20 @@ async function applyGive(m) {
     celebrate(m, { ...before, total, plate, books: Math.floor(total / goal) });
   } else {
     confetti({ count: 14 });
-    toast(`${m.name} 칭찬 도장 +1`, { icon: "🌟", sub: `${goal - plate}개 더 모으면 ${store.praiseReward()}` });
+    toast(`${m.name} 칭찬 도장 +1`, { icon: "🌟", sub: `${goal - plate}개 더 모으면 ${reward}` });
   }
 }
 
 /* 도장판이 다 찼을 때 — 아이가 보는 축하 화면 */
 function celebrate(m, st) {
+  const reward = store.praiseRewardFor(m.id);
   const body = el("div", { class: "stamp-done" }, [
     el("div", { class: "sd-ring" }, [el("span", { class: "sd-emoji", text: m.emoji || "🙂" }), el("span", { class: "sd-stamp", text: "참 잘했어요" })]),
     el("div", { class: "sd-title", text: "도장판 완성!" }),
-    el("div", { class: "sd-sub", text: `${m.name} · ${store.praiseReward()} 받았어요!` }),
+    el("div", { class: "sd-sub", text: `${m.name} · ${reward} 받았어요!` }),
     el("div", { class: "sd-foot", html: "🌟 스스로 해내는 힘이 자라고 있어요" }),
   ]);
-  speak(`${m.name}, 칭찬 도장 다 모았어요! ${store.praiseReward()} 받았어요. 정말 잘했어요!`);
+  speak(`${m.name}, 칭찬 도장 다 모았어요! ${reward} 받았어요. 정말 잘했어요!`);
   const mm = openModal({
     title: "🎉 칭찬 도장판 완성",
     body,
@@ -153,16 +163,19 @@ function celebrate(m, st) {
 
 function openDetail(m) {
   const st = store.praiseStats(m.id);
+  const reward = store.praiseRewardFor(m.id);
+  const own = store.praiseOwnReward(m.id);
   const body = el("div");
   body.append(el("div", { class: "praise-sum" }, [
     el("div", { class: "ps-n", html: `🌟 <b>${st.total}</b>개` }),
-    el("div", { class: "ps-b", html: `📚 ${store.praiseReward()} <b>${st.books}</b>` }),
+    el("div", { class: "ps-b" }, [el("span", { text: `🎁 ${reward} ` }), el("b", { text: String(st.books) })]),
     el("div", { class: "ps-l", text: `Lv.${st.level} · 이번 판 ${st.plate}/${st.goal}` }),
   ]));
   const plate = el("div", { class: "plate big" });
   for (let i = 1; i <= st.goal; i++) plate.append(el("i", { class: i <= st.plate ? "on" : "" }));
   body.append(plate);
   body.append(el("p", { class: "hint", style: { marginTop: "10px" }, text: `도장 ${st.goal}개를 다 채우면 보상이 하나 쌓여요. ${store.canPraise() ? "아래에서 바로 찍거나, 잘못 찍었으면 하나 되돌릴 수 있어요." : "스티커는 부모님이 찍어 주세요."}` }));
+  body.append(el("p", { class: "hint", text: own ? `${m.name} 보상 · ${reward} (${m.name}만의 보상이에요)` : `${m.name} 보상 · ${reward} (가족 공통 보상)` }));
 
   const last = store.praiseOf(m.id);
   if (last.lastAt) body.append(el("p", { class: "hint", text: `마지막 도장 · ${new Date(last.lastAt).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}` }));
@@ -206,7 +219,11 @@ function renderBoardCard(box) {
   const list = el("div", { class: "bpraise-list" });
   for (const m of kids) list.append(boardRow(m));
   card.append(list);
-  card.append(el("div", { class: "bpraise-cap", text: `칸을 다 채우면 ${store.praiseReward()}` }));
+  const ownKids = kids.filter((k) => store.praiseOwnReward(k.id));
+  const capText = ownKids.length
+    ? ownKids.map((k) => `🎁 ${k.name} ${store.praiseOwnReward(k.id)}`).join("  ·  ")
+    : `칸을 다 채우면 ${store.praiseReward()}`;
+  card.append(el("div", { class: "bpraise-cap", title: ownKids.length ? capText : "", text: capText }));
   box.append(card);
 }
 
@@ -216,9 +233,12 @@ function boardRow(m) {
   const plate = el("span", { class: "bpr-plate", title: `이번 판 ${st.plate}/${st.goal}` });
   for (let i = 1; i <= st.goal; i++) plate.append(el("i", { class: i <= st.plate ? "on" : "" }));
   return el("div", { class: "bpraise-row" }, [
-    el("span", { class: "bpr-n", text: m.name, title: m.name }),
+    el("span", { class: "bpr-nm" }, [
+      el("span", { class: "bpr-n", text: m.name, title: m.name }),
+      store.praiseOwnReward(m.id) ? el("span", { class: "bpr-rw", text: `🎁 ${store.praiseRewardFor(m.id)}`, title: `${m.name} 보상 · ${store.praiseRewardFor(m.id)}` }) : null,
+    ]),
     plate,
-    el("span", { class: "bpr-books", html: `📚 <b>${st.books}</b>`, title: `도장 ${st.total}개 · ${store.praiseReward()} ${st.books}` }),
+    el("span", { class: "bpr-books", html: `📚 <b>${st.books}</b>`, title: `도장 ${st.total}개 · ${store.praiseRewardFor(m.id)} ${st.books}` }),
     can && m.id !== store.meId ? el("button", {
       class: "bpr-go", type: "button", text: "🌟",
       title: `${m.name} 칭찬 도장 찍기`, "aria-label": `${m.name} 칭찬 도장 찍기`,

@@ -66,11 +66,12 @@ async function grantRoutineSticker(memberId, today) {
     const st = store.praiseStats(memberId);
     const total = st.total + 1; // 저장된 값이 아직 도착하기 전일 수 있어 한 장 더해서 계산
     const plate = total % st.goal;
+    const reward = store.praiseRewardFor(memberId);
     beep("win");
     confetti({ count: 30 });
     toast(`${store.nameOf(memberId)} 루틴 모두 완료! 칭찬 스티커 1장`, {
       icon: "🌟", ms: 5200,
-      sub: plate === 0 ? `도장판 완성 · ${store.praiseReward()} 받았어요!` : `오늘 루틴을 모두 마쳐서 하루 1장 붙었어요 · ${st.goal - plate}개 더 모으면 ${store.praiseReward()}`,
+      sub: plate === 0 ? `도장판 완성 · ${reward} 받았어요!` : `오늘 루틴을 모두 마쳐서 하루 1장 붙었어요 · ${st.goal - plate}개 더 모으면 ${reward}`,
     });
   } catch (e) {
     toast("칭찬 스티커를 붙이지 못했어요", { icon: "⚠️", sub: e?.message || "" });

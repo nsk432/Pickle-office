@@ -973,9 +973,17 @@ body.dark .stroop-opt.no { background: #3a2320; }
 .praise-goal { white-space: nowrap; }
 .praise-list { display: grid; gap: 5px; }
 .praise-row {
-  display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 13px;
+  display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center;
+  column-gap: 8px; row-gap: 1px; padding: 7px 9px; border-radius: 13px;
   background: var(--bg2); cursor: pointer;
 }
+/* 아이별 보상 — 이름 아래 한 줄 (따로 정한 아이만) */
+.praise-rw {
+  grid-column: 1 / -1; display: flex; align-items: center; gap: 4px; min-width: 0;
+  font-size: .66rem; font-weight: 700; color: var(--muted);
+}
+.praise-rw .pw-ic { flex: none; font-size: .72rem; }
+.praise-rw .pw-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pr-emoji { font-size: 1.25rem; flex: none; }
 .pr-name { display: flex; flex-direction: column; flex: none; }
 .pr-n { font-weight: 800; font-size: .86rem; white-space: nowrap; }
@@ -1379,9 +1387,14 @@ body.board-mode .board-home .bpraise-list {
   justify-content: center; gap: clamp(3px, .7vh, 9px); overflow: hidden;
 }
 body.board-mode .board-home .bpraise-row { display: flex; align-items: center; gap: clamp(5px, .7vw, 10px); min-width: 0; flex: none; }
+body.board-mode .board-home .bpr-nm { flex: none; display: flex; flex-direction: column; min-width: 0; max-width: 30%; }
 body.board-mode .board-home .bpr-n {
   flex: none; font-size: var(--bh-wfs); font-weight: 800; color: var(--ink-soft);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 26%;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+}
+body.board-mode .board-home .bpr-rw {
+  font-size: var(--bh-wfs2); font-weight: 700; color: var(--muted); line-height: 1.15;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
 }
 body.board-mode .board-home .bpr-plate { flex: none; display: flex; gap: clamp(2px, .35vw, 6px); }
 body.board-mode .board-home .bpr-plate i {

@@ -155,7 +155,17 @@ export const store = {
 
   /* ── 🌟 칭찬 스티커 ── */
   praiseGoal() { const n = Number(this.meta?.praiseGoal); return n >= 2 && n <= 20 ? Math.round(n) : 5; },
+  /* 공통(기본) 보상 — 아이별 보상을 정하지 않은 아이에게 그대로 쓰입니다 */
   praiseReward() { return this.meta?.praiseReward || "책 1권"; },
+  /* 아이별 보상 — meta.praiseRewards[구성원id]. 비어 있으면 공통 보상으로 폴백 */
+  praiseOwnReward(memberId) {
+    const v = memberId ? this.meta?.praiseRewards?.[memberId] : null;
+    return typeof v === "string" ? v.trim() : "";
+  },
+  praiseRewardFor(memberId) { return this.praiseOwnReward(memberId) || this.praiseReward(); },
+  praiseHasOwnRewards() {
+    return Object.values(this.meta?.praiseRewards || {}).some((v) => typeof v === "string" && v.trim());
+  },
   praiseOf(memberId) { return this.praise?.[memberId] || {}; },
   praiseStats(memberId) {
     const total = Math.max(0, Number(this.praiseOf(memberId).total) || 0);
