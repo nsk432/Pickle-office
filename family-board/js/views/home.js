@@ -7,11 +7,12 @@ import * as Prep from "./prep.js";
 import * as Praise from "./praise.js";
 import * as Days from "./days.js";
 import * as Weather from "../weather.js";
+import { loadHomeLayout, visibleSections, HOME_LAYOUT_EVENT } from "../home-sections.js";
 
 let root = null;
 let clockTimer = null;
 let wxAt = 0;
-let renderedBoard = null; // 지금 그려 둔 레이아웃 (보드 / 일반)
+let renderedSig = null; // 지금 그려 둔 레이아웃 (보드 / 일반 + 현황판 화면 구성)
 
 const isBoardLayout = () => document.body.classList.contains("board-mode");
 
@@ -36,10 +37,11 @@ function blockEdit(memberId) {
 
 /* ── 일반(폰·태블릿) 레이아웃 ──
    휴대폰(≤820px)에서는 hero를 CSS로 숨기고 상단 헤더가 그 역할을 합니다.
-   가족 카드는 공지 바로 아래(2×2)에 와서 스크롤 없이 네 명이 다 보입니다. */
-const normalMarkup = () => `
-    <section class="home">
-      <div class="card hero">
+   가족 카드는 공지 바로 아래(2×2)에 와서 스크롤 없이 네 명이 다 보입니다.
+   각 섹션은 설정 > 현황판 화면 구성에서 켜고 끄거나 순서를 바꿀 수 있어요(기기별 저장). */
+const SECTION_HTML = {
+  hero: () => `
+      <div class="card hero" data-sec="hero">
         <div>
           <div class="fam" id="h-fam">우리 가족</div>
           <div class="sub" id="h-sub">가족들의 지금 모습</div>
@@ -48,27 +50,34 @@ const normalMarkup = () => `
           <div class="t" id="h-time">--:--</div>
           <div class="d"><span id="h-date"></span><span class="wx hidden" id="h-wx"></span></div>
         </div>
-      </div>
-      <div id="h-notices"></div>
-      <div class="member-grid" id="h-members"></div>
-      <div class="glance-wrap" id="h-glance">
-        <div id="h-prep"></div>
-        <div id="h-praise"></div>
-        <div id="h-days"></div>
-      </div>
-      <div class="card">
+      </div>`,
+  notices: () => `      <div id="h-notices" data-sec="notices"></div>`,
+  members: () => `      <div class="member-grid" id="h-members" data-sec="members"></div>`,
+  prep: () => `      <div id="h-prep" data-sec="prep"></div>`,
+  praise: () => `      <div id="h-praise" data-sec="praise"></div>`,
+  days: () => `      <div id="h-days" data-sec="days"></div>`,
+  pickup: () => `
+      <div class="card" data-sec="pickup">
         <div class="card-h"><h3>🚗 오늘 픽업 담당</h3><span class="spacer"></span><span class="tiny muted" id="h-pickup-date"></span></div>
         <div id="h-pickup"></div>
-      </div>
-      <div class="card">
+      </div>`,
+  timeline: () => `
+      <div class="card" data-sec="timeline">
         <div class="card-h"><h3>🕒 오늘의 타임라인</h3><span class="spacer"></span><span class="pill-now" id="h-nowpill">지금</span></div>
         <div class="tl" id="h-timeline"></div>
-      </div>
-      <div class="card" id="h-today-events-card">
+      </div>`,
+  today: () => `
+      <div class="card" id="h-today-events-card" data-sec="today">
         <div class="card-h"><h3>📌 오늘 챙길 일</h3><span class="spacer"></span><span class="tiny muted" id="h-today-count"></span></div>
         <div id="h-today-events"></div>
-      </div>
-    </section>`;
+      </div>`,
+};
+
+function normalMarkup() {
+  const ids = visibleSections(loadHomeLayout(store.code));
+  const body = ids.map((id) => SECTION_HTML[id]?.() || "").filter(Boolean).join("\n");
+  return `\n    <section class="home">\n${body}\n    </section>`;
+}
 
 /* ── 📺 거실 보드 레이아웃 (2안: 상단 4열 가로형 + 하단 3열 위젯) ── */
 const boardMarkup = () => `
@@ -101,9 +110,10 @@ const boardMarkup = () => `
 export function mount(container) {
   root = container;
   wxAt = 0;
-  renderedBoard = null;
+  renderedSig = null;
   container.innerHTML = "";
   window.addEventListener("wb:layout", onLayout);
+  window.addEventListener(HOME_LAYOUT_EVENT, onLayout);
   narrowMq.addEventListener?.("change", onNarrowChange);
   ensureLayout();
   tickClock();
@@ -117,12 +127,20 @@ function onLayout() { if (root && root.isConnected) update(); }
 const narrowMq = window.matchMedia("(max-width: 820px)");
 function onNarrowChange() { wxAt = 0; if (root && root.isConnected) update(); }
 
-/* 보드 ↔ 일반 레이아웃이 바뀌면 뼈대를 다시 그립니다 */
+/* 이번에 그릴 뼈대의 지문 — 보드/일반 모드 + 현황판 화면 구성(보이는 섹션·순서) */
+function layoutSignature() {
+  if (isBoardLayout()) return "board";
+  const { order, hidden } = loadHomeLayout(store.code);
+  return `normal|${order.join(",")}|${hidden.join(",")}`;
+}
+
+/* 보드 ↔ 일반 레이아웃이나 화면 구성이 바뀌면 뼈대를 다시 그립니다 */
 function ensureLayout() {
   if (!root) return;
   const board = isBoardLayout();
-  if (renderedBoard === board) return;
-  renderedBoard = board;
+  const sig = layoutSignature();
+  if (renderedSig === sig) return;
+  renderedSig = sig;
   wxAt = 0;
   root.innerHTML = board ? boardMarkup() : normalMarkup();
   if (board) {
@@ -146,6 +164,7 @@ function syncBoardBtns() {
 export function unmount() {
   if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
   window.removeEventListener("wb:layout", onLayout);
+  window.removeEventListener(HOME_LAYOUT_EVENT, onLayout);
   narrowMq.removeEventListener?.("change", onNarrowChange);
 }
 

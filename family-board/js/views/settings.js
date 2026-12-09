@@ -3,6 +3,9 @@ import { $, el, esc, toast, openModal, confirmDialog, copyText, sha256, beep } f
 import { mergePath, writePath, removePath, readPath } from "../db.js";
 import { store, COLORS, BOARD_LABEL } from "../store.js";
 import { APP_VERSION } from "../config.js";
+import {
+  loadHomeLayout, saveHomeLayout, resetHomeLayout, sectionMeta, isCustomized,
+} from "../home-sections.js";
 
 let root = null;
 
@@ -82,7 +85,16 @@ function renderSettings() {
           <span class="spacer"></span>
           <button class="btn sm soft" id="set-praise-reward">바꾸기</button>
         </div>
-        <p class="hint" style="margin:10px 0 0">스티커는 보호자(역할이 ‘보호자’인 폰)에서 줄 수 있어요. 아이가 루틴을 모두 마치면 하루 한 번 자동으로 붙어요.</p>
+        <p class="hint" style="margin:10px 0 0">스티커는 보호자(역할이 ‘보호자’인 폰)에서 줄 수 있어요. 아이가 <b>오늘의 루틴을 모두</b> 마치면 하루 1장 자동으로 붙어요.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h3>🧩 현황판 화면 구성</h3><span class="spacer"></span><span class="tiny muted" id="set-sec-count"></span></div>
+        <div id="set-sections"></div>
+        <div class="row" style="gap:8px;margin-top:10px;align-items:center">
+          <span class="hint" style="flex:1;margin:0">이 기기에만 저장돼요 · 데이터 사용 0 · 무료</span>
+          <button class="btn sm soft" id="set-sec-reset">기본값으로</button>
+        </div>
       </div>
 
       <div class="card">
@@ -169,8 +181,10 @@ function renderSettings() {
     </section>`;
 
   renderMembers();
+  renderSectionConfig();
   paintNotiState();
 
+  $("#set-sec-reset", root).addEventListener("click", resetSections);
   $("#set-name", root).addEventListener("click", editFamilyName);
   $("#set-add-member", root).addEventListener("click", () => memberForm());
   $("#set-praise-goal", root).addEventListener("click", praiseGoalForm);
@@ -192,6 +206,78 @@ function renderSettings() {
   $("#set-board", root).addEventListener("click", () => window.dispatchEvent(new CustomEvent("wb:toggleboard")));
   $("#set-export", root).addEventListener("click", exportData);
   $("#set-leave", root).addEventListener("click", leaveDevice);
+}
+
+/* ── 🧩 현황판 화면 구성 — 보일 섹션 고르기 + 순서 바꾸기 (이 기기 localStorage) ── */
+function renderSectionConfig() {
+  const box = $("#set-sections", root);
+  if (!box) return;
+  const layout = loadHomeLayout(store.code);
+  box.innerHTML = "";
+  for (const id of layout.order) {
+    const m = sectionMeta(id);
+    if (!m) continue;
+    const on = !layout.hidden.includes(id);
+    const i = layout.order.indexOf(id);
+    box.append(el("div", { class: "sec-cfg" + (on ? "" : " off") }, [
+      el("span", { class: "sc-ic", text: m.icon }),
+      el("div", { class: "sc-nm" }, [
+        el("b", { text: m.label }),
+        m.note ? el("i", { text: m.note }) : null,
+      ]),
+      el("button", {
+        class: "sc-tg" + (on ? " on" : ""), type: "button", role: "switch",
+        "aria-checked": on ? "true" : "false",
+        "aria-label": `${m.label} ${on ? "숨기기" : "보이기"}`,
+        title: on ? "현황판에서 숨기기" : "현황판에 보이기",
+        onclick: () => toggleSection(id),
+      }, [el("span", { class: "sc-knob" })]),
+      el("button", {
+        class: "sc-ar", type: "button", text: "↑",
+        "aria-label": `${m.label} 위로 이동`, title: "위로",
+        disabled: i === 0, onclick: () => moveSection(id, -1),
+      }),
+      el("button", {
+        class: "sc-ar", type: "button", text: "↓",
+        "aria-label": `${m.label} 아래로 이동`, title: "아래로",
+        disabled: i === layout.order.length - 1, onclick: () => moveSection(id, 1),
+      }),
+    ]));
+  }
+  const cnt = $("#set-sec-count", root);
+  if (cnt) cnt.textContent = `${layout.order.length - layout.hidden.length}개 보이는 중${isCustomized(layout) ? " · 직접 설정" : ""}`;
+}
+
+function toggleSection(id) {
+  const layout = loadHomeLayout(store.code);
+  const hidden = new Set(layout.hidden);
+  const meta = sectionMeta(id);
+  if (hidden.has(id)) {
+    hidden.delete(id);
+  } else {
+    if (layout.order.length - hidden.size <= 1) return toast("섹션은 하나 이상 보여야 해요", { icon: "👀" });
+    hidden.add(id);
+  }
+  saveHomeLayout(store.code, { order: layout.order, hidden: [...hidden] });
+  renderSectionConfig();
+  toast(hidden.has(id) ? `${meta.label} 숨김` : `${meta.label} 보이기`, { icon: hidden.has(id) ? "🙈" : "👁️", ms: 1600 });
+}
+
+function moveSection(id, dir) {
+  const layout = loadHomeLayout(store.code);
+  const i = layout.order.indexOf(id);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= layout.order.length) return;
+  const order = [...layout.order];
+  [order[i], order[j]] = [order[j], order[i]];
+  saveHomeLayout(store.code, { order, hidden: layout.hidden });
+  renderSectionConfig();
+}
+
+function resetSections() {
+  resetHomeLayout(store.code);
+  renderSectionConfig();
+  toast("현황판을 기본 구성으로 되돌렸어요", { icon: "↩️" });
 }
 
 function deviceTitle() {

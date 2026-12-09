@@ -3,7 +3,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
   getDatabase, ref, set, get, update, remove, push, onValue, onDisconnect, query, limitToLast,
-  serverTimestamp, off, goOnline, increment,
+  serverTimestamp, off, goOnline, increment, runTransaction,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./config.js";
 
@@ -66,6 +66,28 @@ export async function setPresence(code, memberId) {
     await set(r, { online: true, at: Date.now() });
   } catch (e) { console.warn("presence", e?.message); }
   window.addEventListener("beforeunload", () => { try { set(r, { online: false, at: Date.now() }); } catch (e) {} });
+}
+
+/* ── 하루 한 번만 지급 (루틴 완성 칭찬 스티커) ──
+   서버에 적힌 '마지막 자동 지급 날짜'를 트랜잭션 안에서 확인합니다.
+   연타·여러 기기·체크를 풀었다 다시 체크하기가 겹쳐도 두 장이 찍히지 않아요.
+   지급되었으면 true, 오늘 이미 받았으면 false. */
+export async function claimDaily(code, path, dateKey, extra = {}) {
+  let grant = false;
+  const res = await runTransaction(fref(code, path), (cur) => {
+    const node = cur || {};
+    if (node.lastAutoDate === dateKey) return; // 오늘은 이미 받음 → 중단 (적용하지 않음)
+    grant = true;
+    return {
+      ...node,
+      total: Math.max(0, Number(node.total) || 0) + 1,
+      lastAt: Date.now(),
+      lastAutoDate: dateKey,
+      ...extra,
+    };
+  }, { applyLocally: false });
+  const committed = res === true || !!(res && res.committed);
+  return committed && grant;
 }
 
 export { serverTimestamp, increment };

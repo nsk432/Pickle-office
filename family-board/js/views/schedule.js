@@ -1,6 +1,6 @@
 // 일정 — 매일 루틴 + 요일별 고정 일정
 import { $, el, esc, toast, openModal, confirmDialog, todayStr, DAY_KO, toMin } from "../util.js";
-import { mergePath, writePath, pushPath, removePath, increment } from "../db.js";
+import { mergePath, writePath, pushPath, removePath, claimDaily } from "../db.js";
 import { store } from "../store.js";
 import { beep, vibrate, confetti } from "../util.js";
 import { renderFull as renderNotices, openNoticeForm } from "./notices.js";
@@ -68,6 +68,7 @@ function renderRoutines() {
       el("span", { class: "tiny muted", text: `🌟 ${store.praiseStats(m.id).total} · ${doneCount}/${list.length}` }),
     ]));
     card.append(el("div", { class: "routine-progress" }, [el("i", { style: { width: pct + "%" } })]));
+    card.append(el("div", { class: "routine-hint" + (doneCount === list.length ? " done" : ""), text: routineHint(m.id, doneCount, list.length) }));
     const items = el("div", { class: "routine-list" });
     for (const r of list) {
       const done = store.isRoutineDone(r.id);
@@ -89,8 +90,17 @@ function renderRoutines() {
   if (!any) {
     box.append(el("div", { class: "empty", html: "<span class='big'>🌱</span>아직 루틴이 없어요.<br/>‘+ 루틴’으로 양치·숙제·가방 챙기기를 더해 보세요." }));
   } else {
-    box.append(el("div", { class: "stamp-row" }, [el("span", { html: `🌟 루틴을 <b>모두</b> 마치면 칭찬 스티커가 하루 한 번 붙어요 (지금 내 스티커 ${stamps}개) · 날짜가 바뀌면 체크가 새로 시작돼요` })]));
+    box.append(el("div", { class: "stamp-row" }, [el("span", { html: `🌟 오늘 등록된 루틴을 <b>모두</b> 마쳐야 칭찬 스티커가 하루 1장 붙어요 (지금 내 스티커 ${stamps}개) · 날짜가 바뀌면 체크가 새로 시작돼요` })]));
   }
+}
+
+/* 한 사람의 오늘 상태를 한 줄로 — 몇 개 남았는지, 오늘 스티커를 받았는지 */
+function routineHint(memberId, doneCount, total) {
+  const gotToday = store.praiseOf(memberId).lastAutoDate === todayStr();
+  if (gotToday) return `🌟 오늘의 루틴 완료 · 스티커 1장 받았어요`;
+  if (!total) return "";
+  if (doneCount >= total) return `모두 마쳤어요 · 스티커는 하루 1장`;
+  return `${total - doneCount}개 더 하면 🌟 1장`;
 }
 
 async function toggleRoutine(memberId, routineId, next) {
@@ -104,20 +114,15 @@ async function toggleRoutine(memberId, routineId, next) {
     if (next) {
       await writePath(store.code, `routineDone/${today}/${routineId}`, { by: store.meId, at: Date.now() });
       vibrate(15);
-      // 오늘의 루틴을 모두 마쳤으면 칭찬 스탬프 +1 (하루 한 번)
+      // 오늘 등록된 루틴을 '모두' 마쳤을 때만 칭찬 스티커 1장 (하루 한 번)
       const list = store.routinesFor(memberId);
       const doneNow = list.filter((r) => (r.id === routineId ? true : store.isRoutineDone(r.id))).length;
-      if (list.length && doneNow === list.length && !store.routineDone?.[`__reward_${memberId}`]) {
-        await writePath(store.code, `routineDone/${today}/__reward_${memberId}`, true);
-        await mergePath(store.code, `praise/${memberId}`, { total: increment(1), lastAt: Date.now(), lastBy: store.meId });
-        const st = store.praiseStats(memberId);
-        beep("win");
-        confetti({ count: 30 });
-        const plate = (st.total + 1) % st.goal;
-        toast(`${store.nameOf(memberId)} 루틴 완성! 칭찬 스티커 +1`, {
-          icon: "🌟",
-          sub: plate === 0 ? `도장판 완성 · ${store.praiseReward()} 받았어요!` : `${st.goal - plate}개 더 모으면 ${store.praiseReward()}`,
-          ms: 5200,
+      if (list.length && doneNow === list.length) {
+        await grantRoutineSticker(memberId, today);
+      } else if (list.length > 1) {
+        toast(`오늘의 루틴 ${doneNow}/${list.length}`, {
+          icon: "✅", ms: 2400,
+          sub: `${list.length - doneNow}개 더 마치면 칭찬 스티커 1장`,
         });
       }
     } else {
@@ -125,6 +130,39 @@ async function toggleRoutine(memberId, routineId, next) {
     }
   } catch (e) {
     toast("저장하지 못했어요", { icon: "⚠️", sub: e?.message || "" });
+  }
+}
+
+/* 🌟 루틴을 모두 마쳤을 때 주는 스티커 — 하루 1장만.
+   ⇒ 서버에 적힌 '마지막 자동 지급 날짜'(praise/{id}/lastAutoDate)를 트랜잭션으로 확인해,
+     연타·체크 풀었다 다시 체크·여러 기기·루틴을 나중에 추가하는 경우에도 두 번 찍히지 않습니다. */
+const granting = new Set();
+async function grantRoutineSticker(memberId, today) {
+  if (!store.isMemberId(memberId)) return;
+  if (store.praiseOf(memberId).lastAutoDate === today) return; // 오늘 이미 받음
+  if (granting.has(memberId)) return; // 같은 기기에서 연타
+  granting.add(memberId);
+  try {
+    // 예전 방식(__reward_)으로 오늘 이미 받은 기록이 있으면 한 장을 더 주지 않고 날짜만 남깁니다
+    if (store.routineDone?.[`__reward_${memberId}`]) {
+      await mergePath(store.code, `praise/${memberId}`, { lastAutoDate: today });
+      return;
+    }
+    const ok = await claimDaily(store.code, `praise/${memberId}`, today, { lastBy: store.meId || null });
+    if (!ok) return; // 다른 기기에서 먼저 받았어요
+    const st = store.praiseStats(memberId);
+    const total = st.total + 1; // 저장된 값이 아직 도착하기 전일 수 있어 한 장 더해서 계산
+    const plate = total % st.goal;
+    beep("win");
+    confetti({ count: 30 });
+    toast(`${store.nameOf(memberId)} 루틴 모두 완료! 칭찬 스티커 1장`, {
+      icon: "🌟", ms: 5200,
+      sub: plate === 0 ? `도장판 완성 · ${store.praiseReward()} 받았어요!` : `오늘 루틴을 모두 마쳐서 하루 1장 붙었어요 · ${st.goal - plate}개 더 모으면 ${store.praiseReward()}`,
+    });
+  } catch (e) {
+    toast("칭찬 스티커를 붙이지 못했어요", { icon: "⚠️", sub: e?.message || "" });
+  } finally {
+    granting.delete(memberId);
   }
 }
 

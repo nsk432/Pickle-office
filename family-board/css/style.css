@@ -449,6 +449,8 @@ body.board-mode .bm.ro { cursor: default; }
 
 .routine-progress { height: 8px; border-radius: 6px; background: var(--bg2); overflow: hidden; margin: 8px 0 4px; }
 .routine-progress > i { display: block; height: 100%; background: linear-gradient(90deg, var(--teal), #6fd3c8); border-radius: 6px; transition: width .3s; }
+.routine-hint { font-size: .72rem; font-weight: 700; color: var(--muted); margin: 0 0 7px; }
+.routine-hint.done { color: var(--teal); }
 .routine-list { display: grid; gap: 7px; }
 .routine-item {
   display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 14px;
@@ -738,6 +740,29 @@ body.dark .stroop-opt.no { background: #3a2320; }
 .set-line .sl-t { font-weight: 800; font-size: .9rem; }
 .set-line .sl-d { font-size: .75rem; color: var(--muted); margin-top: 2px; }
 .set-line .spacer { flex: 1; }
+
+/* ── 🧩 현황판 화면 구성 (섹션 보기/숨김 · 순서) ── */
+.sec-cfg { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px dashed var(--line); }
+.sec-cfg:last-child { border-bottom: 0; }
+.sec-cfg.off { opacity: .5; }
+.sec-cfg .sc-ic { font-size: 1.05rem; width: 1.4rem; text-align: center; flex: none; }
+.sec-cfg .sc-nm { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.sec-cfg .sc-nm b { font-size: .86rem; font-weight: 800; }
+.sec-cfg .sc-nm i { font-size: .68rem; color: var(--muted); font-style: normal; margin-top: 1px; }
+.sec-cfg .sc-tg {
+  flex: none; width: 42px; height: 25px; border-radius: 999px; border: 0; padding: 2px;
+  background: var(--line); display: flex; align-items: center; justify-content: flex-start;
+  transition: background .18s;
+}
+.sec-cfg .sc-tg.on { background: var(--teal); justify-content: flex-end; }
+.sec-cfg .sc-tg .sc-knob { width: 21px; height: 21px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .2); }
+.sec-cfg .sc-ar {
+  flex: none; width: 27px; height: 27px; border-radius: 9px; border: 1px solid var(--line);
+  background: var(--bg2); color: var(--ink-soft); font-size: .8rem; font-weight: 900;
+  display: grid; place-content: center; line-height: 1;
+}
+.sec-cfg .sc-ar:active { transform: scale(.94); }
+.sec-cfg .sc-ar:disabled { opacity: .3; }
 .member-line { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
 .member-line .em { font-size: 1.5rem; width: 38px; text-align: center; }
 .member-line .nm { font-weight: 800; }
