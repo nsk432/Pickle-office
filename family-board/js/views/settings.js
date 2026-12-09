@@ -396,7 +396,12 @@ function praiseRewardForm(member = null) {
     foot.append(el("button", {
       class: "btn soft", text: "기본 보상으로",
       onclick: async () => {
-        await mergePath(store.code, `meta/praiseRewards/${member.id}`, null);
+        try {
+          await removePath(store.code, `meta/praiseRewards/${member.id}`);
+        } catch (e) {
+          toast("저장하지 못했어요", { icon: "⚠️", sub: e?.message || "" });
+          return;
+        }
         m.close();
         toast(`${member.name} 보상을 기본 보상으로 되돌렸어요`, { icon: "↩️" });
       },
@@ -406,15 +411,20 @@ function praiseRewardForm(member = null) {
   foot.append(el("button", {
     class: "btn", text: "저장", onclick: async () => {
       const v = t.value.trim().slice(0, 20);
-      if (member) {
-        await mergePath(store.code, `meta/praiseRewards/${member.id}`, v || null);
-        m.close();
-        toast(v ? `${member.name} 보상 · ${v}` : `${member.name} 보상은 기본 보상을 써요`, { icon: "🎁" });
+      try {
+        if (member) {
+          if (v) await writePath(store.code, `meta/praiseRewards/${member.id}`, v);
+          else await removePath(store.code, `meta/praiseRewards/${member.id}`);
+        } else {
+          await mergePath(store.code, "meta", { praiseReward: v || "책 1권", updatedAt: Date.now() });
+        }
+      } catch (e) {
+        toast("보상을 저장하지 못했어요", { icon: "⚠️", sub: e?.message || "" });
         return;
       }
-      await mergePath(store.code, "meta", { praiseReward: v || "책 1권", updatedAt: Date.now() });
       m.close();
-      toast("기본 보상을 바꿨어요", { icon: "🎁" });
+      if (!member) return toast("기본 보상을 바꿨어요", { icon: "🎁" });
+      toast(v ? `${member.name} 보상 · ${v}` : `${member.name} 보상은 기본 보상을 써요`, { icon: "🎁" });
     },
   }));
   const m = openModal({ title: member ? `${member.emoji || "🙂"} ${member.name} 보상` : "칭찬 기본 보상", body, footer: foot });
