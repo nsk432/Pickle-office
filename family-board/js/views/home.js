@@ -8,6 +8,8 @@ import * as Praise from "./praise.js";
 import * as Days from "./days.js";
 import * as Weather from "../weather.js";
 import { loadHomeLayout, visibleSections, HOME_LAYOUT_EVENT } from "../home-sections.js";
+import { toggleRoutine, canToggleRoutine } from "../routines.js";
+import { routineForm } from "./schedule.js";
 
 let root = null;
 let clockTimer = null;
@@ -53,6 +55,15 @@ const SECTION_HTML = {
       </div>`,
   notices: () => `      <div id="h-notices" data-sec="notices"></div>`,
   members: () => `      <div class="member-grid" id="h-members" data-sec="members"></div>`,
+  routines: () => `
+      <div class="card" id="h-routines-card" data-sec="routines">
+        <div class="card-h">
+          <h3>✅ 오늘의 루틴</h3>
+          <span class="spacer"></span>
+          <button class="btn sm ghost" id="h-routines-add" type="button">+ 루틴</button>
+        </div>
+        <div id="h-routines"></div>
+      </div>`,
   prep: () => `      <div id="h-prep" data-sec="prep"></div>`,
   praise: () => `      <div id="h-praise" data-sec="praise"></div>`,
   days: () => `      <div id="h-days" data-sec="days"></div>`,
@@ -99,6 +110,7 @@ const boardMarkup = () => `
       </header>
       <div class="bh-banner" id="h-banner"></div>
       <div class="bh-members" id="h-members"></div>
+      <div class="bh-routines" id="h-routines-b"></div>
       <div class="bh-widgets">
         <div class="bh-w" id="h-prep"></div>
         <div class="bh-w" id="h-praise"></div>
@@ -150,6 +162,8 @@ function ensureLayout() {
     });
     $("#bh-board", root)?.addEventListener("click", () => window.dispatchEvent(new CustomEvent("wb:toggleboard")));
     syncBoardBtns();
+  } else {
+    $("#h-routines-add", root)?.addEventListener("click", () => routineForm());
   }
   tickClock(); // 보드 ↔ 일반 전환 직후에도 시계가 --:--로 남지 않게
 }
@@ -208,6 +222,7 @@ export function update() {
   renderMembers();
   renderNotices($("#h-notices", root));
   renderGlance();
+  renderRoutines();
   renderPickup($("#h-pickup", root));
   renderTimeline();
   renderTodayEvents();
@@ -219,6 +234,7 @@ function updateBoard() {
   if (fam) fam.textContent = store.meta?.name || "우리 가족";
   renderBoardBanner();
   renderBoardMembers();
+  renderBoardRoutines();
   renderBoardGlance();
   renderBoardTimeline();
   paintWeather(true);
@@ -237,6 +253,117 @@ function renderBoardGlance() {
   Praise.renderCard($("#h-praise", root), { board: true });
   Days.renderCard($("#h-days", root), { board: true, renderPickup: (node) => renderPickup(node, { board: true }) });
   paintWeather(true);
+}
+
+/* ── ✅ 오늘의 루틴 ──
+   자녀 기기에서는 본인의 루틴만, 보호자 기기에서는 가족 모두의 루틴을 보여 줍니다.
+   (아이는 자기 것만 바로 체크, 부모는 아이들이 했는지 한눈에 확인) */
+function routineGroups() {
+  const me = store.isMemberId(store.meId) ? store.member(store.meId) : null;
+  const mineOnly = !!me && me.role !== "parent";
+  const list = store.memberList();
+  const groups = [];
+  for (const m of list) {
+    if (mineOnly && m.id !== store.meId) continue;
+    const items = store.routinesFor(m.id);
+    if (items.length) groups.push({ m, items });
+  }
+  if (!mineOnly) {
+    // 보호자 기기: 아이들 루틴을 위로, 그다음 내 것, 그다음 나머지
+    const rank = (m) => (m.role === "child" ? 0 : m.id === store.meId ? 1 : 2);
+    groups.sort((a, b) => rank(a.m) - rank(b.m));
+  }
+  return { groups, mineOnly };
+}
+
+function renderRoutines() {
+  const box = $("#h-routines", root);
+  if (!box) return;
+  box.innerHTML = "";
+  const { groups, mineOnly } = routineGroups();
+  if (!groups.length) {
+    box.append(el("div", {
+      class: "empty",
+      html: mineOnly
+        ? "<span class='big'>🌱</span>아직 내 루틴이 없어요.<br/>‘+ 루틴’으로 양치·숙제를 더해 보세요."
+        : "<span class='big'>🌱</span>아직 등록된 루틴이 없어요.<br/>‘+ 루틴’으로 양치·숙제·가방 챙기기를 더해 보세요.",
+    }));
+    return;
+  }
+  for (const { m, items } of groups) {
+    const mine = m.id === store.meId;
+    const done = items.filter((r) => store.isRoutineDone(r.id)).length;
+    const allDone = done === items.length;
+    const wrap = el("div", { class: "hm-r" + (mine ? " mine" : "") });
+    wrap.append(el("div", { class: "hm-r-h" }, [
+      el("span", { class: "hm-r-who", text: mine ? `${m.emoji || "🙂"} 내 루틴` : `${m.emoji || "🙂"} ${m.name}` }),
+      el("span", { class: "spacer" }),
+      el("span", { class: "hm-r-cnt" + (allDone ? " done" : ""), text: allDone ? "모두 완료 🌟" : `${done}/${items.length}` }),
+    ]));
+    const list = el("div", { class: "hm-r-list" });
+    for (const r of items) {
+      const isDone = store.isRoutineDone(r.id);
+      const canDo = canToggleRoutine(m.id);
+      list.append(el("button", {
+        type: "button",
+        class: "hm-r-it" + (isDone ? " done" : "") + (canDo ? "" : " lock"),
+        "aria-pressed": isDone ? "true" : "false",
+        "aria-label": `${r.title} ${isDone ? "완료 취소" : "완료로 표시"}`,
+        onclick: () => toggleRoutine(m.id, r.id, !isDone),
+      }, [
+        el("span", { class: "hm-r-ck", text: "✓" }),
+        el("span", { class: "hm-r-t", text: `${r.emoji ? r.emoji + " " : ""}${r.title}` }),
+      ]));
+    }
+    wrap.append(list);
+    box.append(wrap);
+  }
+  const gotToday = store.isMemberId(store.meId) && store.praiseOf(store.meId).lastAutoDate === todayStr();
+  box.append(el("button", {
+    type: "button", class: "hm-r-more",
+    text: gotToday ? "🌟 오늘 스티커 받았어요 · 일정 탭에서 관리" : "일정 탭에서 루틴 관리 ›",
+    onclick: () => document.querySelector('.tab[data-tab="schedule"]')?.click(),
+  }));
+}
+
+/* ── 📺 보드: 가족 모두의 오늘의 루틴 (읽기 전용) ── */
+function renderBoardRoutines() {
+  const box = $("#h-routines-b", root);
+  if (!box) return;
+  box.innerHTML = "";
+  const rows = [];
+  for (const m of store.memberList()) {
+    const items = store.routinesFor(m.id);
+    if (items.length) rows.push({ m, items });
+  }
+  if (!rows.length) { box.hidden = true; return; }
+  box.hidden = false;
+  box.append(el("div", { class: "br-lab" }, [
+    el("span", { class: "br-lab-ic", text: "✅" }),
+    el("span", { class: "br-lab-t", text: "오늘의 루틴" }),
+  ]));
+  for (const { m, items } of rows) {
+    const done = items.filter((r) => store.isRoutineDone(r.id)).length;
+    const allDone = done === items.length;
+    const col = el("div", { class: "br-col" + (allDone ? " done" : "") });
+    col.style.setProperty("--mc", m.color || store.colorOf(m.id));
+    col.append(el("div", { class: "br-h" }, [
+      el("span", { class: "br-em", text: m.emoji || "🙂" }),
+      el("span", { class: "br-nm", text: m.name }),
+      el("span", { class: "br-ct" + (allDone ? " done" : ""), text: `${done}/${items.length}` }),
+    ]));
+    const chips = el("div", { class: "br-items" });
+    for (const r of items) {
+      const isDone = store.isRoutineDone(r.id);
+      chips.append(el("span", { class: "br-it" + (isDone ? " done" : ""), title: r.title }, [
+        el("span", { class: "br-ck", text: isDone ? "☑" : "☐" }),
+        el("span", { class: "br-t", text: r.title }),
+      ]));
+    }
+    col.append(chips);
+    col.append(el("div", { class: "br-prog" }, [el("i", { style: { width: Math.round((done / items.length) * 100) + "%" } })]));
+    box.append(col);
+  }
 }
 
 function paintWeather(boardMode) {
