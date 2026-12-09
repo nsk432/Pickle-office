@@ -4,7 +4,7 @@ import { mergePath, writePath, removePath, readPath } from "../db.js";
 import { store, COLORS, BOARD_LABEL } from "../store.js";
 import { APP_VERSION } from "../config.js";
 import {
-  loadHomeLayout, saveHomeLayout, resetHomeLayout, sectionMeta, isCustomized,
+  loadHomeLayout, saveHomeLayout, resetHomeLayout, sectionMeta,
 } from "../home-sections.js";
 
 let root = null;
@@ -92,11 +92,11 @@ function renderSettings() {
         <div class="card-h">
           <h3>🧩 현황판 화면 구성</h3>
           <span class="spacer"></span>
-          <span class="tiny muted" id="set-sec-count"></span>
           <button class="btn sm ghost" id="set-sec-reset">기본값으로</button>
         </div>
+        <div class="sec-cfg-count tiny muted" id="set-sec-count"></div>
         <div id="set-sections"></div>
-        <p class="hint" style="margin:8px 0 0">이 기기에만 저장돼요 · 무료 · 데이터 사용 0. 스위치를 끄면 현황판에서 빠지고, ↑↓로 순서를 바꿔요.</p>
+        <p class="hint" style="margin:8px 0 0">스위치를 끄면 현황판에서 빠지고, ↑↓로 순서를 바꿔요.</p>
       </div>
 
       <div class="card">
@@ -247,7 +247,7 @@ function renderSectionConfig() {
     ]));
   }
   const cnt = $("#set-sec-count", root);
-  if (cnt) cnt.textContent = `${layout.order.length - layout.hidden.length}개 보임${isCustomized(layout) ? " · 설정함" : ""}`;
+  if (cnt) cnt.textContent = `${layout.order.length}개 중 ${layout.order.length - layout.hidden.length}개 보임 · 이 기기에만 저장(무료 · 데이터 0)`;
 }
 
 function toggleSection(id) {

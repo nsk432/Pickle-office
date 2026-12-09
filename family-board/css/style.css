@@ -748,6 +748,7 @@ body.dark .stroop-opt.no { background: #3a2320; }
 /* ── 🧩 현황판 화면 구성 (섹션 보기/숨김 · 순서) ── */
 .sec-cfg { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px dashed var(--line); }
 .sec-cfg:last-child { border-bottom: 0; }
+.sec-cfg-count { margin: -6px 0 4px; font-size: .7rem; }
 .sec-cfg.off { opacity: .5; }
 .sec-cfg .sc-ic { font-size: 1.05rem; width: 1.4rem; text-align: center; flex: none; }
 .sec-cfg .sc-nm { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
@@ -761,12 +762,12 @@ body.dark .stroop-opt.no { background: #3a2320; }
 .sec-cfg .sc-tg.on { background: var(--teal); justify-content: flex-end; }
 .sec-cfg .sc-tg .sc-knob { width: 21px; height: 21px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .2); }
 .sec-cfg .sc-ar {
-  flex: none; width: 27px; height: 27px; border-radius: 9px; border: 1px solid var(--line);
-  background: var(--bg2); color: var(--ink-soft); font-size: .8rem; font-weight: 900;
-  display: grid; place-content: center; line-height: 1;
+  flex: none; width: 30px; height: 30px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--card); color: var(--ink); font-size: .9rem; font-weight: 900;
+  display: grid; place-content: center; line-height: 1; box-shadow: 0 1px 2px rgba(96, 66, 48, .06);
 }
 .sec-cfg .sc-ar:active { transform: scale(.94); }
-.sec-cfg .sc-ar:disabled { opacity: .3; }
+.sec-cfg .sc-ar:disabled { opacity: .3; box-shadow: none; }
 .member-line { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
 .member-line .em { font-size: 1.5rem; width: 38px; text-align: center; }
 .member-line .nm { font-weight: 800; }
