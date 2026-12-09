@@ -702,11 +702,16 @@ async function finishRun({ game, score, detail = "", extra = [] }) {
   const best = Math.max(prevBest, score);
   const isNew = score > prevBest;
   if (me) {
+    const rec = {
+      best, plays: (curRec.plays || 0) + 1, lastDate: today, todayPlays,
+      lastScore: score, lastDiff: cur().key,
+    };
     try {
-      await mergePath(store.code, `scores/${me}/${game}`, {
-        best, plays: (curRec.plays || 0) + 1, lastDate: today, todayPlays,
-        lastScore: score, lastDiff: cur().key,
-      });
+      await mergePath(store.code, `scores/${me}/${game}`, rec);
+      // 랭킹을 바로 맞게 보여 주려고 이 기기 상태에도 반영합니다 (다른 화면 갱신은 DB 구독이 합니다)
+      store.scores = { ...(store.scores || {}) };
+      store.scores[me] = { ...(store.scores[me] || {}) };
+      store.scores[me][game] = { ...(store.scores[me][game] || {}), ...rec };
     } catch (e) { console.warn(e); }
   }
   beep(isNew ? "win" : "ding");
