@@ -11,8 +11,9 @@
 <script>
   const q = new URLSearchParams(location.search);
   const w = Number(q.get("w") || 390), h = Number(q.get("h") || 844);
+  const code = q.get("code") || "CFM6LU";
   const f = document.createElement("iframe");
   f.width = w; f.height = h;
-  f.src = "./?code=CFM6LU";
+  f.src = "./?code=" + encodeURIComponent(code);
   document.getElementById("wrap").appendChild(f);
 </script>
