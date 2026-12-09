@@ -390,21 +390,30 @@ function renderMembers() {
   for (const m of members) {
     const st = store.statusOf(m.id) || {};
     const color = m.color || store.colorOf(m.id);
-    const on = store.presence?.[m.id]?.online;
+    const on = !!store.presence?.[m.id]?.online; // 접속 중일 때만 초록 점 (오프라인은 표시 안 함)
     const mine = m.id === store.meId;
+    const opt = STATUS_OPTIONS.find((o) => o.key === st.state);
     const card = el("div", { class: "member-card" + (mine ? " mine" : " readonly"), style: { "--mc": color } });
     // 휴대폰에서는 카드를 눌러 상태를 바꿉니다 (빠른 상태 버튼은 CSS로 숨김)
     if (mine) card.addEventListener("click", () => { if (narrowMq.matches) openBoardEdit(m.id); });
     const left = el("div", { class: "mc-left" });
     const head = [
       el("span", { class: "mc-emoji", text: m.emoji || "🙂" }),
-      el("span", { class: "mc-name", text: m.name + (mine ? " (나)" : "") }),
-      el("span", { class: "mc-online" + (on ? " on" : ""), title: on ? "앱 사용 중" : "오프라인" }),
+      el("span", { class: "mc-name" }, [
+        el("span", { class: "mc-name-t", text: m.name }),
+        // 넓은 화면에서는 이름 뒤 ' (나)', 휴대폰에서는 이름 옆 작은 '나' 배지
+        mine ? el("i", { class: "mc-me-txt", text: " (나)" }) : null,
+      ]),
+      mine ? el("span", { class: "mc-me", text: "나" }) : null,
+      on ? el("span", { class: "mc-online on", title: "앱 사용 중" }) : null,
     ];
     if (mine) head.push(el("button", { class: "mc-edit", text: "상태 바꾸기", title: "내 상태 바꾸기", onclick: () => openBoardEdit(m.id) }));
     left.append(el("div", { class: "mc-head" }, head));
-    const stLabel = st.state ? store.statusLabel(st, false) : (mine ? "상태를 알려 주세요" : "상태 없음");
-    const stateLine = el("div", { class: "mc-state" }, [el("span", { text: stLabel })]);
+    // 상태 글씨 — 휴대폰에서는 아이콘 없이 큼직하게(17px), 아이콘은 오른쪽 원형 배지가 맡습니다
+    const stateLine = el("div", { class: "mc-state" + (opt ? "" : " is-none") }, [
+      opt ? el("span", { class: "mc-st-ic", text: opt.icon }) : null,
+      el("span", { class: "mc-st-tx", text: opt ? opt.label : (mine ? "상태를 알려 주세요" : "상태 없음") }),
+    ]);
     if (st.place) stateLine.append(el("span", { class: "mc-place", text: "📍 " + st.place }));
     left.append(stateLine);
     card.append(left);
@@ -417,32 +426,29 @@ function renderMembers() {
       }));
     }
     if (st.place) left.append(el("div", { class: "mc-place-b", text: "📍 " + st.place }));
+    // 귀가 시간은 있을 때만 둥근 칩 한 줄 (없으면 자리를 차지하지 않음)
     if (st.eta) {
-      const etaEl = el("div", { class: "mc-eta" });
-      etaEl.innerHTML = `🕒 귀가 예정 <b>${esc(st.eta)}</b>`
-        + (st.updatedAt ? `<span class="mc-eta-sub"> · ${esc(relTime(st.updatedAt))} 업데이트</span>` : "");
-      left.append(etaEl);
+      left.append(el("div", { class: "mc-eta" }, [
+        el("span", { class: "mc-eta-lab", text: "🕒 귀가 예정 " }),
+        el("b", { class: "num", text: st.eta }),
+        el("span", { class: "mc-eta-unit", text: "귀가" }),
+        st.updatedAt ? el("span", { class: "mc-eta-sub", text: ` · ${relTime(st.updatedAt)} 업데이트` }) : null,
+      ]));
     } else if (mine) {
-      left.append(el("div", { class: "mc-eta", text: "🕒 귀가 예정 시간 없음" }));
+      left.append(el("div", { class: "mc-eta is-empty", text: "🕒 귀가 예정 시간 없음" }));
     }
+    // 위치·한마디는 휴대폰에서 한 줄로 접어 보여 줍니다
+    const metaBits = [st.place ? "📍 " + st.place : "", st.note ? "📝 " + st.note : ""].filter(Boolean);
+    if (metaBits.length) left.append(el("div", { class: "mc-meta", text: metaBits.join("  ·  "), title: metaBits.join(" · ") }));
     if (st.note) {
       left.append(el("div", { class: "mc-note" }, [
         el("span", { class: "mc-note-ic", text: "📝 " }),
         el("span", { text: st.note }),
       ]));
     }
-    // 휴대폰에서는 이 작은 연필(또는 카드)로 상태·위치·귀가 시간을 한 창에서 바꿉니다
-    if (mine) {
-      left.append(el("button", {
-        class: "mc-more", type: "button", text: "✏️", title: "상태 바꾸기", "aria-label": "상태 바꾸기",
-        onclick: (e) => { e.stopPropagation(); openBoardEdit(m.id); },
-      }));
-    }
-    // 보드 모드 전용 — 카드 오른쪽 현재 상태 큰 뱃지
-    const opt = STATUS_OPTIONS.find((o) => o.key === st.state);
-    card.append(el("div", { class: "mc-big" + (opt ? "" : " is-none") }, [
-      el("span", { class: "mc-big-ic", text: opt ? opt.icon : "🙂" }),
-      el("span", { class: "mc-big-tx", text: opt ? opt.label : "상태 없음" }),
+    // 카드 오른쪽 — 파스텔 원형 배지 안에 큰 상태 이모지 (휴대폰 2안)
+    card.append(el("div", { class: "mc-orb" + (opt ? "" : " is-none"), "aria-hidden": "true" }, [
+      el("span", { class: "mc-orb-ic", text: opt ? opt.icon : "🙂" }),
     ]));
 
     if (mine) {

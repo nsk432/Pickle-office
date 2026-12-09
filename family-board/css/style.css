@@ -19,6 +19,8 @@
   --radius-sm: 14px;
   --shadow: 0 6px 24px rgba(96, 66, 48, .08);
   --shadow-lg: 0 18px 50px rgba(96, 66, 48, .18);
+  /* 휴대폰 가족 카드 오른쪽 원형 배지 배경 (파스텔) */
+  --orb-bg: #ffe8e0;
   --fs: 16px;
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-t: env(safe-area-inset-top, 0px);
@@ -37,6 +39,7 @@ body.dark {
   --teal-soft: #1d3331;
   --shadow: 0 6px 24px rgba(0, 0, 0, .35);
   --shadow-lg: 0 18px 50px rgba(0, 0, 0, .55);
+  --orb-bg: #3c2b25;
 }
 /* ── 📺 거실 보드 모드 — 태블릿 가로 한 화면에 가족 4명이 다 보이게 ── */
 body.board-mode { --fs: 18px; }
@@ -386,8 +389,8 @@ body.board-mode .bm.ro { cursor: default; }
 /* 보드 모드 전용 요소는 일반 모드에서 숨김 */
 .mc-left { display: contents; }
 .mc-big, .mc-place-b { display: none; }
-/* 휴대폰 전용 '상태 바꾸기' 한 줄 — 넓은 화면에서는 빠른 버튼을 그대로 씀 */
-.mc-more { display: none; }
+/* 휴대폰 2안 전용 요소 — 넓은 화면에서는 숨김 */
+.mc-orb, .mc-me, .mc-meta, .mc-eta-unit { display: none; }
 /* 상단 헤더의 날씨 칩 — 휴대폰에서만 보입니다 */
 .tb-wx { display: none; }
 
@@ -1585,32 +1588,76 @@ body.board-mode .bh-tl .btl-none { font-size: clamp(12px, 2.1vh, 16.5px); color:
   body:not(.board-mode) .home .card-h { margin-bottom: 8px; }
   body:not(.board-mode) .home .card.nc { padding: 6px 12px 8px; }
 
-  /* ── 가족 4명 — 공지 바로 아래 2×2 ── */
-  body:not(.board-mode) .member-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
-  body:not(.board-mode) .member-card { padding: 10px 11px 11px; border-radius: 17px; }
-  body:not(.board-mode) .mc-head { gap: 6px; }
-  body:not(.board-mode) .mc-emoji { font-size: 1.5rem; }
-  body:not(.board-mode) .mc-name { font-size: 1.04rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  body:not(.board-mode) .mc-state { margin-top: 4px; font-size: 1.32rem; line-height: 1.14; flex-wrap: wrap; align-items: flex-start; }
-  body:not(.board-mode) .mc-place { font-size: .8rem; padding: 1px 8px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  body:not(.board-mode) .mc-eta { font-size: .8rem; }
-  body:not(.board-mode) .mc-note {
-    font-size: .78rem; margin-top: 4px; padding: 5px 8px; line-height: 1.35;
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  /* ── 가족 4명 — 공지 바로 아래 2×2 (2안: 왼쪽 이름·상태·귀가 / 오른쪽 파스텔 원형 배지) ── */
+  body:not(.board-mode) .member-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+  body:not(.board-mode) .member-card {
+    display: flex; align-items: center; gap: 7px;
+    padding: 13px 12px; border-radius: 20px; min-height: 104px;
+    border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+    box-shadow: 0 3px 12px rgba(96, 66, 48, .05);
   }
-  /* 빠른 상태 버튼·위치 버튼은 숨기고, 카드(본인 것만)를 눌러 한 창에서 바꿉니다 */
-  body:not(.board-mode) .mc-chips, body:not(.board-mode) .mc-foot, body:not(.board-mode) .mc-loc { display: none; }
-  body:not(.board-mode) .member-card.mine { cursor: pointer; }
-  body:not(.board-mode) .mc-more {
-    display: grid; place-items: center; position: absolute; right: 9px; bottom: 9px; z-index: 1;
-    width: 28px; height: 28px; border-radius: 10px;
-    font-size: .86rem; font-weight: 800; color: var(--ink-soft); background: var(--bg2);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 90%, transparent);
+  body:not(.board-mode) .member-card::before { content: none; } /* 위쪽 4px 컬러 띠 없음 */
+  body:not(.board-mode) .member-card.mine {
+    cursor: pointer;
+    border-color: color-mix(in srgb, var(--accent) 42%, transparent);
+    box-shadow: 0 4px 16px color-mix(in srgb, var(--accent) 13%, transparent);
   }
-  body:not(.board-mode) .mc-more:active { transform: scale(.94); }
-  body:not(.board-mode) .mc-eta { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 30px; }
+  body:not(.board-mode) .member-card.readonly { cursor: pointer; }
+  body:not(.board-mode) .mc-left {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+    flex: 1 1 auto; min-width: 0;
+  }
+  body:not(.board-mode) .mc-head { gap: 5px; width: 100%; min-width: 0; }
+  body:not(.board-mode) .mc-emoji { font-size: 1.15rem; flex: none; }
+  body:not(.board-mode) .mc-name {
+    font-size: .86rem; font-weight: 800; letter-spacing: -.01em;
+    min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  body:not(.board-mode) .mc-me-txt { display: none; }
+  body:not(.board-mode) .mc-me {
+    display: inline-flex; align-items: center; flex: none;
+    font-style: normal; font-size: .6rem; font-weight: 900; line-height: 1.4;
+    padding: 1px 6px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  body:not(.board-mode) .mc-online { flex: none; margin-left: 0; width: 7px; height: 7px; }
+  body:not(.board-mode) .mc-online.on { box-shadow: 0 0 0 2.5px rgba(56, 193, 114, .16); }
+  body:not(.board-mode) .mc-state {
+    margin-top: 5px; gap: 0; flex-wrap: nowrap; max-width: 100%;
+    font-size: 1.06rem; font-weight: 900; letter-spacing: -.02em; line-height: 1.18;
+    color: var(--accent);
+  }
+  body:not(.board-mode) .mc-st-ic { display: none; } /* 아이콘은 오른쪽 원형 배지 안에 */
+  body:not(.board-mode) .mc-st-tx { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  body:not(.board-mode) .mc-state.is-none { color: var(--muted); font-size: .78rem; font-weight: 700; }
+  body:not(.board-mode) .mc-place { display: none; } /* 위치는 아래 한 줄로 */
+  body:not(.board-mode) .mc-eta {
+    display: inline-flex; align-items: center; max-width: 100%; margin-top: 6px;
+    padding: 2px 9px; border-radius: 999px; background: var(--bg2);
+    font-size: .76rem; font-weight: 800; color: var(--ink-soft);
+    white-space: nowrap; overflow: hidden;
+  }
+  body:not(.board-mode) .mc-eta-lab, body:not(.board-mode) .mc-eta.is-empty { display: none; }
+  body:not(.board-mode) .mc-eta b { color: var(--ink); font-weight: 900; font-variant-numeric: tabular-nums; }
+  body:not(.board-mode) .mc-eta-unit { display: inline; margin-left: 4px; font-weight: 700; color: var(--ink-soft); }
   body:not(.board-mode) .mc-eta-sub { display: none; }
-  body:not(.board-mode) .mc-note { padding-right: 34px; }
+  body:not(.board-mode) .mc-meta {
+    display: block; max-width: 100%; margin-top: 5px;
+    font-size: .68rem; line-height: 1.3; color: var(--muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  body:not(.board-mode) .mc-note { display: none; }
+  /* 빠른 상태 버튼·위치·한마디 버튼은 숨기고, 카드(본인 것만)를 눌러 한 창에서 바꿉니다 */
+  body:not(.board-mode) .mc-chips, body:not(.board-mode) .mc-foot, body:not(.board-mode) .mc-loc { display: none; }
+  /* 카드 오른쪽 — 지름 54px 파스텔 원형 배지 안에 큰 상태 이모지 */
+  body:not(.board-mode) .mc-orb {
+    display: grid; place-items: center; flex: none;
+    width: 54px; height: 54px; border-radius: 50%;
+    background: var(--orb-bg);
+  }
+  body:not(.board-mode) .mc-orb.is-none { background: var(--bg2); }
+  body:not(.board-mode) .mc-orb-ic { font-size: 1.9rem; line-height: 1; }
+  body:not(.board-mode) .mc-orb.is-none .mc-orb-ic { filter: grayscale(.6); opacity: .55; }
 
   /* ── 하단 위젯 컴팩트 ── */
   body:not(.board-mode) .prep-h, body:not(.board-mode) .praise-h, body:not(.board-mode) .days-h { margin-bottom: 6px; }
