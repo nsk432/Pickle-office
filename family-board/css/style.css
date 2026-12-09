@@ -1591,8 +1591,8 @@ body.board-mode .bh-tl .btl-none { font-size: clamp(12px, 2.1vh, 16.5px); color:
   /* ── 가족 4명 — 공지 바로 아래 2×2 (2안: 왼쪽 이름·상태·귀가 / 오른쪽 파스텔 원형 배지) ── */
   body:not(.board-mode) .member-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
   body:not(.board-mode) .member-card {
-    display: flex; align-items: center; gap: 7px;
-    padding: 13px 12px; border-radius: 20px; min-height: 104px;
+    display: flex; align-items: center; gap: 8px;
+    padding: 14px 13px; border-radius: 20px; min-height: 112px;
     border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
     box-shadow: 0 3px 12px rgba(96, 66, 48, .05);
   }
@@ -1607,8 +1607,8 @@ body.board-mode .bh-tl .btl-none { font-size: clamp(12px, 2.1vh, 16.5px); color:
     display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
     flex: 1 1 auto; min-width: 0;
   }
-  body:not(.board-mode) .mc-head { gap: 5px; width: 100%; min-width: 0; }
-  body:not(.board-mode) .mc-emoji { font-size: 1.15rem; flex: none; }
+  body:not(.board-mode) .mc-head { gap: 4px; width: 100%; min-width: 0; }
+  body:not(.board-mode) .mc-emoji { font-size: 1.05rem; flex: none; }
   body:not(.board-mode) .mc-name {
     font-size: .86rem; font-weight: 800; letter-spacing: -.01em;
     min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -1616,14 +1616,14 @@ body.board-mode .bh-tl .btl-none { font-size: clamp(12px, 2.1vh, 16.5px); color:
   body:not(.board-mode) .mc-me-txt { display: none; }
   body:not(.board-mode) .mc-me {
     display: inline-flex; align-items: center; flex: none;
-    font-style: normal; font-size: .6rem; font-weight: 900; line-height: 1.4;
-    padding: 1px 6px; border-radius: 999px;
+    font-style: normal; font-size: .58rem; font-weight: 900; line-height: 1.4;
+    padding: 1px 5px; border-radius: 999px;
     background: var(--accent-soft); color: var(--accent);
   }
   body:not(.board-mode) .mc-online { flex: none; margin-left: 0; width: 7px; height: 7px; }
   body:not(.board-mode) .mc-online.on { box-shadow: 0 0 0 2.5px rgba(56, 193, 114, .16); }
   body:not(.board-mode) .mc-state {
-    margin-top: 5px; gap: 0; flex-wrap: nowrap; max-width: 100%;
+    margin-top: 7px; gap: 0; flex-wrap: nowrap; max-width: 100%;
     font-size: 1.06rem; font-weight: 900; letter-spacing: -.02em; line-height: 1.18;
     color: var(--accent);
   }
@@ -1632,9 +1632,9 @@ body.board-mode .bh-tl .btl-none { font-size: clamp(12px, 2.1vh, 16.5px); color:
   body:not(.board-mode) .mc-state.is-none { color: var(--muted); font-size: .78rem; font-weight: 700; }
   body:not(.board-mode) .mc-place { display: none; } /* 위치는 아래 한 줄로 */
   body:not(.board-mode) .mc-eta {
-    display: inline-flex; align-items: center; max-width: 100%; margin-top: 6px;
-    padding: 2px 9px; border-radius: 999px; background: var(--bg2);
-    font-size: .76rem; font-weight: 800; color: var(--ink-soft);
+    display: inline-flex; align-items: center; max-width: 100%; margin-top: 7px;
+    padding: 3px 10px; border-radius: 999px; background: var(--bg2);
+    font-size: .8rem; font-weight: 800; color: var(--ink-soft);
     white-space: nowrap; overflow: hidden;
   }
   body:not(.board-mode) .mc-eta-lab, body:not(.board-mode) .mc-eta.is-empty { display: none; }
