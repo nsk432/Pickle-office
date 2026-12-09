@@ -402,7 +402,7 @@ function renderMembers() {
       el("span", { class: "mc-name" }, [
         el("span", { class: "mc-name-t", text: m.name }),
         // 넓은 화면에서는 이름 뒤 ' (나)', 휴대폰에서는 이름 옆 작은 '나' 배지
-        mine ? el("i", { class: "mc-me-txt", text: " (나)" }) : null,
+        mine ? el("span", { class: "mc-me-txt", text: " (나)" }) : null,
       ]),
       mine ? el("span", { class: "mc-me", text: "나" }) : null,
       on ? el("span", { class: "mc-online on", title: "앱 사용 중" }) : null,
