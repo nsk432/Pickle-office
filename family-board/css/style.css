@@ -1485,7 +1485,7 @@ body.board-mode .bh-tl .btl-none { font-size: clamp(12px, 2.1vh, 16.5px); color:
   body.board-mode .board-home .bprep-list { justify-content: flex-start; }
   body.board-mode .board-home .bprep-list .bprep-row:nth-child(n+3) { display: none; }
   /* 글이 커진 만큼 낮은 화면에서는 위젯칸을 조금 더 준다 */
-  body.board-mode .bh-widgets { height: clamp(118px, 25vh, 152px); }
+  body.board-mode .bh-widgets { height: 160px; }
 }
 
 /* ── 휴대폰에서 보드를 켰을 때는 세로로 흐르게 ── */
