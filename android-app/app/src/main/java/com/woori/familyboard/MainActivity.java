@@ -1,11 +1,15 @@
 package com.woori.familyboard;
 
+import android.Manifest;
 import android.app.Activity;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.webkit.CookieManager;
+import android.webkit.GeolocationPermissions;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -21,12 +25,18 @@ import android.widget.Toast;
  * Chrome/TWA와 달리 자체 WebView를 쓰므로, Family Link에서 이 앱 하나만
  * "항상 허용"으로 풀어 줄 수 있다. 가족보드(https://nsk432.github.io/Pickle-office/family-board/)
  * 밖으로 나가는 이동은 모두 막아 아이들이 딴 사이트로 새지 않게 한다.
+ *
+ * 시작 주소는 빌드할 때 고른다(BuildConfig.START_URL).
+ *  · 우리 가족용 : .../family-board/?code=CFM6LU   (기본값)
+ *  · 공용        : .../family-board/               (새 가족 만들기·초대 코드 입력부터)
  */
 public class MainActivity extends Activity {
 
-    /** 가족보드 시작 주소 (가족 코드 CFM6LU 포함) */
-    private static final String START_URL =
-            "https://nsk432.github.io/Pickle-office/family-board/?code=CFM6LU";
+    /** 가족보드 시작 주소 (기본값: 우리 가족 코드 CFM6LU 포함) */
+    private static final String START_URL = BuildConfig.START_URL;
+
+    /** 위치 권한 요청 코드 */
+    private static final int REQ_LOCATION = 1001;
 
     /** 이 호스트·경로 안에서만 이동을 허용한다. */
     private static final String HOME_HOST = "nsk432.github.io";
@@ -38,6 +48,10 @@ public class MainActivity extends Activity {
     private ProgressBar progress;
     private View errorView;
     private long lastBlockToastAt = 0L;
+
+    /** 위치 권한을 묻는 동안 잠시 들고 있는 웹 쪽 요청(권한 결과를 받은 뒤 답한다) */
+    private GeolocationPermissions.Callback geoCallback;
+    private String geoOrigin;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -62,10 +76,10 @@ public class MainActivity extends Activity {
         settings.setTextZoom(100);
         settings.setSupportMultipleWindows(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        // 로컬 파일·위치 정보는 쓰지 않는다.
+        // 로컬 파일은 쓰지 않는다. 위치는 현재 위치 날씨에만 쓰고, 웹에서 요청할 때 권한을 확인한다.
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
-        settings.setGeolocationEnabled(false);
+        settings.setGeolocationEnabled(true);
 
         webView.setBackgroundColor(Color.parseColor("#FFF8F2"));
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -79,6 +93,22 @@ public class MainActivity extends Activity {
             public void onProgressChanged(WebView view, int newProgress) {
                 progress.setProgress(newProgress);
                 progress.setVisibility(newProgress >= 100 ? View.GONE : View.VISIBLE);
+            }
+
+            /**
+             * 웹에서 위치를 요청하면(navigator.geolocation) 앱 권한을 확인해 답한다.
+             * 이미 허용돼 있으면 그대로 허용, 아니면 한 번만 물어보고 결과를 그대로 전한다.
+             */
+            @Override
+            public void onGeolocationPermissionsShowPrompt(String origin,
+                                                           GeolocationPermissions.Callback callback) {
+                if (hasLocationPermission()) {
+                    callback.invoke(origin, true, false);
+                    return;
+                }
+                geoCallback = callback;
+                geoOrigin = origin;
+                requestLocationPermission();
             }
         });
 
@@ -118,6 +148,44 @@ public class MainActivity extends Activity {
             webView.restoreState(savedInstanceState);
         } else {
             webView.loadUrl(START_URL);
+        }
+    }
+
+    /** 위치 권한이 이미 있는지(대략/정확 중 하나라도) */
+    private boolean hasLocationPermission() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
+            return true;
+        }
+        return checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                || checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void requestLocationPermission() {
+        if (hasLocationPermission() || Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
+            answerGeo(true);
+            return;
+        }
+        requestPermissions(new String[]{
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION,
+        }, REQ_LOCATION);
+    }
+
+    /** 웹 쪽에 위치 허용 여부를 답한다 (요청이 없으면 아무 일도 하지 않음) */
+    private void answerGeo(boolean allow) {
+        if (geoCallback != null) {
+            geoCallback.invoke(geoOrigin, allow, false);
+            geoCallback = null;
+            geoOrigin = null;
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_LOCATION) {
+            // 거부되면 웹은 날씨 영역을 숨깁니다.
+            answerGeo(hasLocationPermission());
         }
     }
 
