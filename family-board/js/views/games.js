@@ -42,35 +42,35 @@ const SPEED_CFG = [
 const GAMES = {
   math: {
     icon: "🔢", title: "구구단·사칙연산",
-    desc: () => `10문제 · ${cur().sec}초 · ${["2~5단 기초 셈", "두 자리 셈·2~9단", "곱셈·나눗셈 심화"][level]}`,
+    meta: () => [`10문제 · ${cur().sec}초`, ["2~5단 기초 셈", "두 자리 셈·2~9단", "곱셈·나눗셈 심화"][level]],
   },
   geo: {
     icon: "🌍", title: "지리·국기 퀴즈",
-    desc: () => `10문제 · ${cur().sec}초 · ${["유명한 나라·우리 지역", "수도·국기·지역", "덜 알려진 나라까지"][level]}`,
+    meta: () => [`10문제 · ${cur().sec}초`, ["유명한 나라·우리 지역", "수도·국기·지역", "덜 알려진 나라까지"][level]],
   },
   eng: {
     icon: "🔤", title: "영어 단어",
-    desc: () => `10문제 · ${cur().sec}초 · ${["기초 생활 단어", "생활 영단어", "긴 단어·문장 표현"][level]}`,
+    meta: () => [`10문제 · ${cur().sec}초`, ["기초 생활 단어", "생활 영단어", "긴 단어·문장 표현"][level]],
   },
   hist: {
     icon: "🇰🇷", title: "한국사·상식·속담",
-    desc: () => `10문제 · ${cur().sec}초 · ${["쉬운 상식·속담", "한국사·속담", "연도·인물 심화"][level]}`,
+    meta: () => [`10문제 · ${cur().sec}초`, ["쉬운 상식·속담", "한국사·속담", "연도·인물 심화"][level]],
   },
   cho: {
     icon: "🧩", title: "초성 퀴즈",
-    desc: () => `10문제 · ${cur().sec}초 · ${["힌트 있는 초성", "초성 + 힌트", "초성만 보고"][level]}`,
+    meta: () => [`10문제 · ${cur().sec}초`, ["힌트 있는 초성", "초성 + 힌트", "초성만 보고"][level]],
   },
   match: {
     icon: "🃏", title: "같은 그림 짝맞추기",
-    desc: () => `${MATCH_CFG[level].label} · 짝 ${MATCH_CFG[level].pairs}쌍`,
+    meta: () => [MATCH_CFG[level].label, `짝 ${MATCH_CFG[level].pairs}쌍`],
   },
   stroop: {
     icon: "🎨", title: "색깔·글자 순발력",
-    desc: () => `${STROOP_CFG[level].count}문제 · 문제당 ${STROOP_CFG[level].sec}초`,
+    meta: () => [`${STROOP_CFG[level].count}문제 · ${STROOP_CFG[level].sec}초`, "글자 색깔 고르기"],
   },
   speed: {
     icon: "⚡", title: "숫자 순서 누르기",
-    desc: () => `1→${SPEED_CFG[level].n} · ${SPEED_CFG[level].cols}×${SPEED_CFG[level].rows}`,
+    meta: () => [`1 → ${SPEED_CFG[level].n}`, `${SPEED_CFG[level].cols}×${SPEED_CFG[level].rows} 판`],
   },
 };
 
@@ -144,15 +144,18 @@ function renderCards() {
   for (const key of GAME_KEYS) {
     const g = GAMES[key];
     const s = myScores?.[key] || {};
+    const [m1, m2] = g.meta();
     const today = s.lastDate === todayStr() ? (s.todayPlays || 1) : 0;
     grid.append(el("div", { class: "game-card" }, [
-      el("div", { class: "gc-ic", text: g.icon }),
-      el("h3", { text: g.title }),
-      el("div", { class: "gc-meta", text: g.desc() }),
-      el("div", { class: "gc-stats" }, [
-        el("span", { html: `최고 <b>${s.best || 0}</b>점` }),
-        el("span", { html: `오늘 <b>${today}</b>번` }),
+      el("div", { class: "gc-top" }, [
+        el("span", { class: "gc-ic", text: g.icon }),
+        el("h3", { text: g.title }),
       ]),
+      el("div", { class: "gc-meta" }, [
+        el("span", { class: "m1", text: m1 }),
+        el("span", { class: "m2", text: m2 }),
+      ]),
+      el("div", { class: "gc-stats", html: `최고 <b>${s.best || 0}</b>점 · 오늘 <b>${today}</b>번` }),
       el("button", { class: "btn gc-start", text: "시작", onclick: () => startGame(key) }),
     ]));
   }

@@ -645,17 +645,20 @@ body[data-tab="chat"] .install-bar { display: none !important; }
 .chip.lv-normal { background: var(--accent-soft); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
 .chip.lv-hard { background: color-mix(in srgb, #e2683c 14%, var(--card)); color: #c9521f; border-color: color-mix(in srgb, #e2683c 40%, transparent); }
 
-.game-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(152px, 1fr)); gap: 10px; margin-top: 12px; }
+.game-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(152px, 1fr)); gap: 9px; margin-top: 10px; }
 .game-card {
   display: flex; flex-direction: column; background: var(--card); border-radius: var(--radius);
-  padding: 13px 13px 12px; box-shadow: var(--shadow); border: 1px solid var(--line);
+  padding: 11px 12px 11px; box-shadow: var(--shadow); border: 1px solid var(--line);
 }
-.game-card .gc-ic { font-size: 1.7rem; line-height: 1.1; }
-.game-card h3 { font-size: .92rem; margin: 7px 0 3px; line-height: 1.28; }
-.game-card .gc-meta { font-size: .72rem; color: var(--muted); line-height: 1.4; margin-bottom: 8px; }
-.gc-stats { display: flex; flex-wrap: wrap; gap: 4px 9px; font-size: .72rem; color: var(--muted); margin-bottom: 9px; }
+.game-card .gc-top { display: flex; align-items: center; gap: 6px; }
+.game-card .gc-ic { font-size: 1.12rem; line-height: 1; flex: none; }
+.game-card h3 { font-size: .84rem; margin: 0; line-height: 1.22; letter-spacing: -.01em; }
+.game-card .gc-meta { display: flex; flex-direction: column; gap: 1px; margin: 7px 0 6px; font-size: .69rem; line-height: 1.35; }
+.game-card .gc-meta .m1 { color: var(--muted); }
+.game-card .gc-meta .m2 { color: var(--accent); font-weight: 800; }
+.gc-stats { font-size: .68rem; color: var(--muted); margin-bottom: 8px; }
 .gc-stats b { color: var(--ink); font-weight: 900; }
-.game-card .gc-start { margin-top: auto; padding: 9px 10px; font-size: .84rem; border-radius: 12px; }
+.game-card .gc-start { margin-top: auto; padding: 8px 10px; font-size: .8rem; border-radius: 11px; }
 .quiz-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
 .quiz-bar { flex: 1; height: 8px; border-radius: 6px; background: var(--bg2); overflow: hidden; }
 .quiz-bar > i { display: block; height: 100%; background: var(--accent); transition: width .3s linear; }
