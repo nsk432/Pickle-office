@@ -382,12 +382,12 @@ function praiseGoalForm() {
 function praiseRewardForm(member = null) {
   const base = store.praiseReward();
   const own = member ? store.praiseOwnReward(member.id) : "";
-  const t = el("input", { class: "input", value: own, maxlength: "20", placeholder: member ? base : "예) 책 1권, 아이스크럼 1개" });
+  const t = el("input", { class: "input", value: own, maxlength: "20", placeholder: member ? base : "예) 책 1권, 아이스크림 1개" });
   const body = el("div");
   body.append(el("p", {
     class: "hint", style: { marginTop: "0" },
     text: member
-      ? `${member.name}이가 도장판을 다 채우면 받는 보상이에요. 비우고 저장하면 기본 보상(‘${base}’)을 써요.`
+      ? `${member.name} 도장판을 다 채우면 받는 보상이에요. 비워 두고 저장하면 기본 보상(‘${base}’)을 써요.`
       : "도장판을 다 채웠을 때 아이가 받는 보상이에요. 아이별 보상을 따로 정하지 않은 아이에게 쓰여요.",
   }));
   body.append(t);
