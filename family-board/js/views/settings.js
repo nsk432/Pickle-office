@@ -89,12 +89,14 @@ function renderSettings() {
       </div>
 
       <div class="card">
-        <div class="card-h"><h3>🧩 현황판 화면 구성</h3><span class="spacer"></span><span class="tiny muted" id="set-sec-count"></span></div>
-        <div id="set-sections"></div>
-        <div class="row" style="gap:8px;margin-top:10px;align-items:center">
-          <span class="hint" style="flex:1;margin:0">이 기기에만 저장돼요 · 데이터 사용 0 · 무료</span>
-          <button class="btn sm soft" id="set-sec-reset">기본값으로</button>
+        <div class="card-h">
+          <h3>🧩 현황판 화면 구성</h3>
+          <span class="spacer"></span>
+          <span class="tiny muted" id="set-sec-count"></span>
+          <button class="btn sm ghost" id="set-sec-reset">기본값으로</button>
         </div>
+        <div id="set-sections"></div>
+        <p class="hint" style="margin:8px 0 0">이 기기에만 저장·데이터 사용 0·무료 · 보기 스위치를 끄면 현황판에서 사라지고, ↑↓로 순서를 바꿉니다.</p>
       </div>
 
       <div class="card">
