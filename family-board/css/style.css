@@ -1204,7 +1204,7 @@ body.board-mode .bh-members {
 }
 /* ── ✅ 오늘의 루틴 — 가족 모두의 남은 루틴을 한 줄로 (읽기 전용) ── */
 body.board-mode .bh-routines {
-  flex: none; height: clamp(60px, 13vh, 104px); min-height: 0;
+  flex: none; height: clamp(84px, 17vh, 124px); min-height: 0;
   display: flex; align-items: stretch; gap: var(--bh-gap);
 }
 body.board-mode .bh-routines[hidden] { display: none; }
@@ -1236,15 +1236,17 @@ body.board-mode .br-ct {
   color: var(--muted); font-variant-numeric: tabular-nums;
 }
 body.board-mode .br-ct.done { color: var(--teal); }
-body.board-mode .br-items { flex: 1 1 auto; min-height: 0; display: flex; flex-wrap: wrap; align-content: flex-start; gap: clamp(2px, .45vh, 5px); overflow: hidden; }
+body.board-mode .br-items { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 1px; overflow: hidden; }
 body.board-mode .br-it {
-  display: inline-flex; align-items: center; gap: 3px; max-width: 100%;
-  padding: 1px clamp(4px, .45vw, 8px); border-radius: 8px; background: var(--bg2);
-  font-size: clamp(11px, 1.8vh, 15px); font-weight: 800; color: var(--ink-soft); white-space: nowrap;
+  display: flex; align-items: center; gap: 4px; min-width: 0;
+  font-size: clamp(11px, 1.75vh, 14.5px); font-weight: 800; color: var(--ink-soft); white-space: nowrap; line-height: 1.2;
 }
+body.board-mode .br-ck { flex: none; font-size: .95em; color: var(--muted); }
 body.board-mode .br-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; word-break: keep-all; }
-body.board-mode .br-it.done { background: var(--teal-soft); color: var(--muted); }
+body.board-mode .br-it.done { color: var(--muted); }
+body.board-mode .br-it.done .br-ck { color: var(--teal); }
 body.board-mode .br-it.done .br-t { text-decoration: line-through; }
+body.board-mode .br-col.many .br-it { font-size: clamp(10px, 1.55vh, 12.5px); }
 body.board-mode .br-prog { flex: none; height: 3px; border-radius: 3px; background: var(--bg2); overflow: hidden; }
 body.board-mode .br-prog > i { display: block; height: 100%; background: var(--teal); border-radius: 3px; transition: width .3s; }
 
@@ -1310,7 +1312,7 @@ body.board-mode .bm-empty b { font-size: var(--bh-wfs); color: var(--ink-soft); 
 
 /* ── 하단 3열 위젯 ── */
 body.board-mode .bh-widgets {
-  flex: none; height: clamp(112px, 23vh, 186px); min-height: 0;
+  flex: none; height: clamp(112px, 22vh, 190px); min-height: 0;
   display: grid; grid-template-columns: 1fr 1fr 1.12fr; gap: var(--bh-gap);
 }
 body.board-mode .bh-w { min-width: 0; min-height: 0; display: flex; }
@@ -1479,7 +1481,7 @@ body.board-mode .bh-tl .btl-none { font-size: clamp(12px, 2.1vh, 16.5px); color:
   body.board-mode .board-home .bprep-list { justify-content: flex-start; }
   body.board-mode .board-home .bprep-list .bprep-row:nth-child(n+3) { display: none; }
   /* 글이 커진 만큼 낮은 화면에서는 위젯칸을 조금 더 준다 */
-  body.board-mode .bh-widgets { height: clamp(112px, 24vh, 170px); }
+  body.board-mode .bh-widgets { height: clamp(120px, 25vh, 150px); }
 }
 
 /* ── 휴대폰에서 보드를 켰을 때는 세로로 흐르게 ── */

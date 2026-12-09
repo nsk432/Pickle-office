@@ -103,7 +103,7 @@ const boardMarkup = () => `
           <span class="num" id="h-date"></span>
         </div>
         <div class="bh-right">
-          <div class="bh-wx" id="h-wx" title="파주 날씨"></div>
+          <div class="bh-wx" id="h-wx" title="현재 위치 날씨"></div>
           <button class="bh-btn" id="bh-dark" type="button" title="낮/밤 모드" aria-label="낮/밤 모드">🌙</button>
           <button class="bh-btn" id="bh-board" type="button" title="보드 모드 끄기" aria-label="보드 모드">📺</button>
         </div>
@@ -345,22 +345,22 @@ function renderBoardRoutines() {
   for (const { m, items } of rows) {
     const done = items.filter((r) => store.isRoutineDone(r.id)).length;
     const allDone = done === items.length;
-    const col = el("div", { class: "br-col" + (allDone ? " done" : "") });
+    const col = el("div", { class: "br-col" + (allDone ? " done" : "") + (items.length > 3 ? " many" : "") });
     col.style.setProperty("--mc", m.color || store.colorOf(m.id));
     col.append(el("div", { class: "br-h" }, [
       el("span", { class: "br-em", text: m.emoji || "🙂" }),
       el("span", { class: "br-nm", text: m.name }),
       el("span", { class: "br-ct" + (allDone ? " done" : ""), text: `${done}/${items.length}` }),
     ]));
-    const chips = el("div", { class: "br-items" });
+    const rows = el("div", { class: "br-items" });
     for (const r of items) {
       const isDone = store.isRoutineDone(r.id);
-      chips.append(el("span", { class: "br-it" + (isDone ? " done" : ""), title: r.title }, [
+      rows.append(el("div", { class: "br-it" + (isDone ? " done" : ""), title: `${r.title} · ${isDone ? "완료" : "남음"}` }, [
         el("span", { class: "br-ck", text: isDone ? "☑" : "☐" }),
         el("span", { class: "br-t", text: r.title }),
       ]));
     }
-    col.append(chips);
+    col.append(rows);
     col.append(el("div", { class: "br-prog" }, [el("i", { style: { width: Math.round((done / items.length) * 100) + "%" } })]));
     box.append(col);
   }
@@ -373,8 +373,8 @@ function paintWeather(boardMode) {
   if (!node) return;
   if (Date.now() - wxAt < 60000 && node.childElementCount) return;
   wxAt = Date.now();
-  if (boardMode) Weather.paint(node, { compact: true, label: "파주", forcePop: true });
-  else if (mobile) Weather.paint(node, { compact: false, label: "파주" });
+  // 지역 이름은 GPS로 얻은 실제 위치에서 가져옵니다.
+  if (boardMode) Weather.paint(node, { compact: true, forcePop: true });
   else Weather.paint(node, { compact: false });
 }
 
