@@ -6,7 +6,7 @@
 /* v42: 벤치마킹 인스타 기본 계정 3곳(localStorage 병합) */
 /* v41: 상단 '업데이트' 날짜를 데이터 파일 중 최신 시각으로 표시 */
 /* v40: 새 배포가 열려 있는 창에도 자동으로 반영되도록 HTTP 캐시를 건너뛴다 */
-var CACHE = "pickle-office-v58";
+var CACHE = "pickle-office-v59";
 var CACHE_PREFIX = "pickle-office-";
 var SHELL = [
   "./",
