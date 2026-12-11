@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex,nofollow" />
+<title>가족 현황판 미리보기</title>
+<style>html,body{margin:0;padding:0;background:#000}iframe{display:block;border:0;background:#fff}</style>
+</head>
+<body>
+<script>
+  var board = location.hash === "#board";
+  var f = document.createElement("iframe");
+  f.width = board ? 1280 : 390;
+  f.height = board ? 720 : 844;
+  f.title = board ? "1280x720" : "390x844";
+  f.src = "./?code=CFM6LU";
+  document.body.appendChild(f);
+</script>
+</body>
+</html>
