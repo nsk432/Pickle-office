@@ -1005,6 +1005,31 @@ body.dark .stroop-opt.no { background: #3a2320; }
 }
 .praise-rw .pw-ic { flex: none; font-size: .72rem; }
 .praise-rw .pw-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 보상 줄을 눌러 바로 정하기 — 본인(아이)·보호자 */
+.praise-rw.act { border: 0; background: none; padding: 0; font: inherit; font-size: .66rem; font-weight: 700; color: var(--muted); text-align: left; cursor: pointer; }
+.praise-rw.act .pw-pen { flex: none; font-size: .64rem; opacity: .85; }
+.praise-rw.act:active { opacity: .6; }
+.praise-rw.empty {
+  justify-self: start; width: auto; padding: 2px 9px 2px 8px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent); font-weight: 800;
+}
+/* 상세 창의 '받을 선물 정하기' 버튼 */
+.rw-edit {
+  display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 10px; padding: 11px 13px;
+  border: 1.5px dashed color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 13px;
+  background: var(--accent-soft); color: var(--accent); font-family: inherit; font-size: .84rem; font-weight: 800;
+  text-align: left; cursor: pointer;
+}
+.rw-edit .rw-ic { font-size: 1.05rem; }
+.rw-edit .rw-t { flex: 1; min-width: 0; }
+.rw-edit:active { transform: scale(.99); }
+/* 선물 정하기 창의 추천 칩 */
+.rw-ideas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.rw-idea {
+  border: 1px solid var(--line); background: var(--bg2); color: var(--ink-soft);
+  font-family: inherit; font-size: .78rem; font-weight: 700; padding: 6px 11px; border-radius: 999px; cursor: pointer;
+}
+.rw-idea:active { background: var(--accent-soft); color: var(--accent); }
 .pr-emoji { font-size: 1.25rem; flex: none; }
 .pr-name { display: flex; flex-direction: column; flex: none; }
 .pr-n { font-weight: 800; font-size: .86rem; white-space: nowrap; }

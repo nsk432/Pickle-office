@@ -1,7 +1,16 @@
 // 🌟 칭찬 스티커 — 보호자가 도장을 찍으면 판이 차고, 다 차면 보상(책 구입권)이 쌓입니다.
 import { el, toast, openModal, confirmDialog, confetti, beep, vibrate, speak, sha256 } from "../util.js";
-import { mergePath, increment } from "../db.js";
+import { mergePath, increment, writePath, removePath } from "../db.js";
 import { store } from "../store.js";
+
+/* ── 보상 정하기 권한 ──
+   아이는 자기 보상만, 보호자는 모든 아이의 보상을 정할 수 있어요.
+   거실 공용 보드는 보기 전용입니다(도장과 마찬가지). */
+export function canEditReward(member) {
+  if (!member || store.isBoard()) return false;
+  if (!store.isMemberId(store.meId)) return false;
+  return member.id === store.meId || store.roleOf(store.meId) === "parent";
+}
 
 export function renderCard(target, { compact = false, board = false } = {}) {
   if (!target) return;
@@ -67,13 +76,103 @@ function praiseRow(m, compact) {
     plate,
     right,
   ]);
-  // 아이별 보상을 따로 정한 아이만 이름 아래 한 줄로 보여 줍니다 (기본 보상이면 위 제목에 있어요)
+  // 아이별 보상 한 줄 — 정해 두었으면 그 보상을, 아직 없으면 '받을 선물 정하기'를 보여 줍니다.
+  // 본인(아이)이거나 보호자면 그 줄을 눌러 바로 정할 수 있어요.
   const own = store.praiseOwnReward(m.id);
-  if (own) row.append(el("span", { class: "praise-rw", title: `${m.name} 보상 · ${own}` }, [
-    el("span", { class: "pw-ic", text: "🎁" }),
-    el("span", { class: "pw-t", text: own }),
-  ]));
+  const mine = canEditReward(m);
+  if (own || mine) row.append(rewardLine(m, own, mine));
   return row;
+}
+
+/* 이름 아래 보상 줄 — 누를 수 있으면 버튼으로 그립니다 */
+function rewardLine(m, own, editable) {
+  const label = own || "받을 선물 정하기";
+  const parts = [
+    el("span", { class: "pw-ic", text: "🎁" }),
+    el("span", { class: "pw-t", text: label }),
+  ];
+  const cls = "praise-rw" + (own ? " has" : " empty") + (editable ? " act" : "");
+  if (!editable) {
+    return el("span", { class: cls, title: `${m.name} 보상 · ${label}` }, parts);
+  }
+  parts.push(el("span", { class: "pw-pen", text: "✏️" }));
+  return el("button", {
+    type: "button", class: cls,
+    title: own ? `${m.name} 보상 · ${own} (눌러서 바꾸기)` : `${m.name}이(가) 받을 선물 정하기`,
+    "aria-label": own ? `${m.name} 보상 바꾸기` : `${m.name} 받을 선물 정하기`,
+    onclick: (e) => { e.stopPropagation(); openRewardForm(m); },
+  }, parts);
+}
+
+/* ── 🎁 받을 선물 정하기 — 아이가 직접, 보호자는 아이 대신 ── */
+const REWARD_IDEAS = ["📚 책 1권", "🍦 아이스크림 1개", "🎮 게임 30분", "🧸 갖고 싶은 장난감", "🍗 치킨 한 마리", "🎬 영화 보기"];
+
+export function openRewardForm(member) {
+  if (!member) return;
+  if (!canEditReward(member)) {
+    toast("내 선물만 정할 수 있어요", { icon: "🔒", sub: `${member.name} 선물은 ${member.name}이(가) 직접 정해요` });
+    return;
+  }
+  const base = store.praiseReward();
+  const own = store.praiseOwnReward(member.id);
+  const isMe = member.id === store.meId;
+  const t = el("input", {
+    class: "input", value: own, maxlength: "20",
+    placeholder: `예) ${base}`,
+    "aria-label": "받을 선물",
+  });
+  const body = el("div");
+  body.append(el("p", {
+    class: "hint", style: { marginTop: "0" },
+    text: isMe
+      ? `도장 ${store.praiseGoal()}개를 다 모으면 받을 선물을 적어 봐요. 부모님과 정한 걸 적어도 좋아요.`
+      : `${member.name} 도장판을 다 채우면 받는 선물이에요. 비워 두면 기본 보상(‘${base}’)을 써요.`,
+  }));
+  body.append(t);
+  const chips = el("div", { class: "rw-ideas" });
+  for (const idea of REWARD_IDEAS) {
+    chips.append(el("button", {
+      type: "button", class: "rw-idea", text: idea,
+      onclick: () => { t.value = idea; t.focus(); },
+    }));
+  }
+  body.append(chips);
+  body.append(el("p", { class: "hint", style: { marginBottom: "0" }, text: `지금 쓰는 기본 보상 · ${base}` }));
+
+  const foot = el("div", { class: "modal-foot" });
+  if (own) {
+    foot.append(el("button", {
+      class: "btn soft", text: "기본 보상으로",
+      onclick: async () => {
+        try {
+          await removePath(store.code, `meta/praiseRewards/${member.id}`);
+        } catch (e) {
+          toast("저장하지 못했어요", { icon: "⚠️", sub: e?.message || "" });
+          return;
+        }
+        mm.close();
+        toast(`${member.name} 선물은 기본 보상(‘${base}’)을 써요`, { icon: "↩️" });
+      },
+    }));
+  }
+  foot.append(el("button", { class: "btn soft", text: "취소", onclick: () => mm.close() }));
+  foot.append(el("button", {
+    class: "btn", text: "저장", onclick: async () => {
+      const v = t.value.trim().slice(0, 20);
+      try {
+        if (v) await writePath(store.code, `meta/praiseRewards/${member.id}`, v);
+        else await removePath(store.code, `meta/praiseRewards/${member.id}`);
+      } catch (e) {
+        toast("선물을 저장하지 못했어요", { icon: "⚠️", sub: e?.message || "" });
+        return;
+      }
+      mm.close();
+      toast(v ? `${member.name} 선물 · ${v}` : `${member.name} 선물은 기본 보상을 써요`, { icon: "🎁" });
+      beep("ding");
+    },
+  }));
+  const mm = openModal({ title: isMe ? "🎁 내가 받을 선물" : `${member.emoji || "🙂"} ${member.name} 받을 선물`, body, footer: foot });
+  setTimeout(() => t.focus(), 120);
 }
 
 async function give(m) {
@@ -176,6 +275,16 @@ function openDetail(m) {
   body.append(plate);
   body.append(el("p", { class: "hint", style: { marginTop: "10px" }, text: `도장 ${st.goal}개를 다 채우면 보상이 하나 쌓여요. ${store.canPraise() ? "아래에서 바로 찍거나, 잘못 찍었으면 하나 되돌릴 수 있어요." : "스티커는 부모님이 찍어 주세요."}` }));
   body.append(el("p", { class: "hint", text: own ? `${m.name} 보상 · ${reward} (${m.name}만의 보상이에요)` : `${m.name} 보상 · ${reward} (가족 공통 보상)` }));
+  if (canEditReward(m)) {
+    body.append(el("button", {
+      type: "button", class: "rw-edit",
+      onclick: () => { mm.close(); openRewardForm(m); },
+    }, [
+      el("span", { class: "rw-ic", text: "🎁" }),
+      el("span", { class: "rw-t", text: own ? "보상 바꾸기" : "받을 선물 정하기" }),
+      el("span", { class: "rw-pen", text: "✏️" }),
+    ]));
+  }
 
   const last = store.praiseOf(m.id);
   if (last.lastAt) body.append(el("p", { class: "hint", text: `마지막 도장 · ${new Date(last.lastAt).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}` }));

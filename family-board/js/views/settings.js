@@ -6,6 +6,7 @@ import { APP_VERSION } from "../config.js";
 import {
   loadHomeLayout, saveHomeLayout, resetHomeLayout, sectionMeta,
 } from "../home-sections.js";
+import { canEditReward, openRewardForm } from "./praise.js";
 
 let root = null;
 
@@ -53,6 +54,7 @@ function renderLock() {
 }
 
 function renderSettings() {
+  const isParent = store.roleOf(store.meId) === "parent";
   const link = `${location.origin}${location.pathname}?code=${store.code}`;
   root.innerHTML = `
     <section>
@@ -78,15 +80,15 @@ function renderSettings() {
         <div class="set-line">
           <div><div class="sl-t">보상 목표</div><div class="sl-d">스티커 ${store.praiseGoal()}개 모으면 보상 1개</div></div>
           <span class="spacer"></span>
-          <button class="btn sm soft" id="set-praise-goal">바꾸기</button>
+          ${isParent ? `<button class="btn sm soft" id="set-praise-goal">바꾸기</button>` : ``}
         </div>
         <div class="set-line">
           <div><div class="sl-t">기본 보상</div><div class="sl-d">${esc(store.praiseReward())}</div></div>
           <span class="spacer"></span>
-          <button class="btn sm soft" id="set-praise-reward">바꾸기</button>
+          ${isParent ? `<button class="btn sm soft" id="set-praise-reward">바꾸기</button>` : ``}
         </div>
         <div id="set-praise-rewards"></div>
-        <p class="hint" style="margin:10px 0 0">아이마다 받을 보상을 따로 정할 수 있어요. 비워 두면 기본 보상을 써요. 스티커는 보호자(역할이 ‘보호자’인 폰)에서 줄 수 있고, 아이가 <b>오늘의 루틴을 모두</b> 마치면 하루 1장 자동으로 붙어요.</p>
+        <p class="hint" style="margin:10px 0 0">${isParent ? "아이마다 받을 선물을 따로 정할 수 있어요. 비워 두면 기본 보상을 써요. 스티커는 보호자(역할이 ‘보호자’인 폰)에서 줄 수 있고, 아이가 <b>오늘의 루틴을 모두</b> 마치면 하루 1장 자동으로 붙어요." : "받을 선물은 아이가 직접 정할 수 있어요. 스티커는 보호자(역할이 ‘보호자’인 폰)에서 줄 수 있고, <b>오늘의 루틴을 모두</b> 마치면 하루 1장 자동으로 붙어요."}</p>
       </div>
 
       <div class="card">
@@ -191,8 +193,8 @@ function renderSettings() {
   $("#set-sec-reset", root).addEventListener("click", resetSections);
   $("#set-name", root).addEventListener("click", editFamilyName);
   $("#set-add-member", root).addEventListener("click", () => memberForm());
-  $("#set-praise-goal", root).addEventListener("click", praiseGoalForm);
-  $("#set-praise-reward", root).addEventListener("click", () => praiseRewardForm());
+  $("#set-praise-goal", root)?.addEventListener("click", praiseGoalForm);
+  $("#set-praise-reward", root)?.addEventListener("click", () => praiseRewardForm());
   $("#set-me", root).addEventListener("click", () => { window.dispatchEvent(new CustomEvent("wb:pickme")); });
   $("#set-copy-code", root).addEventListener("click", async () => { await copyText(store.code); toast("가족 코드를 복사했어요", { icon: "📋" }); });
   $("#set-copy-link", root).addEventListener("click", async () => { await copyText(link); toast("초대 링크를 복사했어요", { icon: "🔗" }); });
@@ -316,30 +318,33 @@ function renderPraiseRewards() {
   const box = $("#set-praise-rewards", root);
   if (!box) return;
   box.innerHTML = "";
-  const kids = store.children();
+  const base = store.praiseReward();
+  const isParent = store.roleOf(store.meId) === "parent";
+  // 아이는 자기 보상만, 보호자는 모든 아이의 보상을 볼 수 있어요 (거실 보드는 보기만)
+  const kids = store.children().filter((k) => isParent || k.id === store.meId);
   if (!kids.length) {
-    box.append(el("p", { class: "hint", style: { margin: "4px 0 0" }, text: "자녀 구성원을 추가하면 아이별 보상을 정할 수 있어요." }));
+    box.append(el("p", { class: "hint", style: { margin: "4px 0 0" }, text: store.isBoard() ? "거실 보드는 보기 전용이라 여기서 받을 선물을 정하지 않아요." : "받을 선물을 정할 아이가 없어요. 설정 → 구성원에서 자녀를 추가하거나 이 기기의 사용자를 골라 주세요." }));
     return;
   }
-  const base = store.praiseReward();
   for (const k of kids) {
     const own = store.praiseOwnReward(k.id);
+    const editable = canEditReward(k);
     const d = el("div", { class: "sl-d" }, [
       el("span", { text: own || base }),
       el("span", { class: "tiny muted", text: own ? ` · ${k.name}만` : " · 기본 보상" }),
     ]);
     box.append(el("div", { class: "set-line" }, [
       el("div", {}, [
-        el("div", { class: "sl-t", text: `${k.emoji || "🙂"} ${k.name} 보상` }),
+        el("div", { class: "sl-t", text: `${k.emoji || "🙂"} ${k.name} ${k.id === store.meId ? "받을 선물" : "보상"}` }),
         d,
       ]),
       el("span", { class: "spacer" }),
-      el("button", {
+      editable ? el("button", {
         class: "btn sm soft", type: "button", id: `set-praise-reward-${k.id}`,
         "aria-label": `${k.name} 보상 바꾸기`,
-        onclick: () => praiseRewardForm(k),
-      }, [document.createTextNode("바꾸기")]),
-    ]));
+        onclick: () => openRewardForm(k),
+      }, [document.createTextNode(own ? "바꾸기" : "정하기")]) : null,
+    ].filter(Boolean)));
   }
 }
 
@@ -359,6 +364,7 @@ function editFamilyName() {
 }
 
 function praiseGoalForm() {
+  if (store.roleOf(store.meId) !== "parent") return;
   const n = el("input", { class: "input", type: "number", min: "2", max: "20", step: "1", value: String(store.praiseGoal()) });
   const body = el("div");
   body.append(el("p", { class: "hint", style: { marginTop: "0" }, text: "스티커를 몇 개 모으면 보상 하나를 줄까요? (2~20개)" }));
@@ -379,55 +385,33 @@ function praiseGoalForm() {
   setTimeout(() => n.focus(), 120);
 }
 
-function praiseRewardForm(member = null) {
+/* 기본 보상(아이별 보상을 정하지 않은 아이에게 쓰임) — 보호자만 바꿀 수 있어요 */
+function praiseRewardForm() {
+  if (store.roleOf(store.meId) !== "parent") return;
   const base = store.praiseReward();
-  const own = member ? store.praiseOwnReward(member.id) : "";
-  const t = el("input", { class: "input", value: own, maxlength: "20", placeholder: member ? base : "예) 책 1권, 아이스크림 1개" });
+  const t = el("input", { class: "input", value: base, maxlength: "20", placeholder: "예) 책 1권, 아이스크림 1개" });
   const body = el("div");
   body.append(el("p", {
     class: "hint", style: { marginTop: "0" },
-    text: member
-      ? `${member.name} 도장판을 다 채우면 받는 보상이에요. 비워 두고 저장하면 기본 보상(‘${base}’)을 써요.`
-      : "도장판을 다 채웠을 때 아이가 받는 보상이에요. 아이별 보상을 따로 정하지 않은 아이에게 쓰여요.",
+    text: "도장판을 다 채웠을 때 아이가 받는 보상이에요. 아이별 보상을 따로 정하지 않은 아이에게 쓰여요.",
   }));
   body.append(t);
   const foot = el("div", { class: "modal-foot" });
-  if (member && own) {
-    foot.append(el("button", {
-      class: "btn soft", text: "기본 보상으로",
-      onclick: async () => {
-        try {
-          await removePath(store.code, `meta/praiseRewards/${member.id}`);
-        } catch (e) {
-          toast("저장하지 못했어요", { icon: "⚠️", sub: e?.message || "" });
-          return;
-        }
-        m.close();
-        toast(`${member.name} 보상을 기본 보상으로 되돌렸어요`, { icon: "↩️" });
-      },
-    }));
-  }
   foot.append(el("button", { class: "btn soft", text: "취소", onclick: () => m.close() }));
   foot.append(el("button", {
     class: "btn", text: "저장", onclick: async () => {
       const v = t.value.trim().slice(0, 20);
       try {
-        if (member) {
-          if (v) await writePath(store.code, `meta/praiseRewards/${member.id}`, v);
-          else await removePath(store.code, `meta/praiseRewards/${member.id}`);
-        } else {
-          await mergePath(store.code, "meta", { praiseReward: v || "책 1권", updatedAt: Date.now() });
-        }
+        await mergePath(store.code, "meta", { praiseReward: v || "책 1권", updatedAt: Date.now() });
       } catch (e) {
         toast("보상을 저장하지 못했어요", { icon: "⚠️", sub: e?.message || "" });
         return;
       }
       m.close();
-      if (!member) return toast("기본 보상을 바꿨어요", { icon: "🎁" });
-      toast(v ? `${member.name} 보상 · ${v}` : `${member.name} 보상은 기본 보상을 써요`, { icon: "🎁" });
+      toast("기본 보상을 바꿨어요", { icon: "🎁" });
     },
   }));
-  const m = openModal({ title: member ? `${member.emoji || "🙂"} ${member.name} 보상` : "칭찬 기본 보상", body, footer: foot });
+  const m = openModal({ title: "칭찬 기본 보상", body, footer: foot });
   setTimeout(() => t.focus(), 120);
 }
 
