@@ -1,4 +1,5 @@
 /* 승규 님 비서실 — 오프라인에서도 열리는 앱 셸 */
+/* v93: 첫 화면 상단 관제 현황 패널 추가 (missions·boxpick·reels·blog JSON 자동 반영) */
 /* v92: 티스토리 12/20 1편(실손보험 청구기간) 임시저장 완료 반영 · 글 278개 · 임시저장 2건 */
 /* v91: 박스픽 9회차 v2 재게시 반영 */
 /* v89: 꿀템공략 015번 스레드 AI 콘텐츠 라벨 반영 */
@@ -15,7 +16,7 @@
 /* v42: 벤치마킹 인스타 기본 계정 3곳(localStorage 병합) */
 /* v41: 상단 '업데이트' 날짜를 데이터 파일 중 최신 시각으로 표시 */
 /* v40: 새 배포가 열려 있는 창에도 자동으로 반영되도록 HTTP 캐시를 건너뛴다 */
-var CACHE = "pickle-office-v92";
+var CACHE = "pickle-office-v93";
 var CACHE_PREFIX = "pickle-office-";
 var SHELL = [
   "./",

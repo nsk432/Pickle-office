@@ -1125,6 +1125,96 @@
     transition:all .25s ease;z-index:60;max-width:86vw;text-align:center;
   }
   .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- 🎛️ 관제 현황 (오피스 맵 첫 화면 상단) ---------- */
+  .ctrl{
+    margin:0 0 14px;padding:9px;border-radius:20px;
+    background:
+      radial-gradient(120% 140% at 100% 0%, rgba(255,214,150,.16) 0%, rgba(255,214,150,0) 55%),
+      linear-gradient(160deg,#4A3020,#352116);
+    border:1px solid #2E1D13;
+    box-shadow:0 16px 32px -22px rgba(52,30,14,.9), inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .ctrl[hidden]{display:none}
+  .ctrl-bar{
+    display:flex;align-items:center;gap:7px;flex-wrap:wrap;
+    padding:3px 5px 9px;
+  }
+  .ctrl-title{
+    display:inline-flex;align-items:center;gap:5px;
+    font-size:13px;font-weight:800;letter-spacing:-0.03em;color:#FFF5E4;
+  }
+  .ctrl-clock{font-size:10.5px;font-weight:600;color:#D9C2A4;letter-spacing:-0.02em}
+  .ctrl-state{
+    margin-left:auto;display:inline-flex;align-items:center;gap:5px;
+    font-size:10.5px;font-weight:800;letter-spacing:-0.02em;
+    padding:4px 8px;border-radius:999px;white-space:nowrap;
+    border:1px solid transparent;
+  }
+  .ctrl-state .dot{width:6px;height:6px;box-shadow:0 0 0 3px rgba(255,255,255,.06)}
+  .ctrl-state.is-on{color:#8FF0BD;background:rgba(47,175,110,.16);border-color:rgba(111,224,160,.32)}
+  .ctrl-state.is-on .dot{background:#4EDB92;box-shadow:0 0 0 3px rgba(78,219,146,.18)}
+  .ctrl-state.is-warm{color:#A9CCF2;background:rgba(84,140,205,.18);border-color:rgba(140,185,235,.3)}
+  .ctrl-state.is-warm .dot{background:#7FB4EC;box-shadow:0 0 0 3px rgba(127,180,236,.18)}
+  .ctrl-state.is-wait{color:#FFC48F;background:rgba(226,140,66,.18);border-color:rgba(240,170,105,.32)}
+  .ctrl-state.is-wait .dot{background:#F0A45C;box-shadow:0 0 0 3px rgba(240,164,92,.18)}
+  .ctrl-state.is-check{color:#E4D3BC;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14)}
+  .ctrl-state.is-check .dot{background:#CDB69A}
+  .ctrl-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .dcard{
+    position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;
+    min-width:0;width:100%;text-align:left;
+    padding:10px 9px 9px;border-radius:13px;
+    background:linear-gradient(180deg,#FFFDF8,#FBF4E7);
+    border:1px solid #E8D8BF;
+    box-shadow:inset 0 3px 0 var(--dc,#8B5A33), 0 4px 10px -10px rgba(0,0,0,.6);
+    transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+  }
+  .dcard:hover{border-color:#D9C09B;box-shadow:inset 0 3px 0 var(--dc,#8B5A33), 0 10px 18px -12px rgba(0,0,0,.65)}
+  .dcard:active{transform:scale(.985)}
+  .dcard:focus-visible{outline:2px solid #FFE2B8;outline-offset:2px}
+  .dcard--bp{--dc:#2F8A5C}
+  .dcard--rl{--dc:#B0567E}
+  .dcard--blog{--dc:#4A7BB0}
+  .dcard--ms{--dc:#C07832}
+  .dcard-top{display:flex;align-items:center;gap:4px;width:100%;min-width:0}
+  .dcard-ico{font-size:14px;line-height:1}
+  .dcard-name{font-size:11px;font-weight:800;letter-spacing:-0.04em;color:#6A5745;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dcard-arrow{margin-left:auto;font-size:12px;line-height:1;color:#C3AF95;font-weight:700}
+  .dcard-num{
+    font-size:22px;font-weight:900;letter-spacing:-0.05em;line-height:1.08;color:#3B2A1E;
+    font-variant-numeric:tabular-nums;
+  }
+  .dcard-sub{font-size:10px;font-weight:700;color:#9A8770;letter-spacing:-0.02em;line-height:1.25}
+  .dbadge{
+    display:inline-flex;align-items:center;max-width:100%;
+    font-size:10px;font-weight:800;letter-spacing:-0.025em;line-height:1.25;
+    padding:2.5px 6px;border-radius:999px;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;
+  }
+  .dbadge--green{background:#DFF3E7;color:#1C7A4E}
+  .dbadge--blue{background:#E3EEF9;color:#33608F}
+  .dbadge--amber{background:#FBE8D5;color:#A9541D}
+  .dbadge--violet{background:#EDE5F8;color:#5D4395}
+  .dcard-foot{
+    margin-top:auto;padding-top:3px;width:100%;
+    font-size:10px;font-weight:600;color:#8F7C66;letter-spacing:-0.02em;line-height:1.32;
+  }
+  .dcard-foot-line{display:block}
+  @media (max-width:520px){
+    .ctrl{padding:10px;border-radius:22px;margin-bottom:14px}
+    .ctrl-title{font-size:14px}
+    .ctrl-clock{font-size:11px}
+    .ctrl-state{font-size:11px;padding:4px 9px}
+    .ctrl-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+    .dcard{padding:11px 12px 10px;gap:3.5px;border-radius:15px}
+    .dcard-ico{font-size:16px}
+    .dcard-name{font-size:11.5px}
+    .dcard-num{font-size:24px}
+    .dcard-sub{font-size:10.5px}
+    .dbadge{font-size:10.5px;padding:3px 8px}
+    .dcard-foot{font-size:10.5px}
+  }
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
   @media (max-width:430px){
     .tab{flex-direction:column;gap:2px;font-size:10px;padding:8px 1px;white-space:nowrap;letter-spacing:-0.06em}
@@ -1152,6 +1242,16 @@
     </div>
     <div class="pill-status" id="statusPill"><span class="dot pulse"></span>가동 중</div>
   </header>
+
+  <!-- 🎛️ 관제 현황 — 오피스 맵 첫 화면 최상단 요약 패널 (데이터 JSON에서 자동 반영, 다른 탭에서는 숨김) -->
+  <section class="ctrl" id="controlDesk" aria-label="관제 현황">
+    <div class="ctrl-bar">
+      <span class="ctrl-title"><span aria-hidden="true">🎛️</span>관제 현황</span>
+      <span class="ctrl-clock" id="deskClock">최신 데이터 확인 중</span>
+      <span class="ctrl-state is-check" id="deskState"><span class="dot"></span>확인 중</span>
+    </div>
+    <div class="ctrl-grid" id="deskGrid"></div>
+  </section>
 
   <nav class="tabbar" role="tablist" aria-label="비서실 메뉴">
     <button class="tab" role="tab" aria-selected="true" data-tab="office"><span class="ico">🗺️</span>오피스 맵</button>
@@ -1592,6 +1692,236 @@
     if (foot) foot.textContent = u ? u.label : "—";
   }
 
+  /* ---------- 🎛️ 관제 현황 (첫 화면 상단 요약 패널) ---------- */
+  /* 모든 수치는 data/*.json 에서 그대로 계산한다. JSON만 갱신되면 관제판도 같이 바뀐다. */
+  function deskAgo(t) {
+    var m = Math.round((Date.now() - t) / 60000);
+    if (m <= 1) return "방금 전";
+    if (m < 60) return m + "분 전";
+    var h = Math.round(m / 60);
+    if (h < 24) return h + "시간 전";
+    return Math.round(h / 24) + "일 전";
+  }
+
+  /* 객체 안에서 "N회차" 중 가장 큰 번호를 최신 회차로 본다 */
+  function maxRoundIn(obj) {
+    var s = "";
+    try { s = JSON.stringify(obj || {}); } catch (e) { s = ""; }
+    var re = /(\d{1,3})\s*회차/g, m, max = 0;
+    while ((m = re.exec(s))) {
+      var n = parseInt(m[1], 10);
+      if (n > max) max = n;
+    }
+    return max;
+  }
+
+  /* KST(UTC+9) 기준 지금 시각 — 기기 시간대와 무관하게 오늘 남은 일정을 계산한다 */
+  function kstNow() {
+    var d = new Date(Date.now() + 9 * 3600 * 1000);
+    return {
+      y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(),
+      dow: d.getUTCDay(), mins: d.getUTCHours() * 60 + d.getUTCMinutes()
+    };
+  }
+
+  /* 오늘 아직 지나지 않은 예약 작업 수(매일 · 오늘 요일 매주 · 오늘 날짜 1회) */
+  function todayRemainingSchedule() {
+    if (!DATA || !DATA.schedule) return 0;
+    var n = kstNow();
+    var dayChar = "일월화수목금토".charAt(n.dow);
+    var out = 0;
+    DATA.schedule.forEach(function (s) {
+      var when = String(s.when || "");
+      var tm = when.match(/(\d{1,2}):(\d{2})/);
+      if (!tm) return;
+      if (+tm[1] * 60 + +tm[2] <= n.mins) return;   /* 이미 지난 시각 */
+      if (s.repeat === "매일") { out++; return; }
+      if (s.repeat === "매주") {
+        if (when.indexOf(dayChar) >= 0) out++;
+        return;
+      }
+      var dm = when.match(/(\d{4})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})/);
+      if (dm) {
+        if (+dm[1] === n.y && +dm[2] === n.m && +dm[3] === n.d) out++;
+      } else if ((dm = when.match(/(\d{1,2})\s*[.\-\/]\s*(\d{1,2})/))) {
+        if (+dm[1] === n.m && +dm[2] === n.d) out++;
+      }
+    });
+    return out;
+  }
+
+  function bpDeskCard() {
+    if (!BP) return null;
+    var rp = BP.report || {};
+    var round = maxRoundIn(rp);
+    var entry = null;
+    var chs = rp.channels || [];
+    if (round) {
+      for (var i = 0; i < chs.length; i++) {
+        if (String(chs[i].name || "").indexOf(round + "회차") >= 0) { entry = chs[i]; break; }
+      }
+    }
+    var badge = { text: "확인 필요", cls: "amber" };
+    if (entry) {
+      var t = String(entry.text || "");
+      var v = t.match(/v(\d+)\s*재게시/);
+      if (v) badge = { text: "v" + v[1] + " 재게시 완료", cls: "green" };
+      else if (/게시/.test(t)) badge = { text: "게시 완료", cls: "green" };
+      else if (/예정|준비|대기/.test(t)) badge = { text: "게시 준비", cls: "amber" };
+    } else if (round) {
+      badge = { text: "최신 반영", cls: "blue" };
+    }
+    var open = 0;
+    (BP.programs || []).forEach(function (p) {
+      if (!p.deadline || dayDiff(p.deadline) >= 0) open++;
+    });
+    return {
+      ico: "📦", name: "박스픽", go: "boxpick", cls: "bp",
+      num: round ? round + "회차" : "—",
+      sub: entry ? "최신 게시물" : "운영 현황",
+      badge: badge,
+      foot: open > 0 ? "지원사업 " + open + "건 신청 가능" : "신청 가능 지원사업 없음"
+    };
+  }
+
+  function rlDeskCard() {
+    if (!RL) return null;
+    var prods = RL.products || [];
+    var latest = null;
+    prods.forEach(function (p) {
+      var no = parseInt(String(p.no || "").replace(/[^0-9]/g, ""), 10) || 0;
+      if (!latest || no >= latest.no) latest = { no: no, p: p };
+    });
+    var lp = latest ? latest.p : null;
+    var badge = { text: "확인 필요", cls: "amber" };
+    if (lp) {
+      var st = String(lp.state || "");
+      var np = (lp.posts || []).length;
+      if (/완료/.test(st)) badge = { text: (np ? np + "채널 " : "") + "게시 완료", cls: "green" };
+      else if (/진행|준비|예정|제작/.test(st)) badge = { text: st, cls: "blue" };
+      else if (st) badge = { text: st, cls: "amber" };
+    }
+    /* 12월 전환·수익: 보고서의 유입·쿠팡 항목에서 클릭·수익 숫자만 뽑는다 */
+    var foot = null;
+    var rp = RL.report || {};
+    var chs = rp.channels || [];
+    for (var i = 0; i < chs.length && !foot; i++) {
+      var t = String(chs[i].text || "");
+      if (!/수익|구매/.test(t)) continue;
+      var rv = t.match(/수익\s*([₩원\d,]+)/);
+      var cl = t.match(/클릭\s*([\d,]+)/);
+      var row = [];
+      if (rv) row.push("수익 " + rv[1]);
+      if (cl) row.push("클릭 " + cl[1]);
+      if (!row.length) continue;
+      var dm = String(rp.updatedLabel || "").match(/(\d{1,2}\/\d{1,2})/);
+      foot = dm ? [row.join(" · "), dm[1] + " 기준"] : [row.join(" · ")];
+    }
+    if (!foot) foot = ["등록 상품 " + prods.length + "편"];
+    return {
+      ico: "🍯", name: "꿀템공략", go: "reels", cls: "rl",
+      num: lp && lp.no ? lp.no + "번" : "—",
+      sub: "최신 회차 · 총 " + prods.length + "편",
+      badge: badge,
+      foot: foot
+    };
+  }
+
+  function bgDeskCard() {
+    if (!BG) return null;
+    var b = BG.blog || {};
+    var items = (BG.queue && BG.queue.items) || [];
+    var drafts = 0;
+    items.forEach(function (it) {
+      if (it.stateKind === "done") return;
+      if (/임시저장|준비/.test(String(it.state || ""))) drafts++;
+    });
+    if (!items.length && BG.queue && BG.queue.badge) {
+      var dm = String(BG.queue.badge).match(/(\d+)\s*건/);
+      if (dm) drafts = +dm[1];
+    }
+    var basis = String((BG.meta && BG.meta.basis) || "");
+    var view = basis.match(/조회수\s*([\d,]+)/);
+    var visit = basis.match(/방문자\s*([\d,]+)/);
+    var parts = [];
+    if (view) parts.push("조회 " + view[1]);
+    if (visit) parts.push("방문 " + visit[1]);
+    var foot = parts.length ? "어제 " + parts.join(" · ") : "일일 조회수 확인 중";
+    var badge = drafts > 0
+      ? { text: "임시저장 " + drafts + "건", cls: "amber" }
+      : { text: "임시저장 없음", cls: "green" };
+    return {
+      ico: "✍️", name: "티스토리", go: "blog", cls: "blog",
+      num: (b.postCount != null ? b.postCount : "—") + "편",
+      sub: "총 발행 글",
+      badge: badge,
+      foot: foot
+    };
+  }
+
+  function msDeskCard() {
+    if (!DATA) return null;
+    var doing = 0, check = 0, sched = 0;
+    (DATA.missions || []).forEach(function (m) {
+      if (m.status === "doing") doing++;
+      else if (m.status === "check") check++;
+      else if (m.status === "scheduled") sched++;
+    });
+    var waiting = doing + check + sched;
+    var bd = [];
+    if (doing) bd.push("진행 " + doing);
+    if (check) bd.push("확인 " + check);
+    if (sched) bd.push("예약 " + sched);
+    var badge = waiting
+      ? { text: bd.join(" · "), cls: check ? "amber" : "violet" }
+      : { text: "모두 완료", cls: "green" };
+    return {
+      ico: "📋", name: "미션 · 대기", go: "missions", cls: "ms",
+      num: waiting + "건",
+      sub: "진행·대기 항목",
+      badge: badge,
+      foot: "오늘 남은 일정 " + todayRemainingSchedule() + "건"
+    };
+  }
+
+  function renderDesk() {
+    var grid = $("deskGrid");
+    if (!grid) return;
+    var u = latestUpdated();
+    var clock = $("deskClock"), st = $("deskState");
+    var state = { text: "확인 중", cls: "check" };
+    if (u) {
+      var ageH = (Date.now() - u.t) / 3600000;
+      if (ageH <= 24) state = { text: "가동 중", cls: "on" };
+      else if (ageH <= 72) state = { text: "최근 갱신", cls: "warm" };
+      else state = { text: "대기", cls: "wait" };
+    }
+    if (clock) clock.textContent = u ? "최신 데이터 " + u.label + " · " + deskAgo(u.t) : "최신 데이터 확인 중";
+    if (st) {
+      st.className = "ctrl-state is-" + state.cls;
+      st.innerHTML = '<span class="dot' + (state.cls === "on" ? " pulse" : "") + '"></span>' + esc(state.text);
+    }
+    var footLines = function (foot) {
+      var arr = Array.isArray(foot) ? foot : [foot];
+      return arr.map(function (line) {
+        return '<span class="dcard-foot-line">' + esc(line) + '</span>';
+      }).join("");
+    };
+    var cards = [bpDeskCard(), rlDeskCard(), bgDeskCard(), msDeskCard()].filter(Boolean);
+    grid.innerHTML = cards.map(function (c) {
+      return '<button class="dcard dcard--' + c.cls + '" type="button" data-go="' + c.go + '" aria-label="' +
+          esc(c.name + " 열기 — " + c.num + ", " + c.badge.text + "") + '">' +
+        '<span class="dcard-top"><span class="dcard-ico" aria-hidden="true">' + c.ico + '</span>' +
+          '<span class="dcard-name">' + esc(c.name) + '</span>' +
+          '<span class="dcard-arrow" aria-hidden="true">›</span></span>' +
+        '<span class="dcard-num">' + esc(c.num) + '</span>' +
+        '<span class="dcard-sub">' + esc(c.sub) + '</span>' +
+        '<span class="dbadge dbadge--' + c.badge.cls + '">' + esc(c.badge.text) + '</span>' +
+        '<span class="dcard-foot">' + footLines(c.foot) + '</span>' +
+      '</button>';
+    }).join("");
+  }
+
   /* ---------- render: office ---------- */
   function renderOffice() {
     var ms = DATA.missions;
@@ -1652,6 +1982,7 @@
       list.appendChild(card);
     });
     setUpdated();
+    renderDesk();
   }
 
   /* ---------- render: missions ---------- */
@@ -3060,6 +3391,9 @@
     for (var j = 0; j < screens.length; j++) {
       screens[j].classList.toggle("active", screens[j].id === "screen-" + base);
     }
+    /* 관제 현황은 첫 화면(오피스 맵)에서만 보인다 */
+    var desk = $("controlDesk");
+    if (desk) desk.hidden = base !== "office";
     if (base === "sidejob") showSidejob(sub || "reels");
     if (base === "missions") { renderFilters(); renderMissions(); }
     if (base === "boxpick") renderBoxpick();
@@ -3112,6 +3446,15 @@
         showTab(go, f || null);
       });
     });
+    /* 관제 현황 카드 → 해당 전용실/탭으로 바로 이동 */
+    var deskGrid = $("deskGrid");
+    if (deskGrid) {
+      deskGrid.addEventListener("click", function (e) {
+        var card = e.target && e.target.closest ? e.target.closest(".dcard") : null;
+        if (!card) return;
+        showTab(card.getAttribute("data-go"));
+      });
+    }
     var h = (location.hash || "").replace("#", "");
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
     /* 주소의 #reels · #blog 만 바뀌는 경우(같은 페이지 안에서 링크·뒤로가기)에도 그 방을 열어 준다 */
